@@ -353,3 +353,17 @@ pub(crate) fn drive_terminal_with_input_for(
     );
     output
 }
+
+#[test]
+fn keys_wait_until_a_terminal_that_shows_its_prompt_early_reads_them_singly() {
+    let mut command = Command::new("sh");
+    command.args([
+        "-c",
+        "printf 'ready> '; sleep 0.3; stty raw; dd bs=1 count=1 2>/dev/null | od -An -tx1; stty sane",
+    ]);
+    let output = terminal_sequence_with_stdout(command, &[], &[("ready> ", "\r")], true);
+    let screen = text(&output).1;
+    assert!(output.status.success(), "{screen}");
+    assert!(screen.contains("0d"), "{screen}");
+    assert!(!screen.contains("0a"), "{screen}");
+}
