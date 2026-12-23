@@ -315,7 +315,17 @@ printf '%s\n' '{"decision":"block","reason":"Send hook finished."}'
             .current_dir(&workspace.0);
         let queue_shell = format!("!touch send-shell{shortcut}");
         let send_draft = format!("send-second{shortcut}");
-        let result = terminal_sequence_with_stdout(
+        let started = workspace.path("send-started");
+        let mut steps = VecDeque::from([
+            ("Working · /btw", queue_shell),
+            ("Queued: !touch send-shell", "send-first\r".to_owned()),
+            ("Queued: send-first", send_draft),
+            ("! touch send-shell", String::new()),
+            ("Send hook finished.", String::new()),
+            ("Send hook finished.", String::new()),
+            ("Enter send", "\x03\x03".to_owned()),
+        ]);
+        let result = drive_terminal(
             command,
             &[
                 "--trust-project-instructions",
@@ -326,16 +336,24 @@ printf '%s\n' '{"decision":"block","reason":"Send hook finished."}'
                 "--",
                 "send-initial",
             ],
-            &[
-                ("Working · /btw", &queue_shell),
-                ("Queued: !touch send-shell", "send-first\r"),
-                ("Queued: send-first", &send_draft),
-                ("! touch send-shell", ""),
-                ("Send hook finished.", ""),
-                ("Send hook finished.", ""),
-                ("Enter send", "\x03\x03"),
-            ],
             true,
+            move |screen| {
+                if !started.is_file() {
+                    return None;
+                }
+                let mut consumed = 0;
+                while let Some((marker, _)) = steps.front() {
+                    let Some(end) = terminal_prompt(&screen[consumed..], marker) else {
+                        break;
+                    };
+                    consumed += end;
+                    let (_, keys) = steps.pop_front().unwrap();
+                    if !keys.is_empty() {
+                        return Some((consumed, keys));
+                    }
+                }
+                (consumed != 0).then_some((consumed, String::new()))
+            },
         );
         let screen = text(&result).1;
         assert!(result.status.success(), "{screen}");

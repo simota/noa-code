@@ -156,7 +156,7 @@ fn mcp_tool_idle_timeout_resets_only_for_matching_progress() {
             token=${request#*\"progressToken\":}
             token=${token%%\}*}
             for number in 1 2 3 4 5 6 7 8 9 10 11 12; do
-                sleep 0.15
+                sleep 0.45
                 case "$request" in
                     *'"query":"unrelated"'*) sent=$((token + 1000)) ;;
                     *) sent=$token ;;
@@ -177,13 +177,13 @@ fn mcp_tool_idle_timeout_resets_only_for_matching_progress() {
     .unwrap();
     let config = json!({"mcpServers":{"fixture":{"command":"sh","args":[script]}}}).to_string();
     for (query, limit, expected) in [
-        ("success", "3000", "fixture lookup result"),
+        ("success", "9000", "fixture lookup result"),
         (
             "unrelated",
-            "3000",
+            "9000",
             "MCP tool call timed out waiting for a response or progress",
         ),
-        ("deadline", "1000", "MCP tool call timed out"),
+        ("deadline", "3000", "MCP tool call timed out"),
     ] {
         let mut replies = vec![tool_batch([(
             "lookup",
@@ -201,7 +201,7 @@ fn mcp_tool_idle_timeout_resets_only_for_matching_progress() {
         let server = FakeAnthropic::serving(replies);
         let output = noa_code_command(Some(&server), None)
             .env("ENABLE_TOOL_SEARCH", "false")
-            .env("CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT", "600")
+            .env("CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT", "1800")
             .env("MCP_TOOL_TIMEOUT", limit)
             .env("XDG_STATE_HOME", &workspace.0)
             .current_dir(&workspace.0)
