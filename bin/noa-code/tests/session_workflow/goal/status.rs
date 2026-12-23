@@ -190,6 +190,7 @@ fn terminal_goal_footer_ticks_in_idle_and_working_and_clears_during_a_turn() {
         .env("ANTHROPIC_BASE_URL", "invalid fixture endpoint")
         .env("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1")
         .env("TERM", "xterm");
+    let release = workspace.path("editor-opened");
     let mut step = 0;
     let result = drive_terminal(
         command,
@@ -216,6 +217,15 @@ fn terminal_goal_footer_ticks_in_idle_and_working_and_clears_during_a_turn() {
                     (heading + end, "/goal clear\r")
                 }
                 3 => {
+                    let screen = String::from_utf8_lossy(screen);
+                    let (_, footer) = screen.rsplit_once("RUNNING")?;
+                    if footer.contains("Goal active") || !footer.contains("Working · /btw") {
+                        return None;
+                    }
+                    std::fs::write(&release, "").unwrap();
+                    (0, "")
+                }
+                4 => {
                     let cleared =
                         terminal_prompt(screen, "Goal cleared: Confirm six passing tests")?;
                     let end = terminal_prompt(&screen[cleared..], "Enter send")?;

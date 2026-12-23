@@ -307,11 +307,11 @@ fn terminal_permissions_workspace_completes_a_directory_and_requires_approval() 
         ("Enter reply", partial),
         ("shared notes", "\t"),
         ("shared notes", "\r"),
-        ("Add a working directory for this session", "\x1b"),
+        ("Enter reply", "\x1b"),
         ("› Add directory…", "\r"),
         ("Enter reply", partial),
         ("shared notes", "\t\r"),
-        ("Add a working directory for this session", "yes\r"),
+        ("Enter reply", "yes\r"),
         ("Additional directory ·", "\x1b"),
         ("Enter send", "/exit\r"),
     ]
@@ -338,6 +338,10 @@ fn terminal_permissions_workspace_completes_a_directory_and_requires_approval() 
     );
     let screen = text(&output).1;
     assert!(output.status.success(), "{screen}");
+    assert!(
+        screen.contains("Add a working directory for this session"),
+        "{screen}"
+    );
     assert!(screen.contains("Directory addition cancelled."), "{screen}");
     assert!(screen.contains("Added working directory:"), "{screen}");
     assert!(!workspace.path(".claude/settings.local.json").exists());

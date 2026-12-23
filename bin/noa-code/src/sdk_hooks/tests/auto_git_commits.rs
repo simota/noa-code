@@ -279,11 +279,11 @@ async fn assert_amend_provenance_with_parallel_commit(
             .success()
     );
     let hook = cwd.join(".git/hooks").join(hook_name);
-    noa_code_tools::subprocess::write_executable(
-            &hook,
-            format!("#!/bin/sh\nprintf 'start\\n' > start-other\nread -r result < other-done\nexit {hook_exit}\n"),
-        )
-        .unwrap();
+    noa_code_tools::subprocess::write_started_script(
+        &hook,
+        &format!("printf 'start\\n' > start-other\nread -r result < other-done\nexit {hook_exit}"),
+    )
+    .unwrap();
     let mut parallel = tokio::process::Command::new("sh")
             .current_dir(cwd)
             .arg("-c")

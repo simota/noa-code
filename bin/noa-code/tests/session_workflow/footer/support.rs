@@ -2,12 +2,7 @@ use crate::support::cli::noa_code_command;
 use crate::support::workspace::Workspace;
 use std::process::Command;
 
-pub(super) fn pr_footer_fixture(workspace: &Workspace) -> Command {
-    workspace.init_git();
-    workspace.git(&["remote", "add", "origin", "git@github.com:team/app.git"]);
-    let fake = workspace.path("gh");
-    noa_code_tools::subprocess::write_executable(&fake, r#"#!/bin/sh
-set -eu
+pub(super) const PR_LOOKUP: &str = r#"set -eu
 [ "$1" = pr ]
 if [ "$2" = merge ]; then
   touch fixture-merged
@@ -21,7 +16,13 @@ branch=$(git symbolic-ref --short HEAD)
 state=OPEN
 if [ -e fixture-merged ]; then state=MERGED; fi
 printf '{"headRefName":"%s","state":"%s","url":"https://github.com/team/app/pull/42","reviewDecision":"APPROVED"}\n' "$branch" "$state"
-"#).unwrap();
+"#;
+
+pub(super) fn pr_footer_fixture(workspace: &Workspace) -> Command {
+    workspace.init_git();
+    workspace.git(&["remote", "add", "origin", "git@github.com:team/app.git"]);
+    let fake = workspace.path("gh");
+    noa_code_tools::subprocess::write_started_script(&fake, PR_LOOKUP).unwrap();
     let config = workspace.path("config");
     std::fs::create_dir(&config).unwrap();
     std::fs::write(config.join("settings.json"), r#"{"disableAgentView":true}"#).unwrap();

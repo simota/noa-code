@@ -141,7 +141,7 @@ impl Fixture {
 
     fn gh(&self, script: &str) -> PathBuf {
         let gh = self.0.join("gh");
-        noa_code_tools::subprocess::write_executable(&gh, format!("#!/bin/sh\n{script}")).unwrap();
+        noa_code_tools::subprocess::write_started_script(&gh, script).unwrap();
         gh
     }
 

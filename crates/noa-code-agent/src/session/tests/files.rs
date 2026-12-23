@@ -474,3 +474,34 @@ fn an_abandoned_resume_or_fork_source_frees_the_session_with_an_inherited_descri
     drop(inherited);
     assert!(reopened.is_ok(), "{:?}", reopened.err());
 }
+
+#[test]
+fn a_new_session_stays_invisible_until_its_contents_are_complete() {
+    use crate::session::new_session_file;
+    use std::io::Write;
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("starting.jsonl");
+    let complete = dir.path().join("complete.jsonl");
+    drop(Session::create(&complete, config(dir.path())).unwrap());
+    let contents = std::fs::read(&complete).unwrap();
+    std::fs::remove_file(&complete).unwrap();
+
+    let (file, during) = new_session_file(&path, |file| {
+        let during = Session::read(&path).err().unwrap().kind();
+        file.write_all(&contents)?;
+        Ok(during)
+    })
+    .unwrap();
+
+    assert_eq!(during, io::ErrorKind::NotFound);
+    assert_eq!(std::fs::read(&path).unwrap(), contents);
+    assert_eq!(Session::read(&path).unwrap().config.cwd, dir.path());
+    assert!(noa_code_core::file_lock::held(&std::fs::File::open(&path).unwrap()).unwrap());
+    drop(file);
+    let names: Vec<_> = std::fs::read_dir(dir.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(names, ["starting.jsonl"]);
+}
