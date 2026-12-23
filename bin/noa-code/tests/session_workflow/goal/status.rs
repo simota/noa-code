@@ -217,15 +217,22 @@ fn terminal_goal_footer_ticks_in_idle_and_working_and_clears_during_a_turn() {
                     (heading + end, "/goal clear\r")
                 }
                 3 => {
-                    let cleared =
-                        terminal_prompt(screen, "Goal cleared: Confirm six passing tests")?;
+                    let screen = String::from_utf8_lossy(screen);
+                    let (_, footer) = screen.rsplit_once("RUNNING")?;
+                    if footer.contains("Goal active") || !footer.contains("Working · /btw") {
+                        return None;
+                    }
                     std::fs::write(&release, "").unwrap();
-                    (cleared, "")
+                    (0, "")
                 }
                 4 => {
-                    let end = terminal_prompt(screen, "Enter send")?;
-                    assert!(terminal_prompt(&screen[..end], "Goal active").is_none());
-                    (end, "/exit\r")
+                    let cleared =
+                        terminal_prompt(screen, "Goal cleared: Confirm six passing tests")?;
+                    let end = terminal_prompt(&screen[cleared..], "Enter send")?;
+                    assert!(
+                        terminal_prompt(&screen[cleared..cleared + end], "Goal active").is_none()
+                    );
+                    (cleared + end, "/exit\r")
                 }
                 _ => return None,
             };
