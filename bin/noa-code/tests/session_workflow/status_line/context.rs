@@ -38,8 +38,7 @@ fn configured_status_line_uses_the_tracked_gitlab_branch_and_merge_request() {
     let commands = workspace.path("commands");
     std::fs::create_dir(&commands).unwrap();
     let fake = commands.join("glab");
-    noa_code_tools::subprocess::write_executable(&fake, r#"#!/bin/sh
-set -eu
+    noa_code_tools::subprocess::write_started_script(&fake, r#"set -eu
 [ "$*" = 'mr view --output json --repo https://git.example.test/team/nested/app -- review-remote' ]
 printf '%s\n' '{"source_branch":"review-remote","state":"opened","web_url":"https://git.example.test/team/nested/app/-/merge_requests/71","detailed_merge_status":"mergeable","draft":false}'
 "#).unwrap();

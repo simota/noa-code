@@ -1,3 +1,4 @@
+use super::support::PR_LOOKUP;
 use super::support::pr_footer_fixture;
 use crate::support::cli::noa_code_command;
 use crate::support::cli::text;
@@ -132,11 +133,11 @@ fn pr_url_template_updates_the_footer_and_the_bash_result_link() {
     let mut command = pr_footer_fixture(&workspace);
     command.env("ANTHROPIC_BASE_URL", &server.base);
     let fake = workspace.path("gh");
-    let script = std::fs::read_to_string(&fake).unwrap().replace(
+    let script = PR_LOOKUP.replace(
         "[ \"$2\" = view ]",
         &format!("if [ \"$2\" = create ]; then\n  printf '%s\\n' '{url}'\n  exit 0\nfi\n[ \"$2\" = view ]"),
     );
-    std::fs::write(fake, script).unwrap();
+    noa_code_tools::subprocess::write_started_script(fake, &script).unwrap();
     let settings = json!({
         "prUrlTemplate":"https://review.example.test/{host}/{owner}/{repo}/{number}?source={url}",
         "permissions":{"allow":["Bash(gh pr create)"]},
@@ -300,7 +301,7 @@ fn standard_footer_suggests_login_and_refreshes_after_authentication() {
     let workspace = Workspace::new();
     let command = pr_footer_fixture(&workspace);
     let fake = workspace.path("gh");
-    let script = std::fs::read_to_string(&fake).unwrap().replace(
+    let script = PR_LOOKUP.replace(
         "[ \"$1\" = pr ]",
         r#"if [ "$1 $2" = 'auth login' ]; then
   touch fixture-authenticated
@@ -309,7 +310,7 @@ fi
 [ -e fixture-authenticated ] || exit 4
 [ "$1" = pr ]"#,
     );
-    std::fs::write(fake, script).unwrap();
+    noa_code_tools::subprocess::write_started_script(fake, &script).unwrap();
     std::fs::write(
         workspace.path("config/settings.json"),
         r#"{"disableAgentView":true,"respondToBashCommands":false}"#,
@@ -341,9 +342,9 @@ fn standard_footer_suggests_login_when_enterprise_rejects_authentication() {
         "git@github.example.test:team/app.git",
     ]);
     command.env("GH_HOST", "github.example.test");
-    std::fs::write(
+    noa_code_tools::subprocess::write_started_script(
         workspace.path("gh"),
-        "#!/bin/sh\nprintf '%s\\n' 'HTTP 401: Bad credentials (https://github.example.test/api/graphql)' 'Try authenticating with:  gh auth login -h github.example.test' >&2\nexit 1\n",
+        "printf '%s\\n' 'HTTP 401: Bad credentials (https://github.example.test/api/graphql)' 'Try authenticating with:  gh auth login -h github.example.test' >&2\nexit 1",
     )
     .unwrap();
     let result = terminal_sequence_with_stdout(
@@ -372,10 +373,9 @@ fn standard_footer_uses_the_saved_login_for_an_unconfigured_github_host() {
         .env("GH_REPO", "github.com/unrelated/other")
         .env("GH_ENTERPRISE_TOKEN", "fixture-environment-only")
         .env("GH_TOKEN", "fixture-public-only");
-    std::fs::write(
+    noa_code_tools::subprocess::write_started_script(
         workspace.path("gh"),
-        r#"#!/bin/sh
-set -eu
+        r#"set -eu
 [ -z "${GH_ENTERPRISE_TOKEN+x}${GITHUB_ENTERPRISE_TOKEN+x}${GH_TOKEN+x}${GITHUB_TOKEN+x}" ]
 case "$1 $2" in
   'auth token')
@@ -418,13 +418,13 @@ fn standard_footer_skips_github_lookup_without_a_saved_login_for_an_unconfigured
         "git@github.example.test:team/app.git",
     ]);
     command.env("GH_ENTERPRISE_TOKEN", "fixture-environment-only");
-    std::fs::write(
+    noa_code_tools::subprocess::write_started_script(
         workspace.path("gh"),
-        "#!/bin/sh\nif [ \"$1 $2\" = 'auth token' ]; then touch fixture-auth-check; else touch fixture-pr-check; fi\nexit 4\n",
+        "if [ \"$1 $2\" = 'auth token' ]; then touch fixture-auth-check; else touch fixture-pr-check; fi\nexit 4",
     )
     .unwrap();
     let fake_glab = workspace.path("glab");
-    noa_code_tools::subprocess::write_executable(&fake_glab, "#!/bin/sh\nexit 1\n").unwrap();
+    noa_code_tools::subprocess::write_started_script(&fake_glab, "exit 1").unwrap();
     std::fs::write(
         workspace.path("config/settings.json"),
         json!({"disableAgentView":true,"statusLine":{

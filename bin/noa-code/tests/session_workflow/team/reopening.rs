@@ -137,11 +137,9 @@ fn a_background_worker_reopens_the_same_team_and_wakes_an_idle_carried_teammate(
     let bin = state.path("terminal-bin");
     std::fs::create_dir(&bin).unwrap();
     let tmux = bin.join("tmux");
-    noa_code_tools::subprocess::write_executable(
+    noa_code_tools::subprocess::write_started_script(
         &tmux,
-        r#"#!/bin/sh
-printf '%s\n' "$@" >> "${0%/*}/calls"
-"#,
+        r#"printf '%s\n' "$@" >> "${0%/*}/calls""#,
     )
     .unwrap();
     let path = std::env::join_paths(

@@ -14,9 +14,9 @@ use serde_json::{Value, json};
 fn standard_footer_keeps_lookup_failures_out_of_the_footer_and_status_line() {
     let workspace = Workspace::new();
     let command = pr_footer_fixture(&workspace);
-    std::fs::write(
+    noa_code_tools::subprocess::write_started_script(
         workspace.path("gh"),
-        "#!/bin/sh\ntouch fixture-lookup\necho 'fixture lookup failed' >&2\nexit 1\n",
+        "touch fixture-lookup\necho 'fixture lookup failed' >&2\nexit 1",
     )
     .unwrap();
     std::fs::write(
@@ -131,8 +131,7 @@ fn configured_status_line_updates_the_pull_request_after_the_branch_changes() {
     let commands = workspace.path("commands");
     std::fs::create_dir(&commands).unwrap();
     let fake = commands.join("gh");
-    noa_code_tools::subprocess::write_executable(&fake, r#"#!/bin/sh
-set -eu
+    noa_code_tools::subprocess::write_started_script(&fake, r#"set -eu
 [ "$1" = pr ] && [ "$2" = view ] && [ "$3" = --json ]
 branch=$(git symbolic-ref --short HEAD)
 case "$branch" in

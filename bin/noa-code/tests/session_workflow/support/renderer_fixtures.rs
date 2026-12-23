@@ -68,18 +68,12 @@ pub(crate) fn with_clipboard_fixture(
             .map(|byte| format!("{byte:02x}"))
             .collect::<Vec<_>>()
             .join("");
-        (
-            "osascript",
-            format!("#!/bin/sh\nprintf '%s\\n' '«data PNGf{hex}»'\n"),
-        )
+        ("osascript", format!("printf '%s\\n' '«data PNGf{hex}»'"))
     } else {
-        (
-            "wl-paste",
-            "#!/bin/sh\n/bin/cat \"$NOA_TEST_CLIPBOARD\"\n".to_owned(),
-        )
+        ("wl-paste", "/bin/cat \"$NOA_TEST_CLIPBOARD\"".to_owned())
     };
     let adapter = state.path(name);
-    noa_code_tools::subprocess::write_executable(&adapter, script).unwrap();
+    noa_code_tools::subprocess::write_started_script(&adapter, &script).unwrap();
     let path = std::env::var_os("PATH").unwrap();
     command
         .env(
@@ -132,7 +126,7 @@ pub(crate) fn selection_reply(
 
 pub(crate) fn clipboard_helper(helpers: &Workspace, name: &str, body: &str) {
     let script = helpers.path(name);
-    noa_code_tools::subprocess::write_executable(&script, format!("#!/bin/sh\n{body}\n")).unwrap();
+    noa_code_tools::subprocess::write_started_script(&script, body).unwrap();
 }
 
 pub(crate) fn transcript_row(screen: &[u8], text: &str) -> Option<u16> {

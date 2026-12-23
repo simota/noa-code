@@ -343,9 +343,49 @@ pub fn write_executable(
     }
 }
 
+#[cfg(unix)]
+pub fn write_started_script(path: impl AsRef<std::path::Path>, body: &str) -> std::io::Result<()> {
+    const START_ONLY: &str = "NOA_FIXTURE_START_ONLY";
+
+    let path = path.as_ref();
+    write_executable(
+        path,
+        format!("#!/bin/sh\nif [ \"${{{START_ONLY}-}}\" ]; then exit 0; fi\n{body}\n"),
+    )?;
+    let status = std::process::Command::new(path)
+        .env(START_ONLY, "1")
+        .stdin(std::process::Stdio::null())
+        .status()?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(std::io::Error::other(format!(
+            "starting {} failed: {status}",
+            path.display()
+        )))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn a_started_script_runs_its_body_only_when_called_after_it_is_written() {
+        let directory = crate::tempdir().unwrap();
+        let script = directory.path().join("helper");
+        let calls = directory.path().join("calls");
+        write_started_script(&script, "printf '%s\\n' \"$2\" >> \"$1\"\nexit 3").unwrap();
+        assert!(!calls.exists());
+        let status = std::process::Command::new(&script)
+            .arg(&calls)
+            .arg("first")
+            .status()
+            .unwrap();
+        assert_eq!(status.code(), Some(3));
+        assert_eq!(std::fs::read_to_string(&calls).unwrap(), "first\n");
+    }
 
     #[test]
     fn env_scrub_removes_credentials_strips_registry_passwords_and_preserves_allowlist() {
