@@ -1,0 +1,26 @@
+name: ci
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      TERM: xterm-256color
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - run: scripts/verify.sh --full
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: verify-output
+          include-hidden-files: true
+          path: .verify/
