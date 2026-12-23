@@ -130,6 +130,7 @@ fn retry_for(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::{Read, Write};
     use std::os::unix::process::CommandExt;
     use std::process::Command;
     use std::sync::{Mutex, PoisonError};
@@ -153,17 +154,23 @@ mod tests {
         }
     }
 
-    fn spawn_holding_inherited_locks(pause: Duration) -> std::thread::JoinHandle<()> {
-        std::thread::spawn(move || {
+    fn spawn_holding_inherited_locks() -> (std::thread::JoinHandle<()>, io::PipeWriter) {
+        let (mut forked, mut child) = io::pipe().unwrap();
+        let (mut released, release) = io::pipe().unwrap();
+        let spawner = std::thread::spawn(move || {
             let mut command = Command::new("true");
             unsafe {
                 command.pre_exec(move || {
-                    std::thread::sleep(pause);
+                    child.write_all(b"f")?;
+                    released.read_exact(&mut [0])?;
+                    std::thread::sleep(Duration::from_millis(40));
                     Ok(())
                 });
             }
             command.status().unwrap();
-        })
+        });
+        forked.read_exact(&mut [0]).unwrap();
+        (spawner, release)
     }
 
     #[test]
@@ -174,11 +181,11 @@ mod tests {
         let path = LockPath::new("inherited");
         let held = File::create(&path.0).unwrap();
         held.try_lock().unwrap();
-        let child = spawn_holding_inherited_locks(Duration::from_millis(60));
-        std::thread::sleep(Duration::from_millis(20));
+        let (child, mut release) = spawn_holding_inherited_locks();
         drop(held);
-        let Err(LockError::Held(reopened)) = FileLock::try_exclusive(File::open(&path.0).unwrap())
-        else {
+        let while_inherited = FileLock::try_exclusive(File::open(&path.0).unwrap());
+        release.write_all(b"r").unwrap();
+        let Err(LockError::Held(reopened)) = while_inherited else {
             panic!("the inherited descriptor holds the lock");
         };
         FileLock::exclusive_within(reopened, INHERITED_LOCK_GRACE).unwrap();
