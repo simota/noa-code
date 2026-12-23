@@ -1,0 +1,2061 @@
+{
+  "baseline_commit": "e384b16feab924bd323ef22c92aaac56f94e9d5b",
+  "scope": "Every file changed or added by this task; generated build outputs are excluded by the existing ignore rules",
+  "files": [
+    {
+      "path": "README.md",
+      "change": "Added references to the quality assessment, reproduction commands and regressions",
+      "purpose": "Make the implementation and evidence discoverable",
+      "indices": [
+        "DQI",
+        "AQI"
+      ],
+      "expected_effect": "Make the implementation and evidence discoverable",
+      "verified_effect": "Checked that the referenced targets exist and what the commands cover",
+      "compatibility": "Documentation only",
+      "regression_result": "Checked relative links and the paths mentioned"
+    },
+    {
+      "path": "bin/noa-code/src/tui.rs",
+      "change": "Hints per width, complete /help, skill selection consumed only after success, 4 regressions",
+      "purpose": "Keep guidance at narrow widths and resending after an error",
+      "indices": [
+        "DQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Keep guidance at narrow widths and resending after an error",
+      "verified_effect": "Primary hints 2/6→6/6, skill retention 0/8→8/8, supplementary help 0/4→4/4",
+      "compatibility": "Keys, commands, dialogs and normal attachments preserved",
+      "regression_result": "4 added tests pass, before/after checked under the same PTY conditions, 1 existing OS-dependent failure unchanged"
+    },
+    {
+      "path": "crates/noa-code-agent/src/lib.rs",
+      "change": "Ordered report extraction from all Text blocks and 3 regressions",
+      "purpose": "Prevent information loss in the final report and in resumption after saving",
+      "indices": [
+        "DQI",
+        "AQI",
+        "UXQI"
+      ],
+      "expected_effect": "Prevent information loss in the final report and in resumption after saving",
+      "verified_effect": "Compound responses on 2 paths 0/2→2/2; single/empty responses and opaque/JSONL bytes preserved",
+      "compatibility": "Public types and storage format preserved. Supplies report content that had been missing",
+      "regression_result": "3 added tests pass, existing agent suite passes"
+    },
+    {
+      "path": "crates/noa-code-tools/src/lib.rs",
+      "change": "Convert metadata failure of an explicit grep root into a ToolOutput error, 3 regressions",
+      "purpose": "Keep a failed search from being mistaken for no matches",
+      "indices": [
+        "DQI",
+        "UXQI"
+      ],
+      "expected_effect": "Keep a failed search from being mistaken for no matches",
+      "verified_effect": "Checked the error for a missing root, file output, non-UTF-8 and the 500-result limit",
+      "compatibility": "Normal output preserved. Only the false success for a nonexistent root is fixed",
+      "regression_result": "3 added tests pass, 1 existing OS-dependent failure unchanged"
+    },
+    {
+      "path": "docs/feature-map.md",
+      "change": "Added references to the quality assessment, reproduction commands and regressions",
+      "purpose": "Make the implementation and evidence discoverable",
+      "indices": [
+        "DQI",
+        "AQI"
+      ],
+      "expected_effect": "Make the implementation and evidence discoverable",
+      "verified_effect": "Checked that the referenced targets exist and what the commands cover",
+      "compatibility": "Documentation only",
+      "regression_result": "Checked relative links and the paths mentioned"
+    },
+    {
+      "path": "docs/quality/changes.json",
+      "change": "Saved the fixed rubric, baseline, final report, scoring, reproduction steps and ledger",
+      "purpose": "Keep the results and decision criteria reproducible",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Keep the results and decision criteria reproducible",
+      "verified_effect": "States the 29 items, specified weights, identical coverage and unverified items",
+      "compatibility": "No effect on product behaviour",
+      "regression_result": "Score recalculation, reference check, independent review"
+    },
+    {
+      "path": "docs/quality/evidence/.gitattributes",
+      "change": "Set the binary attribute for ANSI recordings",
+      "purpose": "Store raw byte recordings containing CR and control characters without newline conversion",
+      "indices": [
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Evidence byte sequences preserved",
+      "verified_effect": "Checked the recorded hashes and re-rendering of the same 6 images",
+      "compatibility": "Git attribute for evidence only. No effect on product code or tests",
+      "regression_result": "Git diff check passes, the ANSI itself is unchanged"
+    },
+    {
+      "path": "docs/quality/evidence/boundaries-after.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/build-after.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/build-before.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/cargo-tree-after.txt",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/cargo-tree-before.txt",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/check-after.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/check-before.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/contracts-before.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/dependencies-before.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/format-after.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/gates-after.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/gates-before.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/gates-complete-after.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/gates-extra.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/gates-independent.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/gates-suppression-after.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/gates-suppression-before.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/gates-suppression-compatibility.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/help-check.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/independent-review.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/lint-after.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/lint-before.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/manifest.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/performance.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/40x12-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/40x12-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/40x12-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/40x12-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/40x12-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/40x12-no-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/40x12-no-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/40x12-no-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/40x12-no-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/40x12-no-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/44x12-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/44x12-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/44x12-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/44x12-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/44x12-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/44x12-no-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/44x12-no-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/44x12-no-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/44x12-no-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/44x12-no-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/60x16-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/60x16-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/60x16-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/60x16-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/60x16-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/60x16-no-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/60x16-no-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/60x16-no-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/60x16-no-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/60x16-no-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/80x24-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/80x24-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/80x24-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/80x24-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/80x24-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/80x24-no-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/80x24-no-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/80x24-no-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/80x24-no-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-after/80x24-no-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/40x12-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/40x12-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/40x12-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/40x12-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/40x12-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/40x12-no-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/40x12-no-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/40x12-no-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/40x12-no-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/40x12-no-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/44x12-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/44x12-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/44x12-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/44x12-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/44x12-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/44x12-no-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/44x12-no-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/44x12-no-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/44x12-no-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/44x12-no-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/60x16-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/60x16-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/60x16-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/60x16-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/60x16-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/60x16-no-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/60x16-no-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/60x16-no-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/60x16-no-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/60x16-no-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/80x24-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/80x24-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/80x24-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/80x24-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/80x24-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/80x24-no-color/actions.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/80x24-no-color/frames.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/80x24-no-color/model-requests.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/80x24-no-color/result.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/pty-before/80x24-no-color/terminal.ansi",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/rust-after.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/rust-before.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/sqi-calculation.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/suppression-error-after.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/suppressions-after.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/ui-after.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/ui-before.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/validation.json",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/evidence/verify-after.log",
+      "change": "Saved before/after logs, machine-readable measurements and verification status against the fixed baseline",
+      "purpose": "Make the evidence and uncertainty traceable",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Make the evidence and uncertainty traceable",
+      "verified_effect": "Checked aggregates against raw logs, samples and identical conditions. Evidence is not limited to successes",
+      "compatibility": "Records only. Absolute paths are runtime provenance",
+      "regression_result": "Independently rechecked JSON parsing, the hash ledger and the score/test/operation aggregates"
+    },
+    {
+      "path": "docs/quality/reproduce.md",
+      "change": "Saved the fixed rubric, baseline, final report, scoring, reproduction steps and ledger",
+      "purpose": "Keep the results and decision criteria reproducible",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Keep the results and decision criteria reproducible",
+      "verified_effect": "States the 29 items, specified weights, identical coverage and unverified items",
+      "compatibility": "No effect on product behaviour",
+      "regression_result": "Score recalculation, reference check, independent review"
+    },
+    {
+      "path": "docs/quality/screenshots/README.md",
+      "change": "Re-rendered fixed PTY output and described the conditions",
+      "purpose": "Compare guidance placement before and after at the same width",
+      "indices": [
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Compare guidance placement before and after at the same width",
+      "verified_effect": "Checked guidance placement at 44 columns in the images; hashes of 6 images match with the public rendering tool",
+      "compatibility": "Not images of real Noa, nor contrast evidence for real themes",
+      "regression_result": "Image check, comparison with the ANSI source, identical re-rendering"
+    },
+    {
+      "path": "docs/quality/screenshots/after-44x12-color.png",
+      "change": "Re-rendered fixed PTY output and described the conditions",
+      "purpose": "Compare guidance placement before and after at the same width",
+      "indices": [
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Compare guidance placement before and after at the same width",
+      "verified_effect": "Checked guidance placement at 44 columns in the images; hashes of 6 images match with the public rendering tool",
+      "compatibility": "Not images of real Noa, nor contrast evidence for real themes",
+      "regression_result": "Image check, comparison with the ANSI source, identical re-rendering"
+    },
+    {
+      "path": "docs/quality/screenshots/after-44x12-no-color.png",
+      "change": "Re-rendered fixed PTY output and described the conditions",
+      "purpose": "Compare guidance placement before and after at the same width",
+      "indices": [
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Compare guidance placement before and after at the same width",
+      "verified_effect": "Checked guidance placement at 44 columns in the images; hashes of 6 images match with the public rendering tool",
+      "compatibility": "Not images of real Noa, nor contrast evidence for real themes",
+      "regression_result": "Image check, comparison with the ANSI source, identical re-rendering"
+    },
+    {
+      "path": "docs/quality/screenshots/after-80x24-color.png",
+      "change": "Re-rendered fixed PTY output and described the conditions",
+      "purpose": "Compare guidance placement before and after at the same width",
+      "indices": [
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Compare guidance placement before and after at the same width",
+      "verified_effect": "Checked guidance placement at 44 columns in the images; hashes of 6 images match with the public rendering tool",
+      "compatibility": "Not images of real Noa, nor contrast evidence for real themes",
+      "regression_result": "Image check, comparison with the ANSI source, identical re-rendering"
+    },
+    {
+      "path": "docs/quality/screenshots/before-44x12-color.png",
+      "change": "Re-rendered fixed PTY output and described the conditions",
+      "purpose": "Compare guidance placement before and after at the same width",
+      "indices": [
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Compare guidance placement before and after at the same width",
+      "verified_effect": "Checked guidance placement at 44 columns in the images; hashes of 6 images match with the public rendering tool",
+      "compatibility": "Not images of real Noa, nor contrast evidence for real themes",
+      "regression_result": "Image check, comparison with the ANSI source, identical re-rendering"
+    },
+    {
+      "path": "docs/quality/screenshots/before-44x12-no-color.png",
+      "change": "Re-rendered fixed PTY output and described the conditions",
+      "purpose": "Compare guidance placement before and after at the same width",
+      "indices": [
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Compare guidance placement before and after at the same width",
+      "verified_effect": "Checked guidance placement at 44 columns in the images; hashes of 6 images match with the public rendering tool",
+      "compatibility": "Not images of real Noa, nor contrast evidence for real themes",
+      "regression_result": "Image check, comparison with the ANSI source, identical re-rendering"
+    },
+    {
+      "path": "docs/quality/screenshots/before-80x24-color.png",
+      "change": "Re-rendered fixed PTY output and described the conditions",
+      "purpose": "Compare guidance placement before and after at the same width",
+      "indices": [
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Compare guidance placement before and after at the same width",
+      "verified_effect": "Checked guidance placement at 44 columns in the images; hashes of 6 images match with the public rendering tool",
+      "compatibility": "Not images of real Noa, nor contrast evidence for real themes",
+      "regression_result": "Image check, comparison with the ANSI source, identical re-rendering"
+    },
+    {
+      "path": "docs/quality/sqi-baseline.md",
+      "change": "Saved the fixed rubric, baseline, final report, scoring, reproduction steps and ledger",
+      "purpose": "Keep the results and decision criteria reproducible",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Keep the results and decision criteria reproducible",
+      "verified_effect": "States the 29 items, specified weights, identical coverage and unverified items",
+      "compatibility": "No effect on product behaviour",
+      "regression_result": "Score recalculation, reference check, independent review"
+    },
+    {
+      "path": "docs/quality/sqi-protocol.md",
+      "change": "Saved the fixed rubric, baseline, final report, scoring, reproduction steps and ledger",
+      "purpose": "Keep the results and decision criteria reproducible",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Keep the results and decision criteria reproducible",
+      "verified_effect": "States the 29 items, specified weights, identical coverage and unverified items",
+      "compatibility": "No effect on product behaviour",
+      "regression_result": "Score recalculation, reference check, independent review"
+    },
+    {
+      "path": "docs/quality/sqi-report.md",
+      "change": "Saved the fixed rubric, baseline, final report, scoring, reproduction steps and ledger",
+      "purpose": "Keep the results and decision criteria reproducible",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Keep the results and decision criteria reproducible",
+      "verified_effect": "States the 29 items, specified weights, identical coverage and unverified items",
+      "compatibility": "No effect on product behaviour",
+      "regression_result": "Score recalculation, reference check, independent review"
+    },
+    {
+      "path": "docs/quality/sqi-scores.json",
+      "change": "Saved the fixed rubric, baseline, final report, scoring, reproduction steps and ledger",
+      "purpose": "Keep the results and decision criteria reproducible",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Keep the results and decision criteria reproducible",
+      "verified_effect": "States the 29 items, specified weights, identical coverage and unverified items",
+      "compatibility": "No effect on product behaviour",
+      "regression_result": "Score recalculation, reference check, independent review"
+    },
+    {
+      "path": "scripts/quality/bench_cli.py",
+      "change": "Added tools for scoring, operation, performance and re-rendering recordings",
+      "purpose": "Recalculate and reproduce the evidence under fixed conditions",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Recalculate and reproduce the evidence under fixed conditions",
+      "verified_effect": "Score aggregates match, PTY 138→150/152, performance samples recorded, 6 PNGs regenerated identically",
+      "compatibility": "Not part of the product execution path, no Cargo dependency added",
+      "regression_result": "Ran the tools concerned, checked Python syntax, compared independently with the evidence"
+    },
+    {
+      "path": "scripts/quality/pty_ui_audit.py",
+      "change": "Added tools for scoring, operation, performance and re-rendering recordings",
+      "purpose": "Recalculate and reproduce the evidence under fixed conditions",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Recalculate and reproduce the evidence under fixed conditions",
+      "verified_effect": "Score aggregates match, PTY 138→150/152, performance samples recorded, 6 PNGs regenerated identically",
+      "compatibility": "Not part of the product execution path, no Cargo dependency added",
+      "regression_result": "Ran the tools concerned, checked Python syntax, compared independently with the evidence"
+    },
+    {
+      "path": "scripts/quality/render_terminal.py",
+      "change": "Added tools for scoring, operation, performance and re-rendering recordings",
+      "purpose": "Recalculate and reproduce the evidence under fixed conditions",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Recalculate and reproduce the evidence under fixed conditions",
+      "verified_effect": "Score aggregates match, PTY 138→150/152, performance samples recorded, 6 PNGs regenerated identically",
+      "compatibility": "Not part of the product execution path, no Cargo dependency added",
+      "regression_result": "Ran the tools concerned, checked Python syntax, compared independently with the evidence"
+    },
+    {
+      "path": "scripts/quality/replay_terminal.cjs",
+      "change": "Added tools for scoring, operation, performance and re-rendering recordings",
+      "purpose": "Recalculate and reproduce the evidence under fixed conditions",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Recalculate and reproduce the evidence under fixed conditions",
+      "verified_effect": "Score aggregates match, PTY 138→150/152, performance samples recorded, 6 PNGs regenerated identically",
+      "compatibility": "Not part of the product execution path, no Cargo dependency added",
+      "regression_result": "Ran the tools concerned, checked Python syntax, compared independently with the evidence"
+    },
+    {
+      "path": "scripts/quality/sqi.py",
+      "change": "Added tools for scoring, operation, performance and re-rendering recordings",
+      "purpose": "Recalculate and reproduce the evidence under fixed conditions",
+      "indices": [
+        "DQI",
+        "AQI",
+        "VQI",
+        "UXQI"
+      ],
+      "expected_effect": "Recalculate and reproduce the evidence under fixed conditions",
+      "verified_effect": "Score aggregates match, PTY 138→150/152, performance samples recorded, 6 PNGs regenerated identically",
+      "compatibility": "Not part of the product execution path, no Cargo dependency added",
+      "regression_result": "Ran the tools concerned, checked Python syntax, compared independently with the evidence"
+    },
+    {
+      "path": "scripts/tests/verify_gate_regressions.py",
+      "change": "Added contract tests using temporary Git and mock Cargo",
+      "purpose": "Reproduce the verifier's failures, logs and target selection",
+      "indices": [
+        "AQI"
+      ],
+      "expected_effect": "Reproduce the verifier's failures, logs and target selection",
+      "verified_effect": "Recorded the expected results for the 18 fixed conditions and 1 supplementary condition",
+      "compatibility": "No effect on product behaviour. Supplementary tests that are run explicitly",
+      "regression_result": "19 fixtures pass, definitions of the 18 existing conditions unchanged"
+    },
+    {
+      "path": "scripts/verify.sh",
+      "change": "Made the boundaries symmetric and propagated failures from parse, comparison and suppression-search errors",
+      "purpose": "Do not report success when a check cannot run",
+      "indices": [
+        "AQI"
+      ],
+      "expected_effect": "Do not report success when a check cannot run",
+      "verified_effect": "18 fixed conditions 10/18→18/18, 1 supplementary condition 0/1→1/1",
+      "compatibility": "Normal full/related/docs-only runs and existing violation detection preserved",
+      "regression_result": "19 fixtures pass, 19 independently re-verified, real Cargo shows only the 2 existing environment failures"
+    }
+  ]
+}

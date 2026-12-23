@@ -1,0 +1,14 @@
+mod config_change;
+mod mcp_and_http;
+mod message_display;
+mod model_switch;
+mod model_switch_resume;
+mod prompt_and_skill;
+mod sdk_async;
+mod sdk_events;
+mod sdk_flag_hooks;
+mod sdk_session;
+mod setup;
+mod subagents;
+mod tools;
+mod workspace_trust;

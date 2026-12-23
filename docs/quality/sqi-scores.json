@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "protocol": "docs/quality/sqi-protocol.md",
+  "protocol_sha256": "7c0d76be2bc88f9a7a4031c4760f54d0c9e126647b0f0d2b99c9803195b24674",
+  "baseline_commit": "e384b16feab924bd323ef22c92aaac56f94e9d5b",
+  "area_weights": {
+    "DQI": 0.25,
+    "AQI": 0.25,
+    "VQI": 0.25,
+    "UXQI": 0.25
+  },
+  "areas": {
+    "DQI": {
+      "items": [
+        {
+          "id": "D1",
+          "name": "Separation of responsibilities",
+          "weight": 20,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E1",
+          "after_evidence": "E1",
+          "rationale": "Full survey of core/provider/agent/tools/Noa/CLI. Fixed with a private helper, adding no unnecessary layer.",
+          "references": "All 7 packages; bin/noa-code/src/tui.rs; crates/noa-code-agent/src/lib.rs",
+          "uncertainty": "Maintenance effort across multiple independent extensions not measured"
+        },
+        {
+          "id": "D2",
+          "name": "Cohesion",
+          "weight": 15,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E1",
+          "after_evidence": "E1",
+          "rationale": "The purpose of the public APIs and the module responsibilities are consistent. No file split or added dependency.",
+          "references": "Cargo.toml and src of all 7 packages",
+          "uncertainty": "No comprehension test with real developers"
+        },
+        {
+          "id": "D3",
+          "name": "Interface and contract clarity",
+          "weight": 15,
+          "before": 3,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "Text missing from reports with multiple Text blocks: the 2 cases, normal/JSONL resume, went 0/2→2/2. Single/empty responses preserved.",
+          "references": "crates/noa-code-agent/src/lib.rs::response_text; evidence/contracts-before.log; evidence/rust-after.log",
+          "uncertainty": "Live on both providers unverified"
+        },
+        {
+          "id": "D4",
+          "name": "Ease of change and extension",
+          "weight": 15,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E1",
+          "after_evidence": "E1",
+          "rationale": "Confined to the responsibilities/wiring of the fixed S1–S4. No change spread to public types or formats this time either.",
+          "references": "docs/feature-map.md; docs/quality/sqi-protocol.md",
+          "uncertainty": "The effort of hypothetical changes is not presented as a measured value"
+        },
+        {
+          "id": "D5",
+          "name": "Readability and understandability",
+          "weight": 10,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "fmt/clippy pass; feature map and naming preserved. The name response_text fits its meaning.",
+          "references": "crates/noa-code-agent/src/lib.rs; evidence/validation.json",
+          "uncertainty": "Time for first-time readers to understand not measured"
+        },
+        {
+          "id": "D6",
+          "name": "Testability",
+          "weight": 15,
+          "before": 3,
+          "after": 3,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "Injectable mock/sleep/FS already exist. The 2 tests with OS prerequisites fail both before and after because of environment constraints.",
+          "references": "evidence/rust-before.log; evidence/rust-after.log",
+          "uncertainty": "A full rerun is needed on a host with /tmp and Landlock"
+        },
+        {
+          "id": "D7",
+          "name": "Invariants and error handling",
+          "weight": 10,
+          "before": 3,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "Skill selection kept 0/8→8/8, a missing grep root is now an error, history prefix/opaque/JSONL bytes preserved.",
+          "references": "bin/noa-code/src/tui.rs::prepare_task; crates/noa-code-tools/src/lib.rs::grep",
+          "uncertainty": "Failures during grep traversal/TOCTOU and save races are not resolved this time"
+        }
+      ]
+    },
+    "AQI": {
+      "items": [
+        {
+          "id": "A1",
+          "name": "Boundaries and dependency direction",
+          "weight": 20,
+          "before": 3,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E3",
+          "rationale": "Cycles/current violations stay at 0. Constraints on both providers/core and analysis failures are detected; fixed gate 10/18→18/18, independently reverified.",
+          "references": "scripts/verify.sh; evidence/gates-before.json; evidence/gates-after.json",
+          "uncertainty": "Normal dependencies/default target only; relies on naming conventions"
+        },
+        {
+          "id": "A2",
+          "name": "Layering and data flow",
+          "weight": 15,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "CLI→agent→traits→adapters, the owners of append/log/observer and the order of side effects are preserved.",
+          "references": "crates/noa-code-agent/src/lib.rs; bin/noa-code/src/runtime.rs",
+          "uncertainty": "Live Noa path unverified"
+        },
+        {
+          "id": "A3",
+          "name": "Locality of change",
+          "weight": 15,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E1",
+          "after_evidence": "E1",
+          "rationale": "Limited to the respective responsibilities of final report extraction/TUI/search/verifier. No new layer.",
+          "references": "docs/quality/sqi-protocol.md S1–S4; git diff",
+          "uncertainty": "Effort for future extensions not measured"
+        },
+        {
+          "id": "A4",
+          "name": "Cross-system contracts and consistency",
+          "weight": 15,
+          "before": 3,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "Every Text is kept from Text/Opaque/Text through normal completion/resume after a save. No change to saved byte sequences.",
+          "references": "crates/noa-code-agent/src/lib.rs regression tests",
+          "uncertainty": "Real API/Noa result pane unverified"
+        },
+        {
+          "id": "A5",
+          "name": "Fault tolerance",
+          "weight": 10,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "The 4 CLI integration tests for temporary failure/disconnection/permanent failure/resume pass both before and after.",
+          "references": "bin/noa-code/tests/model_failures.rs; evidence/rust-before.log; evidence/rust-after.log",
+          "uncertainty": "Production recovery time and real OSes as a whole not measured"
+        },
+        {
+          "id": "A6",
+          "name": "Security boundaries",
+          "weight": 10,
+          "before": 3,
+          "after": 3,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "Private saving, protected paths and environment removal preserved. Testing the sandbox on a real system has the same environment constraint.",
+          "references": "crates/noa-code-tools/src/sandbox.rs; crates/noa-code-agent/src/session.rs; evidence/validation.json",
+          "uncertainty": "Candidates: abnormal SSE index/errors reflecting secrets; live API/all OSes unverified"
+        },
+        {
+          "id": "A7",
+          "name": "Observability and operations",
+          "weight": 10,
+          "before": 3,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E3",
+          "rationale": "False successes under the verifier's 18 fixed conditions 8→0. An additional git grep execution error was also confirmed to be reported as a failure, under the same conditions before and after. Exit status/logs/related-scope selection independently reverified.",
+          "references": "scripts/verify.sh; evidence/gates-before.json; evidence/gates-after.json; evidence/gates-suppression-before.json; evidence/gates-suppression-after.json",
+          "uncertainty": "Monitoring and recovery in production Noa unverified. Every feature/target and future naming conventions are out of scope."
+        },
+        {
+          "id": "A8",
+          "name": "Scalability",
+          "weight": 5,
+          "before": null,
+          "after": null,
+          "before_evidence": "E0",
+          "after_evidence": "E0",
+          "rationale": "Not scored because no representative load conditions were set up.",
+          "references": "docs/quality/sqi-protocol.md",
+          "uncertainty": "CPU/memory/performance under increased load not measured"
+        }
+      ]
+    },
+    "VQI": {
+      "items": [
+        {
+          "id": "V1",
+          "name": "Visual hierarchy",
+          "weight": 20,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "The separation of banner, request, response and state was confirmed in a PTY and preserved.",
+          "references": "screenshots/before-80x24-color.png; screenshots/after-80x24-color.png",
+          "uncertainty": "The images reproduce a recorded PTY and are not images of a real Noa"
+        },
+        {
+          "id": "V2",
+          "name": "Style consistency",
+          "weight": 20,
+          "before": 3,
+          "after": 3,
+          "before_evidence": "E1",
+          "after_evidence": "E1",
+          "rationale": "Labels/notices are shared, but commands and some errors are still displayed directly.",
+          "references": "bin/noa-code/src/tui.rs; bin/noa-code/src/runtime.rs",
+          "uncertainty": "No systematic tokens/check of all themes"
+        },
+        {
+          "id": "V3",
+          "name": "Text and readability",
+          "weight": 15,
+          "before": 3,
+          "after": 3,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "Multi-line Japanese input kept 8/8. The width constraints of complex Unicode are not changed this time.",
+          "references": "evidence/ui-before.json; evidence/ui-after.json; bin/noa-code/src/tui/editor.rs",
+          "uncertainty": "ZWJ emoji, all fonts and magnification unverified"
+        },
+        {
+          "id": "V4",
+          "name": "Layout",
+          "weight": 15,
+          "before": 3,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "/help guidance at the main 44/60/80 columns 2/6→6/6. Existing conditions for normal 80 columns/the input window/40 columns preserved.",
+          "references": "screenshots/before-44x12-color.png; screenshots/after-44x12-color.png; evidence/ui-after.json",
+          "uncertainty": "The hint is still hidden at 40 columns; resizing in real Noa unverified"
+        },
+        {
+          "id": "V5",
+          "name": "State visibility",
+          "weight": 10,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "Processing/success/failure/retry/empty state/selection are shown in text.",
+          "references": "bin/noa-code/src/runtime.rs; evidence/ui-before.json; evidence/ui-after.json",
+          "uncertainty": "Understanding of every state with assistive technology/by real users unverified"
+        },
+        {
+          "id": "V6",
+          "name": "Color and contrast",
+          "weight": 10,
+          "before": null,
+          "after": null,
+          "before_evidence": "E0",
+          "after_evidence": "E0",
+          "rationale": "Not scored because the real terminal/Noa palette cannot be assessed.",
+          "references": "docs/quality/sqi-protocol.md",
+          "uncertainty": "Conformance in real Noa is not claimed from the fixed colors of the reproduced images"
+        },
+        {
+          "id": "V7",
+          "name": "Spacing and information density",
+          "weight": 10,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "The input window of at most 6 lines, scrollback and labels/spacing preserved.",
+          "references": "bin/noa-code/src/tui.rs::Prompt; evidence/ui-after.json",
+          "uncertainty": "No extended test with real users"
+        }
+      ]
+    },
+    "UXQI": {
+      "items": [
+        {
+          "id": "U1",
+          "name": "Task completion",
+          "weight": 25,
+          "before": 3,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "Skill recovery in the fixed task 0/8→8/8, composite reports 0/2→2/2. Other commands/history/retries preserved.",
+          "references": "evidence/ui-before.json; evidence/ui-after.json; evidence/rust-after.log",
+          "uncertainty": "Not real users' success rate or operation time"
+        },
+        {
+          "id": "U2",
+          "name": "Discoverability",
+          "weight": 15,
+          "before": 3,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "The way to /help is preserved at the main widths, and /help gains full guidance including Ctrl+J/history.",
+          "references": "bin/noa-code/src/tui.rs::prompt_hint,command_help; evidence/help-check.json",
+          "uncertainty": "Discovery time for first-time users not measured"
+        },
+        {
+          "id": "U3",
+          "name": "Predictability",
+          "weight": 15,
+          "before": 3,
+          "after": 3,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "Key bindings/normal skill consumption/history recall preserved. Existing constraints on Unicode columns remain.",
+          "references": "evidence/ui-before.json; evidence/ui-after.json",
+          "uncertainty": "Grapheme editing/combinations of real terminals unverified"
+        },
+        {
+          "id": "U4",
+          "name": "Feedback",
+          "weight": 10,
+          "before": 4,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "Text notifications of retry count/wait, tool results and interruption preserved.",
+          "references": "bin/noa-code/src/runtime.rs; bin/noa-code/tests/model_failures.rs",
+          "uncertainty": "Understanding by real users/with assistive technology unverified"
+        },
+        {
+          "id": "U5",
+          "name": "Error prevention and recovery",
+          "weight": 10,
+          "before": 3,
+          "after": 4,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "When a skill fails, nothing is sent; the draft and selection are kept, and the skill is attached only 1 time after recovery.",
+          "references": "bin/noa-code/src/tui.rs::prepare_task; evidence/ui-after.json",
+          "uncertainty": "No recovery test with real APIs/real users"
+        },
+        {
+          "id": "U6",
+          "name": "Accessibility",
+          "weight": 15,
+          "before": 3,
+          "after": 3,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "keyboard/NO_COLOR/plain preserved; state labels that do not rely on color.",
+          "references": "bin/noa-code/src/tui.rs; evidence/ui-before.json; evidence/ui-after.json",
+          "uncertainty": "Screen readers/real themes/Unicode as a whole unverified; no claim of WCAG conformance"
+        },
+        {
+          "id": "U7",
+          "name": "Perceived performance",
+          "weight": 10,
+          "before": 3,
+          "after": 3,
+          "before_evidence": "E2",
+          "after_evidence": "E2",
+          "rationale": "flush/streaming/fixed PTY operations preserved. The wall-clock time of release startup/grep is measured separately.",
+          "references": "evidence/performance.json; bin/noa-code/src/runtime.rs",
+          "uncertainty": "Not rated 4 because the actual input rendering delay has not been measured"
+        }
+      ]
+    }
+  },
+  "implementation_source_tree": "3efe1963c9f4a11e4626fff2dc04fe19fb9bbfb8"
+}

@@ -1,0 +1,32 @@
+{
+  "baseline": "e384b16feab924bd323ef22c92aaac56f94e9d5b",
+  "packages": 7,
+  "normal_workspace_edges": 10,
+  "cycles": [],
+  "max_depth": 2,
+  "graph": {
+    "noa-code-agent": [
+      "noa-code-core"
+    ],
+    "noa-code-anthropic": [
+      "noa-code-core"
+    ],
+    "noa-code-core": [],
+    "noa-code-noa": [],
+    "noa-code-openai": [
+      "noa-code-core"
+    ],
+    "noa-code-tools": [
+      "noa-code-core"
+    ],
+    "noa-code": [
+      "noa-code-agent",
+      "noa-code-anthropic",
+      "noa-code-core",
+      "noa-code-noa",
+      "noa-code-openai",
+      "noa-code-tools"
+    ]
+  },
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41"
+}

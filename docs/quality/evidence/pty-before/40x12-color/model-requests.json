@@ -1,0 +1,830 @@
+[
+  {
+    "cache_control": {
+      "type": "ephemeral"
+    },
+    "fallbacks": "default",
+    "max_tokens": 64000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "<environment>\nworking directory: /workspace/scratch/bda9b2e6e6e7/audit/pty-fixture\n</environment>\n\n日本語のスキル回復確認",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "sqi-fixture-model",
+    "output_config": {
+      "effort": "high"
+    },
+    "stream": true,
+    "system": "You are noa-code, a coding agent working in the user's repository through the tools provided. Read before you change anything, run the project's own checks before saying a change works, and report what you could not verify. Finish with a short report of what you did and what remains.",
+    "thinking": {
+      "type": "adaptive"
+    },
+    "tools": [
+      {
+        "description": "Read a UTF-8 text file. Lines are returned as `<line number>\\t<text>`. Use offset (1-based first line) and limit for large files.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "offset": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "path": {
+              "description": "File path, absolute or relative to the working directory",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        "name": "read"
+      },
+      {
+        "description": "Search file contents with a Rust regex, honouring .gitignore. Returns `path:line:text` for each match.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "description": "File or directory to search; defaults to the working directory",
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pattern"
+          ],
+          "type": "object"
+        },
+        "name": "grep"
+      },
+      {
+        "description": "List files matching a gitignore-style glob under a directory. Respects repository ignore rules.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pattern"
+          ],
+          "type": "object"
+        },
+        "name": "glob"
+      },
+      {
+        "description": "Run a command with bash -c in the working directory. Returns the exit code, then stdout and stderr; long output keeps its tail.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "type": "string"
+            },
+            "timeout_secs": {
+              "description": "Default 120",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "type": "object"
+        },
+        "name": "bash"
+      },
+      {
+        "description": "Ask one focused question when required information is unavailable.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "question": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "question"
+          ],
+          "type": "object"
+        },
+        "name": "ask_user"
+      },
+      {
+        "description": "Delegate up to four independent read-only repository questions in fresh contexts. Only summaries are returned. An optional worktree in Noa reads committed HEAD.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "tasks": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 4,
+              "minItems": 1,
+              "type": "array"
+            },
+            "worktree": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "tasks"
+          ],
+          "type": "object"
+        },
+        "name": "explore"
+      },
+      {
+        "description": "Load optional repository guides and skill instructions with project_context by name.\n- skill:check Check the fixed UI fixture",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "name": "project_context"
+      }
+    ]
+  },
+  {
+    "cache_control": {
+      "type": "ephemeral"
+    },
+    "fallbacks": "default",
+    "max_tokens": 64000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "<environment>\nworking directory: /workspace/scratch/bda9b2e6e6e7/audit/pty-fixture\n</environment>\n\n日本語のスキル回復確認",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": [
+          {
+            "text": "Fixture response 1.",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "content": [
+          {
+            "text": "通常スキル送信\n\n<selected_skill name=\"check\">\n---\nname: check\ndescription: Check the fixed UI fixture\n---\nUse the synthetic fixture only.\n\n</selected_skill>",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "sqi-fixture-model",
+    "output_config": {
+      "effort": "high"
+    },
+    "stream": true,
+    "system": "You are noa-code, a coding agent working in the user's repository through the tools provided. Read before you change anything, run the project's own checks before saying a change works, and report what you could not verify. Finish with a short report of what you did and what remains.",
+    "thinking": {
+      "type": "adaptive"
+    },
+    "tools": [
+      {
+        "description": "Read a UTF-8 text file. Lines are returned as `<line number>\\t<text>`. Use offset (1-based first line) and limit for large files.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "offset": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "path": {
+              "description": "File path, absolute or relative to the working directory",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        "name": "read"
+      },
+      {
+        "description": "Search file contents with a Rust regex, honouring .gitignore. Returns `path:line:text` for each match.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "description": "File or directory to search; defaults to the working directory",
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pattern"
+          ],
+          "type": "object"
+        },
+        "name": "grep"
+      },
+      {
+        "description": "List files matching a gitignore-style glob under a directory. Respects repository ignore rules.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pattern"
+          ],
+          "type": "object"
+        },
+        "name": "glob"
+      },
+      {
+        "description": "Run a command with bash -c in the working directory. Returns the exit code, then stdout and stderr; long output keeps its tail.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "type": "string"
+            },
+            "timeout_secs": {
+              "description": "Default 120",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "type": "object"
+        },
+        "name": "bash"
+      },
+      {
+        "description": "Ask one focused question when required information is unavailable.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "question": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "question"
+          ],
+          "type": "object"
+        },
+        "name": "ask_user"
+      },
+      {
+        "description": "Delegate up to four independent read-only repository questions in fresh contexts. Only summaries are returned. An optional worktree in Noa reads committed HEAD.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "tasks": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 4,
+              "minItems": 1,
+              "type": "array"
+            },
+            "worktree": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "tasks"
+          ],
+          "type": "object"
+        },
+        "name": "explore"
+      },
+      {
+        "description": "Load optional repository guides and skill instructions with project_context by name.\n- skill:check Check the fixed UI fixture",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "name": "project_context"
+      }
+    ]
+  },
+  {
+    "cache_control": {
+      "type": "ephemeral"
+    },
+    "fallbacks": "default",
+    "max_tokens": 64000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "<environment>\nworking directory: /workspace/scratch/bda9b2e6e6e7/audit/pty-fixture\n</environment>\n\n日本語のスキル回復確認",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": [
+          {
+            "text": "Fixture response 1.",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "content": [
+          {
+            "text": "通常スキル送信\n\n<selected_skill name=\"check\">\n---\nname: check\ndescription: Check the fixed UI fixture\n---\nUse the synthetic fixture only.\n\n</selected_skill>",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": [
+          {
+            "text": "Fixture response 2.",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "content": [
+          {
+            "text": "日本語\nsecond!",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "sqi-fixture-model",
+    "output_config": {
+      "effort": "high"
+    },
+    "stream": true,
+    "system": "You are noa-code, a coding agent working in the user's repository through the tools provided. Read before you change anything, run the project's own checks before saying a change works, and report what you could not verify. Finish with a short report of what you did and what remains.",
+    "thinking": {
+      "type": "adaptive"
+    },
+    "tools": [
+      {
+        "description": "Read a UTF-8 text file. Lines are returned as `<line number>\\t<text>`. Use offset (1-based first line) and limit for large files.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "offset": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "path": {
+              "description": "File path, absolute or relative to the working directory",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        "name": "read"
+      },
+      {
+        "description": "Search file contents with a Rust regex, honouring .gitignore. Returns `path:line:text` for each match.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "description": "File or directory to search; defaults to the working directory",
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pattern"
+          ],
+          "type": "object"
+        },
+        "name": "grep"
+      },
+      {
+        "description": "List files matching a gitignore-style glob under a directory. Respects repository ignore rules.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pattern"
+          ],
+          "type": "object"
+        },
+        "name": "glob"
+      },
+      {
+        "description": "Run a command with bash -c in the working directory. Returns the exit code, then stdout and stderr; long output keeps its tail.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "type": "string"
+            },
+            "timeout_secs": {
+              "description": "Default 120",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "type": "object"
+        },
+        "name": "bash"
+      },
+      {
+        "description": "Ask one focused question when required information is unavailable.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "question": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "question"
+          ],
+          "type": "object"
+        },
+        "name": "ask_user"
+      },
+      {
+        "description": "Delegate up to four independent read-only repository questions in fresh contexts. Only summaries are returned. An optional worktree in Noa reads committed HEAD.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "tasks": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 4,
+              "minItems": 1,
+              "type": "array"
+            },
+            "worktree": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "tasks"
+          ],
+          "type": "object"
+        },
+        "name": "explore"
+      },
+      {
+        "description": "Load optional repository guides and skill instructions with project_context by name.\n- skill:check Check the fixed UI fixture",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "name": "project_context"
+      }
+    ]
+  },
+  {
+    "cache_control": {
+      "type": "ephemeral"
+    },
+    "fallbacks": "default",
+    "max_tokens": 64000,
+    "messages": [
+      {
+        "content": [
+          {
+            "text": "<environment>\nworking directory: /workspace/scratch/bda9b2e6e6e7/audit/pty-fixture\n</environment>\n\n日本語のスキル回復確認",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": [
+          {
+            "text": "Fixture response 1.",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "content": [
+          {
+            "text": "通常スキル送信\n\n<selected_skill name=\"check\">\n---\nname: check\ndescription: Check the fixed UI fixture\n---\nUse the synthetic fixture only.\n\n</selected_skill>",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": [
+          {
+            "text": "Fixture response 2.",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "content": [
+          {
+            "text": "日本語\nsecond!",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      },
+      {
+        "content": [
+          {
+            "text": "Fixture response 3.",
+            "type": "text"
+          }
+        ],
+        "role": "assistant"
+      },
+      {
+        "content": [
+          {
+            "text": "未送信の下書き",
+            "type": "text"
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "sqi-fixture-model",
+    "output_config": {
+      "effort": "high"
+    },
+    "stream": true,
+    "system": "You are noa-code, a coding agent working in the user's repository through the tools provided. Read before you change anything, run the project's own checks before saying a change works, and report what you could not verify. Finish with a short report of what you did and what remains.",
+    "thinking": {
+      "type": "adaptive"
+    },
+    "tools": [
+      {
+        "description": "Read a UTF-8 text file. Lines are returned as `<line number>\\t<text>`. Use offset (1-based first line) and limit for large files.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "offset": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "path": {
+              "description": "File path, absolute or relative to the working directory",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        "name": "read"
+      },
+      {
+        "description": "Search file contents with a Rust regex, honouring .gitignore. Returns `path:line:text` for each match.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "description": "File or directory to search; defaults to the working directory",
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pattern"
+          ],
+          "type": "object"
+        },
+        "name": "grep"
+      },
+      {
+        "description": "List files matching a gitignore-style glob under a directory. Respects repository ignore rules.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "pattern": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pattern"
+          ],
+          "type": "object"
+        },
+        "name": "glob"
+      },
+      {
+        "description": "Run a command with bash -c in the working directory. Returns the exit code, then stdout and stderr; long output keeps its tail.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "command": {
+              "type": "string"
+            },
+            "timeout_secs": {
+              "description": "Default 120",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "type": "object"
+        },
+        "name": "bash"
+      },
+      {
+        "description": "Ask one focused question when required information is unavailable.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "question": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "question"
+          ],
+          "type": "object"
+        },
+        "name": "ask_user"
+      },
+      {
+        "description": "Delegate up to four independent read-only repository questions in fresh contexts. Only summaries are returned. An optional worktree in Noa reads committed HEAD.",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "tasks": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 4,
+              "minItems": 1,
+              "type": "array"
+            },
+            "worktree": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "tasks"
+          ],
+          "type": "object"
+        },
+        "name": "explore"
+      },
+      {
+        "description": "Load optional repository guides and skill instructions with project_context by name.\n- skill:check Check the fixed UI fixture",
+        "eager_input_streaming": true,
+        "input_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "name": "project_context"
+      }
+    ]
+  }
+]

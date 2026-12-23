@@ -1,0 +1,52 @@
+== format
+   ok
+== suppressions
+   ok
+== boundaries
+   ok
+== lint
+   ok
+== unit
+   FAILED: see .verify/unit.log
+error: test failed, to rerun pass `-p noa-code-tools --lib`
+   Doc-tests noa_code_agent
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests noa_code_anthropic
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests noa_code_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests noa_code_noa
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests noa_code_openai
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests noa_code_tools
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 2 targets failed:
+    `-p noa-code --bin noa-code`
+    `-p noa-code-tools --lib`
+not covered: secret scanning (no scanner installed), building on rust-version 1.92, live Anthropic API, Noa pane state display
+verify: FAILED: unit

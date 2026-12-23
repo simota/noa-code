@@ -1,0 +1,270 @@
+{
+  "kind": "verification-script-mock-contract-tests",
+  "is_rust_or_product_test_run": false,
+  "source": "/workspace/scratch/bda9b2e6e6e7/noa-code-baseline/scripts/verify.sh",
+  "source_sha256": "41d7d224a3643f03c1a772f9f8d7f9258a7665640169fe336aea0c5a5da59d8b",
+  "tests_run": 18,
+  "passed": 10,
+  "failed": 8,
+  "errors": 0,
+  "cases": [
+    {
+      "name": "agent_depends_on_anthropic",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/agent_depends_on_anthropic",
+      "contract_met": true
+    },
+    {
+      "name": "all_forward_queries_fail",
+      "expected": "fail",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/all_forward_queries_fail",
+      "contract_met": false
+    },
+    {
+      "name": "anthropic_depends_on_agent",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/anthropic_depends_on_agent",
+      "contract_met": true
+    },
+    {
+      "name": "anthropic_depends_on_openai",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/anthropic_depends_on_openai",
+      "contract_met": true
+    },
+    {
+      "name": "core_depends_on_anthropic",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/core_depends_on_anthropic",
+      "contract_met": true
+    },
+    {
+      "name": "core_depends_on_tools",
+      "expected": "fail",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/core_depends_on_tools",
+      "contract_met": false
+    },
+    {
+      "name": "core_forward_query_fails",
+      "expected": "fail",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/core_forward_query_fails",
+      "contract_met": false
+    },
+    {
+      "name": "docs_only",
+      "expected": "pass",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/docs_only",
+      "contract_met": true
+    },
+    {
+      "name": "first_related_query_fails",
+      "expected": "fail",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--no-fail-fast",
+          "-p",
+          "noa-code",
+          "-p",
+          "noa-code-core"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/first_related_query_fails",
+      "contract_met": false
+    },
+    {
+      "name": "healthy_full",
+      "expected": "pass",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/healthy_full",
+      "contract_met": true
+    },
+    {
+      "name": "healthy_related",
+      "expected": "pass",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--no-fail-fast",
+          "-p",
+          "noa-code",
+          "-p",
+          "noa-code-core"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/healthy_related",
+      "contract_met": true
+    },
+    {
+      "name": "invalid_comparison_ref",
+      "expected": "fail",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/invalid_comparison_ref",
+      "contract_met": false
+    },
+    {
+      "name": "noa_depends_on_openai",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/noa_depends_on_openai",
+      "contract_met": true
+    },
+    {
+      "name": "noa_depends_on_terminal",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/noa_depends_on_terminal",
+      "contract_met": true
+    },
+    {
+      "name": "openai_depends_on_anthropic",
+      "expected": "fail",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/openai_depends_on_anthropic",
+      "contract_met": false
+    },
+    {
+      "name": "openai_depends_on_tools",
+      "expected": "fail",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/openai_depends_on_tools",
+      "contract_met": false
+    },
+    {
+      "name": "related_query_fails",
+      "expected": "fail",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/related_query_fails",
+      "contract_met": false
+    },
+    {
+      "name": "tools_depends_on_openai",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-gate-baseline/tools_depends_on_openai",
+      "contract_met": true
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "parameters": {
+    "cwd": "/tmp/claude-0/s/807185372094/scratchpad/edge",
+    "tool": "grep",
+    "input": {
+      "pattern": "foo",
+      "output_mode": "count"
+    },
+    "env": {},
+    "runs": 10,
+    "warmups": 1,
+    "drop_caches": false
+  },
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "logical_cpus": 4,
+    "load_average_before": [
+      1.5166015625,
+      1.6494140625,
+      1.27001953125
+    ],
+    "load_average_after": [
+      1.5166015625,
+      1.6494140625,
+      1.27001953125
+    ]
+  },
+  "binaries": {
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/base": {
+      "n": 10,
+      "median_ms": 1.7,
+      "min_ms": 1.6,
+      "max_ms": 1.9,
+      "p90_ms": 1.9,
+      "samples_ms": [
+        1.6,
+        1.7,
+        1.9,
+        1.6,
+        1.6,
+        1.7,
+        1.6,
+        1.7,
+        1.9,
+        1.7
+      ],
+      "process_cpu_median_ms": 16.3,
+      "max_rss_median_kib": 38874.0,
+      "outputs": [
+        [
+          "8f4c6f72da8a8757f3dff54ac80415512e604ec91ba23448040face5257f6d74",
+          false,
+          176,
+          "a/b/plain.txt:3\na/b.txt:1\na/crlf.txt:1\na/lone_cr.txt:1\na b/z.txt:1\na-x.txt:1\na.txt:1\nc/big.txt:3000\nc/nonl.txt:1\nc/space.txt:2\nc/tail.txt:3\n\nTotal: 3015 matches across 11 files"
+        ]
+      ]
+    },
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/final": {
+      "n": 10,
+      "median_ms": 3.2,
+      "min_ms": 3.0,
+      "max_ms": 3.3,
+      "p90_ms": 3.3,
+      "samples_ms": [
+        3.0,
+        3.2,
+        3.2,
+        3.2,
+        3.3,
+        3.1,
+        3.2,
+        3.2,
+        3.3,
+        3.0
+      ],
+      "process_cpu_median_ms": 16.8,
+      "max_rss_median_kib": 39092.0,
+      "outputs": [
+        [
+          "8f4c6f72da8a8757f3dff54ac80415512e604ec91ba23448040face5257f6d74",
+          false,
+          176,
+          "a/b/plain.txt:3\na/b.txt:1\na/crlf.txt:1\na/lone_cr.txt:1\na b/z.txt:1\na-x.txt:1\na.txt:1\nc/big.txt:3000\nc/nonl.txt:1\nc/space.txt:2\nc/tail.txt:3\n\nTotal: 3015 matches across 11 files"
+        ]
+      ]
+    }
+  },
+  "outputs_equal": true
+}

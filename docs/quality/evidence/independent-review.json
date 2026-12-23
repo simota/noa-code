@@ -1,0 +1,44 @@
+{
+  "reviewer_kind": "Independent AI agents, not human participants or real-user research",
+  "score_review": {
+    "protocol_sha256_unchanged": true,
+    "all_29_item_weights_and_arithmetic_verified": true,
+    "same_E0_items_before_after": true,
+    "finding": "A7 required fatal git-grep failures to be reported, which the earlier candidate did not do",
+    "resolution": "Supplemental original-baseline red and final green; unchanged rubric; local correction d60189c"
+  },
+  "verification_review": {
+    "fixed_cases_passed": 18,
+    "supplemental_cases_passed": 1,
+    "final_source_sha256": "16bd2529362fa2bfcf71fa65afaaa89cbca6c2e8f91ae9c6ea8737542119a19f",
+    "evidence": "gates-independent.json"
+  },
+  "tui_review": {
+    "observations_recounted": [
+      138,
+      150
+    ],
+    "denominator": 152,
+    "previous_pass_to_fail": 0,
+    "help_supplemental_independently_checked": 4,
+    "images_checked": [
+      "before-44x12-color.png",
+      "after-44x12-color.png",
+      "before-44x12-no-color.png",
+      "after-44x12-no-color.png"
+    ],
+    "not_native_noa_screenshots": true
+  },
+  "measurement_review": {
+    "performance_statistics_recomputed_from_all_pairs": true,
+    "score_formula_recomputed": true,
+    "provider_github_token_private_key_pattern_scan_matches": 0,
+    "not_a_complete_secret_scanner": true,
+    "finding": "PTY proxy inheritance could change the loopback-only setup on another host",
+    "resolution": "Published PTY child environment strips proxy variables; baseline and final binaries rerun with identical checks and unchanged outcomes"
+  },
+  "report_review": {
+    "no_new_material_score_or_claim_contradictions_found": true,
+    "remaining_limitations": "Actual OS sandbox, live providers, Noa, assistive technology, real users, production load remain unverified"
+  }
+}

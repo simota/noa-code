@@ -1,0 +1,25 @@
+{
+  "kind": "supplemental-verification-script-mock-contract-test",
+  "source_sha256": "16bd2529362fa2bfcf71fa65afaaa89cbca6c2e8f91ae9c6ea8737542119a19f",
+  "tests_run": 1,
+  "passed": 1,
+  "failed": 0,
+  "errors": 0,
+  "cases": [
+    {
+      "name": "suppression_scan_fails",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/suppression_scan_fails",
+      "contract_met": true
+    }
+  ]
+}

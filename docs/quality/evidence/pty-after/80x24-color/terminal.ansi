@@ -1,0 +1,210 @@
+[38;5;14m╭──────────────────────────────────────────────────────────────────────────╮
+[0m[38;5;14m│ ◇  noa-code  v0.1.0                                                      │
+[0m│ anthropic / sqi-fixture-model  ·  read-only  ·  /workspace/scratch/bda9… │
+[38;5;14m╰──────────────────────────────────────────────────────────────────────────╯
+
+[0m[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m/
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[4G[1G[J[38;5;12m› [0m/h
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m/he
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[6G[1G[J[38;5;12m› [0m/hel
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m/help
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[8G[1G[J[?2004l[0mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands
+/help  Show shortcuts
+/status  Show model, workspace and permissions
+/skills  List project skills
+/skill <name>  Select a skill for the next prompt
+/skill -  Clear the selection
+/sessions [directory]  List saved sessions
+/resume <number or path>  Open a saved session
+/exit  Leave this session
+Ctrl+C clears the draft or exits when it is empty. Ctrl+D exits on an empty draft.
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m/
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[4G[1G[J[38;5;12m› [0m/s
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m/st
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[6G[1G[J[38;5;12m› [0m/sta
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m/stat
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[8G[1G[J[38;5;12m› [0m/statu
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m/status
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1G[J[?2004l[0manthropic / sqi-fixture-model  ·  read-only  ·  /workspace/scratch/bda9b2e6e6e7/audit/pty-fixture
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m/
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[4G[1G[J[38;5;12m› [0m/s
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m/sk
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[6G[1G[J[38;5;12m› [0m/ski
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m/skil
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[8G[1G[J[38;5;12m› [0m/skill
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m/skills
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1G[J[?2004l[0mcheck  Check the fixed UI fixture
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m/
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[4G[1G[J[38;5;12m› [0m/s
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m/se
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[6G[1G[J[38;5;12m› [0m/ses
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m/sess
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[8G[1G[J[38;5;12m› [0m/sessi
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m/sessio
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1G[J[38;5;12m› [0m/session
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[11G[1G[J[38;5;12m› [0m/sessions
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[12G[1G[J[?2004l[0m1  a.jsonl  ·  anthropic / sqi-fixture-model  ·  read-only
+2  b.jsonl  ·  anthropic / sqi-fixture-model  ·  read-only
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m/
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[4G[1G[J[38;5;12m› [0m/r
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m/re
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[6G[1G[J[38;5;12m› [0m/res
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m/resu
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[8G[1G[J[38;5;12m› [0m/resum
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m/resume
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1G[J[38;5;12m› [0m/resume 
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[11G[1G[J[38;5;12m› [0m/resume 0
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[12G[1G[J[?2004l[0mChoose a session number from /sessions
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m/
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[4G[1G[J[38;5;12m› [0m/r
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m/re
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[6G[1G[J[38;5;12m› [0m/res
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m/resu
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[8G[1G[J[38;5;12m› [0m/resum
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m/resume
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1G[J[38;5;12m› [0m/resume 
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[11G[1G[J[38;5;12m› [0m/resume m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[12G[1G[J[38;5;12m› [0m/resume mi
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[13G[1G[J[38;5;12m› [0m/resume mis
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[14G[1G[J[38;5;12m› [0m/resume miss
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[15G[1G[J[38;5;12m› [0m/resume missi
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[16G[1G[J[38;5;12m› [0m/resume missin
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[17G[1G[J[38;5;12m› [0m/resume missing
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[18G[1G[J[38;5;12m› [0m/resume missing.
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[19G[1G[J[38;5;12m› [0m/resume missing.j
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[20G[1G[J[38;5;12m› [0m/resume missing.js
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[21G[1G[J[38;5;12m› [0m/resume missing.jso
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[22G[1G[J[38;5;12m› [0m/resume missing.json
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[23G[1G[J[38;5;12m› [0m/resume missing.jsonl
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[24G[1G[J[?2004l[0mCannot open session: No such file or directory (os error 2)
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m/
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[4G[1G[J[38;5;12m› [0m/s
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m/se
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[6G[1G[J[38;5;12m› [0m/ses
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m/sess
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[8G[1G[J[38;5;12m› [0m/sessi
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m/sessio
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1G[J[38;5;12m› [0m/session
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[11G[1G[J[38;5;12m› [0m/sessions
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[12G[1G[J[38;5;12m› [0m/sessions 
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[13G[1G[J[38;5;12m› [0m/sessions m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[14G[1G[J[38;5;12m› [0m/sessions mi
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[15G[1G[J[38;5;12m› [0m/sessions mis
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[16G[1G[J[38;5;12m› [0m/sessions miss
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[17G[1G[J[38;5;12m› [0m/sessions missi
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[18G[1G[J[38;5;12m› [0m/sessions missin
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[19G[1G[J[38;5;12m› [0m/sessions missing
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[20G[1G[J[38;5;12m› [0m/sessions missing-
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[21G[1G[J[38;5;12m› [0m/sessions missing-d
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[22G[1G[J[38;5;12m› [0m/sessions missing-di
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[23G[1G[J[38;5;12m› [0m/sessions missing-dir
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[24G[1G[J[38;5;12m› [0m/sessions missing-dire
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[25G[1G[J[38;5;12m› [0m/sessions missing-direc
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[26G[1G[J[38;5;12m› [0m/sessions missing-direct
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[27G[1G[J[38;5;12m› [0m/sessions missing-directo
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[28G[1G[J[38;5;12m› [0m/sessions missing-director
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[29G[1G[J[38;5;12m› [0m/sessions missing-directory
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[30G[1G[J[?2004l[0mCannot list sessions: No such file or directory (os error 2)
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m/
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[4G[1G[J[38;5;12m› [0m/s
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m/sk
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[6G[1G[J[38;5;12m› [0m/ski
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m/skil
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[8G[1G[J[38;5;12m› [0m/skill
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m/skill 
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1G[J[38;5;12m› [0m/skill c
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[11G[1G[J[38;5;12m› [0m/skill ch
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[12G[1G[J[38;5;12m› [0m/skill che
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[13G[1G[J[38;5;12m› [0m/skill chec
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[14G[1G[J[38;5;12m› [0m/skill check
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[15G[1G[J[?2004l[0mSkill for the next prompt  check
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m日
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m日本
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m日本語
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m日本語の
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[11G[1G[J[38;5;12m› [0m日本語のス
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[13G[1G[J[38;5;12m› [0m日本語のスキ
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[15G[1G[J[38;5;12m› [0m日本語のスキル
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[17G[1G[J[38;5;12m› [0m日本語のスキル回
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[19G[1G[J[38;5;12m› [0m日本語のスキル回復
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[21G[1G[J[38;5;12m› [0m日本語のスキル回復確
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[23G[1G[J[38;5;12m› [0m日本語のスキル回復確認
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[25G[1G[J[?2004l[0mCannot load skill check: unknown or inaccessible project context
+[?2004h[1G[J[38;5;12m› [0m日本語のスキル回復確認
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[25G[1G[J[?2004l[0m[38;5;12mYou[0m  日本語のスキル回復確認
+[38;5;14mRunning[0m  Ctrl+C to interrupt
+[38;5;14mResponse[0m
+Fixture response 1.
+[38;5;10mReady[0m  Turn completed
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m/
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[4G[1G[J[38;5;12m› [0m/s
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m/sk
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[6G[1G[J[38;5;12m› [0m/ski
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m/skil
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[8G[1G[J[38;5;12m› [0m/skill
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m/skill 
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1G[J[38;5;12m› [0m/skill c
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[11G[1G[J[38;5;12m› [0m/skill ch
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[12G[1G[J[38;5;12m› [0m/skill che
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[13G[1G[J[38;5;12m› [0m/skill chec
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[14G[1G[J[38;5;12m› [0m/skill check
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[15G[1G[J[?2004l[0mSkill for the next prompt  check
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m通
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m通常
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m通常ス
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m通常スキ
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[11G[1G[J[38;5;12m› [0m通常スキル
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[13G[1G[J[38;5;12m› [0m通常スキル送
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[15G[1G[J[38;5;12m› [0m通常スキル送信
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[17G[1G[J[?2004l[0m[38;5;12mYou[0m  通常スキル送信
+[38;5;14mRunning[0m  Ctrl+C to interrupt
+[38;5;14mResponse[0m
+Fixture response 2.
+[38;5;10mReady[0m  Turn completed
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m  [0m日本語
+[38;5;12m› [0msecondX
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1A[1G[J[38;5;12m  [0m日本語
+[38;5;12m› [0msecond
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1A[1G[J[38;5;12m  [0m日本語
+[38;5;12m› [0msecond!
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1A[1G[J[?2004l[0m[38;5;12mYou[0m  日本語
+second!
+[38;5;14mRunning[0m  Ctrl+C to interrupt
+[38;5;14mResponse[0m
+Fixture response 3.
+[38;5;10mReady[0m  Turn completed
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m未
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m未送
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m未送信
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[9G[1G[J[38;5;12m› [0m未送信の
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[11G[1G[J[38;5;12m› [0m未送信の下
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[13G[1G[J[38;5;12m› [0m未送信の下書
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[15G[1G[J[38;5;12m› [0m未送信の下書き
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[17G[1G[J[38;5;12m  [0m日本語
+[38;5;12m› [0msecond!
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[10G[1A[1G[J[38;5;12m› [0m未送信の下書き
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[17G[1G[J[?2004l[0m[38;5;12mYou[0m  未送信の下書き
+[38;5;14mRunning[0m  Ctrl+C to interrupt
+[38;5;14mResponse[0m
+Fixture response 4.
+[38;5;10mReady[0m  Turn completed
+[?2004h[1G[J[38;5;12m› [0m
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[3G[1G[J[38;5;12m› [0m/
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[4G[1G[J[38;5;12m› [0m/e
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[5G[1G[J[38;5;12m› [0m/ex
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[6G[1G[J[38;5;12m› [0m/exi
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[7G[1G[J[38;5;12m› [0m/exit
+[38;5;8mEnter send  ·  Alt+Enter or Ctrl+J newline  ·  ↑↓ history  ·  /help commands[0m[1A[8G[1G[J[?2004l[0m

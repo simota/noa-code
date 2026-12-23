@@ -1,0 +1,37 @@
+{
+  "case": "44x12-no-color",
+  "columns": 44,
+  "rows": 12,
+  "no_color": true,
+  "checks": {
+    "startup_banner_visible": true,
+    "help_hint_visible": false,
+    "help_command": true,
+    "status_command": true,
+    "skills_command": true,
+    "private_valid_sessions_only": true,
+    "invalid_session_number_recovers": true,
+    "missing_session_recovers": true,
+    "missing_session_directory_recovers": true,
+    "skill_failure_keeps_draft": true,
+    "skill_failure_does_not_call_model": true,
+    "skill_recovery_keeps_selection": false,
+    "skill_recovery_keeps_task": true,
+    "normal_skill_is_attached": true,
+    "multiline_unicode_edit": true,
+    "skill_is_consumed_after_success": true,
+    "history_restores_unsent_draft": true,
+    "exit_success": true,
+    "no_color_respected": true
+  },
+  "check_count": 19,
+  "passed": 17,
+  "failed": [
+    "help_hint_visible",
+    "skill_recovery_keeps_selection"
+  ],
+  "mock_requests": 4,
+  "ansi_bytes": 14040,
+  "color_sequences": 0,
+  "runtime_seconds": 2.040769
+}

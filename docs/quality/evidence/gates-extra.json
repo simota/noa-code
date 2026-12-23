@@ -1,0 +1,64 @@
+[
+  {
+    "name": "empty_reverse_output",
+    "expected": "fail",
+    "exit_code": 1,
+    "observed": "fail",
+    "cargo_test_calls": [],
+    "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-independent-extra/empty_reverse_output",
+    "contract_met": true
+  },
+  {
+    "name": "core_depends_on_binary",
+    "expected": "fail",
+    "exit_code": 1,
+    "observed": "fail",
+    "cargo_test_calls": [
+      [
+        "test",
+        "--workspace",
+        "--no-fail-fast"
+      ]
+    ],
+    "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-independent-extra/core_depends_on_binary",
+    "contract_met": true
+  },
+  {
+    "name": "new_provider_boundary_violation",
+    "expected": "fail",
+    "exit_code": 1,
+    "observed": "fail",
+    "cargo_test_calls": [
+      [
+        "test",
+        "--workspace",
+        "--no-fail-fast"
+      ]
+    ],
+    "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-independent-extra/new_provider_boundary_violation",
+    "contract_met": true
+  },
+  {
+    "name": "healthy_related_union",
+    "expected": "pass",
+    "exit_code": 0,
+    "observed": "pass",
+    "cargo_test_calls": [
+      [
+        "test",
+        "--no-fail-fast",
+        "-p",
+        "noa-code",
+        "-p",
+        "noa-code-agent",
+        "-p",
+        "noa-code-core",
+        "-p",
+        "noa-code-tools"
+      ]
+    ],
+    "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/verify-independent-extra/healthy_related_union",
+    "contract_met": true,
+    "exact_selection_met": true
+  }
+]

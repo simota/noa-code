@@ -1,0 +1,262 @@
+{
+  "kind": "verification-script-mock-contract-tests",
+  "is_rust_or_product_test_run": false,
+  "source": "/workspace/scratch/bda9b2e6e6e7/noa-code-suppression-fix/scripts/verify.sh",
+  "source_sha256": "16bd2529362fa2bfcf71fa65afaaa89cbca6c2e8f91ae9c6ea8737542119a19f",
+  "tests_run": 18,
+  "passed": 18,
+  "failed": 0,
+  "errors": 0,
+  "cases": [
+    {
+      "name": "agent_depends_on_anthropic",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/agent_depends_on_anthropic",
+      "contract_met": true
+    },
+    {
+      "name": "all_forward_queries_fail",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/all_forward_queries_fail",
+      "contract_met": true
+    },
+    {
+      "name": "anthropic_depends_on_agent",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/anthropic_depends_on_agent",
+      "contract_met": true
+    },
+    {
+      "name": "anthropic_depends_on_openai",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/anthropic_depends_on_openai",
+      "contract_met": true
+    },
+    {
+      "name": "core_depends_on_anthropic",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/core_depends_on_anthropic",
+      "contract_met": true
+    },
+    {
+      "name": "core_depends_on_tools",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/core_depends_on_tools",
+      "contract_met": true
+    },
+    {
+      "name": "core_forward_query_fails",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/core_forward_query_fails",
+      "contract_met": true
+    },
+    {
+      "name": "docs_only",
+      "expected": "pass",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/docs_only",
+      "contract_met": true
+    },
+    {
+      "name": "first_related_query_fails",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/first_related_query_fails",
+      "contract_met": true
+    },
+    {
+      "name": "healthy_full",
+      "expected": "pass",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/healthy_full",
+      "contract_met": true
+    },
+    {
+      "name": "healthy_related",
+      "expected": "pass",
+      "exit_code": 0,
+      "observed": "pass",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--no-fail-fast",
+          "-p",
+          "noa-code",
+          "-p",
+          "noa-code-core"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/healthy_related",
+      "contract_met": true
+    },
+    {
+      "name": "invalid_comparison_ref",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/invalid_comparison_ref",
+      "contract_met": true
+    },
+    {
+      "name": "noa_depends_on_openai",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/noa_depends_on_openai",
+      "contract_met": true
+    },
+    {
+      "name": "noa_depends_on_terminal",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/noa_depends_on_terminal",
+      "contract_met": true
+    },
+    {
+      "name": "openai_depends_on_anthropic",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/openai_depends_on_anthropic",
+      "contract_met": true
+    },
+    {
+      "name": "openai_depends_on_tools",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/openai_depends_on_tools",
+      "contract_met": true
+    },
+    {
+      "name": "related_query_fails",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/related_query_fails",
+      "contract_met": true
+    },
+    {
+      "name": "tools_depends_on_openai",
+      "expected": "fail",
+      "exit_code": 1,
+      "observed": "fail",
+      "cargo_test_calls": [
+        [
+          "test",
+          "--workspace",
+          "--no-fail-fast"
+        ]
+      ],
+      "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/after/tools_depends_on_openai",
+      "contract_met": true
+    }
+  ],
+  "comparison_scope": "Original fixed 18 conditions; supplemental suppression case is recorded separately"
+}

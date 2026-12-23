@@ -1,0 +1,229 @@
+use serde_json::Value;
+
+use crate::api_key_helper::TTL_ENV;
+use crate::tui;
+
+use super::environment::model_metadata_environment;
+use super::{
+    AUTO_COMPACT_PERCENT, AUTO_COMPACT_WINDOW, AUTO_CONNECT_IDE_ENV, BASH_MAX_OUTPUT_LENGTH,
+    BG_TASKS_REPORT_RUNNING_ENV, CLAUDE_CODE_BASH_EDIT_DIFF, CLAUDE_CODE_PROCESS_WRAPPER,
+    CLAUDE_CODE_SCRIPT_CAPS, CLAUDE_CODE_SHELL, CLAUDE_CODE_SHELL_PREFIX,
+    CLAUDE_CODE_SUBPROCESS_ENV_SCRUB, CLAUDE_CODE_TMPDIR, CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE,
+    CLAUDE_CODE_TOOL_MEMORY_LIMIT, CONFIG_LOCK_WAIT_MS_ENV, CUSTOM_MODEL_OPTION,
+    DISABLE_ADAPTIVE_THINKING, DISABLE_AGENT_PROGRESS_SUMMARIES_ENV, DISABLE_AGENT_VIEW_ENV,
+    DISABLE_ATTACHMENTS, DISABLE_AUTO_COMPACT, DISABLE_BACKGROUND_TASKS,
+    DISABLE_BG_EXIT_HANDOFF_ENV, DISABLE_BG_SHELL_PRESSURE_REAP, DISABLE_BUNDLED_SKILLS,
+    DISABLE_COMPACT, DISABLE_COST_WARNINGS, DISABLE_CRON, DISABLE_EXPLORE_PLAN_AGENTS_ENV,
+    DISABLE_EXTENDED_CONTEXT, DISABLE_FILE_CHECKPOINTS, DISABLE_FILE_MENTIONS,
+    DISABLE_GIT_INSTRUCTIONS, DISABLE_INSTALLATION_CHECKS_ENV, DISABLE_INSTRUCTION_FILES,
+    DISABLE_LEGACY_MODEL_REMAP, DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL,
+    DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS, DISABLE_PROMPT_CACHING, DISABLE_REFUSAL_FALLBACK,
+    DISABLE_SHELL_HEAD_START, DISABLE_TERMINAL_TITLE, DISABLE_THINKING, DISABLE_ULTRATHINK,
+    DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT, DISABLE_WEB_FETCH, DISABLE_WORKFLOWS_ENV,
+    EFFORT_LEVEL, EMIT_SESSION_STATE_EVENTS_ENV, ENABLE_BACKGROUND_PLUGIN_REFRESH,
+    ENABLE_HOUR_CACHE, ENABLE_HOUR_CACHE_BEDROCK, ENABLE_SDK_CHECKPOINTS,
+    EXIT_AFTER_STOP_DELAY_ENV, EXPERIMENTAL_AGENT_TEAMS, FORCE_FIVE_MINUTE_CACHE, FORK_SUBAGENT,
+    GLOB_HIDDEN, GLOB_TIMEOUT_SECONDS, IDE_HOST_OVERRIDE_ENV, IDE_SKIP_AUTO_INSTALL_ENV,
+    IDE_SKIP_VALID_CHECK_ENV, IDLE_COMPACT_MIN_TOKENS, LOOP_KEEPALIVE,
+    MAINTAIN_PROJECT_WORKING_DIR, MAX_CONCURRENT_SUBAGENTS, MAX_CONTEXT_TOKENS, MAX_OUTPUT_TOKENS,
+    MAX_STRUCTURED_OUTPUT_RETRIES, MAX_THINKING_TOKENS, MAX_TURNS_ENV, NEW_INIT_ENV, PERFORCE_MODE,
+    PRINT_BG_WAIT_CEILING_MS, PROMPT_CACHE_TTL_ENV, RESUME_INTERRUPTED_TURN,
+    RESUME_INTERRUPTED_TURN_MAX_AGE_MS, RESUME_PROMPT, SCROLL_SPEED, SIMPLE_SYSTEM_PROMPT_ENV,
+    STARTUP_FAILURE_RESULTS_ENV, SUBAGENT_CACHE_TTL_ENV, SUBAGENT_EFFORT, SUBAGENT_HISTORY_ENV,
+    SUBAGENT_MODEL, SUBAGENT_MODEL_FORCE, SYNC_PLUGIN_INSTALL, SYNC_PLUGIN_INSTALL_TIMEOUT,
+    USE_BUILTIN_RIPGREP, USE_POWERSHELL_TOOL, WEB_FETCH_CACHE_TTL_MS, WEB_FETCH_DEADLINE_MS,
+    WEB_FETCH_SILENCE_MS, WORKER_CHECKIN_SCHEDULE_ENV,
+};
+
+const AUTOMOUNT_ROOTS_ENV: &str = "CLAUDE_CODE_AUTOMOUNT_ROOTS";
+
+const LEGACY_MAX_SUBAGENTS_PER_SESSION_ENV: &str = "CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION";
+
+const LEGACY_WORKER_CHECKIN_SECONDS_ENV: &str =
+    "CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS";
+
+const ENABLE_AUTO_MODE_ENV: &str = "CLAUDE_CODE_ENABLE_AUTO_MODE";
+
+pub(super) fn retained_environment(key: &str, value: &Value, repo_settings: bool) -> bool {
+    if matches!(
+        key,
+        "DISABLE_UPDATES"
+            | "DISABLE_AUTOUPDATER"
+            | "FORCE_AUTOUPDATE_PLUGINS"
+            | "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"
+            | "CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE"
+            | "CLAUDE_CODE_AUTO_MODE_MODEL"
+            | "MCP_DISCOVERY_CACHE"
+            | "MCP_DISCOVERY_CACHE_TTL_S"
+            | "MCP_DISCOVERY_CACHE_MAX_STALE_S"
+            | "MCP_DISCOVERY_CACHE_STRIKES"
+            | "CLAUDE_CODE_MCP_ALLOWLIST_ENV"
+            | "MCP_OAUTH_CALLBACK_PORT"
+            | "CLAUDE_CODE_DISABLE_POLICY_SKILLS"
+            | crate::gateway_models::DISCOVERY_ENABLED
+            | crate::gateway_models::DISCOVERY_TIMEOUT
+    ) {
+        return !repo_settings;
+    }
+    if matches!(
+        key,
+        SYNC_PLUGIN_INSTALL
+            | SYNC_PLUGIN_INSTALL_TIMEOUT
+            | ENABLE_BACKGROUND_PLUGIN_REFRESH
+            | DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL
+            | DISABLE_FILE_MENTIONS
+            | DISABLE_ATTACHMENTS
+            | tui::terminal_options::PREPARK
+            | DISABLE_INSTRUCTION_FILES
+            | SCROLL_SPEED
+            | CLAUDE_CODE_TMPDIR
+            | CLAUDE_CODE_PROCESS_WRAPPER
+    ) {
+        return !repo_settings;
+    }
+    if key == crate::code_mode::ENV {
+        return !repo_settings;
+    }
+    if key == DISABLE_WEB_FETCH {
+        return !repo_settings || value.as_str() == Some("1");
+    }
+    if crate::telemetry::config::is_telemetry_env_key(key) {
+        return !repo_settings
+            || crate::telemetry::config::allow_in_repo_settings(key, value.as_str());
+    }
+    model_metadata_environment(key)
+        || crate::providers::cloud_gateway_environment(key)
+        || crate::providers::network_environment(key, repo_settings)
+        || tui::terminal_options::ENVIRONMENT.contains(&key)
+        || key == crate::push_notification::DISABLE_PRESENCE_CHECK
+        || matches!(
+            key,
+            SUBAGENT_MODEL
+                | SUBAGENT_MODEL_FORCE
+                | SUBAGENT_EFFORT
+                | EFFORT_LEVEL
+                | DISABLE_ULTRATHINK
+                | DISABLE_WORKFLOWS_ENV
+                | MAX_THINKING_TOKENS
+                | DISABLE_THINKING
+                | DISABLE_ADAPTIVE_THINKING
+                | DISABLE_BACKGROUND_TASKS
+                | DISABLE_PERMISSION_PROMPT_NOTIFY_HOOKS
+                | DISABLE_TERMINAL_TITLE
+                | crate::model_access::DISABLE_FALLBACK
+                | crate::model_access::SKIP_MEMORY
+                | DISABLE_REFUSAL_FALLBACK
+                | WEB_FETCH_DEADLINE_MS
+                | WEB_FETCH_CACHE_TTL_MS
+                | WEB_FETCH_SILENCE_MS
+                | crate::web_tools::SEARCH_CAP_ENV
+                | crate::web_tools::SEARCH_REFILL_ENV
+                | "ENABLE_TOOL_SEARCH"
+                | "MCP_SERVER_CONNECTION_BATCH_SIZE"
+                | "MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE"
+                | "CLAUDE_CODE_MCP_STARTUP_WAIT_MS"
+                | "CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH"
+                | "CLAUDE_AGENT_SDK_MCP_NO_PREFIX"
+                | "SLASH_COMMAND_TOOL_CHAR_BUDGET"
+                | "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS"
+                | "CLAUDE_CODE_DISABLE_ADVISOR_TOOL"
+                | DISABLE_GIT_INSTRUCTIONS
+                | FORK_SUBAGENT
+                | EXPERIMENTAL_AGENT_TEAMS
+                | PRINT_BG_WAIT_CEILING_MS
+                | RESUME_INTERRUPTED_TURN
+                | RESUME_INTERRUPTED_TURN_MAX_AGE_MS
+                | RESUME_PROMPT
+                | DISABLE_CRON
+                | "CLAUDE_CODE_ENABLE_TASKS"
+                | "CLAUDE_CODE_ENABLE_TODO_TOOLS"
+                | "CLAUDE_CODE_TASK_LIST_ID"
+                | DISABLE_AGENT_VIEW_ENV
+                | NEW_INIT_ENV
+                | LOOP_KEEPALIVE
+                | DISABLE_BUNDLED_SKILLS
+                | "BASH_DEFAULT_TIMEOUT_MS"
+                | "BASH_MAX_TIMEOUT_MS"
+                | MAX_CONCURRENT_SUBAGENTS
+                | MAX_STRUCTURED_OUTPUT_RETRIES
+                | DISABLE_LEGACY_MODEL_REMAP
+                | DISABLE_COST_WARNINGS
+                | MAX_TURNS_ENV
+                | SIMPLE_SYSTEM_PROMPT_ENV
+                | DISABLE_INSTALLATION_CHECKS_ENV
+                | ENABLE_AUTO_MODE_ENV
+                | LEGACY_WORKER_CHECKIN_SECONDS_ENV
+                | LEGACY_MAX_SUBAGENTS_PER_SESSION_ENV
+                | AUTOMOUNT_ROOTS_ENV
+                | AUTO_CONNECT_IDE_ENV
+                | IDE_SKIP_AUTO_INSTALL_ENV
+                | IDE_HOST_OVERRIDE_ENV
+                | IDE_SKIP_VALID_CHECK_ENV
+                | CONFIG_LOCK_WAIT_MS_ENV
+                | EMIT_SESSION_STATE_EVENTS_ENV
+                | STARTUP_FAILURE_RESULTS_ENV
+                | EXIT_AFTER_STOP_DELAY_ENV
+                | BG_TASKS_REPORT_RUNNING_ENV
+                | DISABLE_BG_EXIT_HANDOFF_ENV
+                | DISABLE_AGENT_PROGRESS_SUMMARIES_ENV
+                | DISABLE_EXPLORE_PLAN_AGENTS_ENV
+                | SUBAGENT_HISTORY_ENV
+                | WORKER_CHECKIN_SCHEDULE_ENV
+                | "CLAUDE_AUTO_BACKGROUND_TASKS"
+                | crate::workflows::MAX_CONCURRENT_AGENTS_ENV
+                | crate::workflows::PREFIX_STAGGER_MS_ENV
+                | AUTO_COMPACT_WINDOW
+                | AUTO_COMPACT_PERCENT
+                | DISABLE_AUTO_COMPACT
+                | "CLAUDE_CODE_DISABLE_AUTO_MEMORY"
+                | DISABLE_COMPACT
+                | IDLE_COMPACT_MIN_TOKENS
+                | PROMPT_CACHE_TTL_ENV
+                | SUBAGENT_CACHE_TTL_ENV
+                | DISABLE_PROMPT_CACHING
+                | "DISABLE_PROMPT_CACHING_HAIKU"
+                | "DISABLE_PROMPT_CACHING_SONNET"
+                | "DISABLE_PROMPT_CACHING_OPUS"
+                | "DISABLE_PROMPT_CACHING_FABLE"
+                | FORCE_FIVE_MINUTE_CACHE
+                | ENABLE_HOUR_CACHE
+                | ENABLE_HOUR_CACHE_BEDROCK
+                | DISABLE_EXTENDED_CONTEXT
+                | MAX_CONTEXT_TOKENS
+                | MAX_OUTPUT_TOKENS
+                | DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT
+                | ENABLE_SDK_CHECKPOINTS
+                | DISABLE_FILE_CHECKPOINTS
+                | PERFORCE_MODE
+                | GLOB_HIDDEN
+                | GLOB_TIMEOUT_SECONDS
+                | USE_BUILTIN_RIPGREP
+                | DISABLE_BG_SHELL_PRESSURE_REAP
+                | BASH_MAX_OUTPUT_LENGTH
+                | MAINTAIN_PROJECT_WORKING_DIR
+                | CLAUDE_CODE_SHELL
+                | CLAUDE_CODE_SHELL_PREFIX
+                | DISABLE_SHELL_HEAD_START
+                | CLAUDE_CODE_SUBPROCESS_ENV_SCRUB
+                | CLAUDE_CODE_SCRIPT_CAPS
+                | CLAUDE_CODE_BASH_EDIT_DIFF
+                | CLAUDE_CODE_TOOL_MEMORY_LIMIT
+                | CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE
+                | USE_POWERSHELL_TOOL
+                | crate::providers::ANTHROPIC_EXTRA_BODY
+                | crate::providers::ANTHROPIC_BETAS
+                | crate::providers::ANTHROPIC_BASE_URL
+                | crate::providers::ANTHROPIC_API_KEY
+                | crate::providers::ANTHROPIC_CUSTOM_HEADERS
+                | crate::providers::ANTHROPIC_AUTH_TOKEN
+                | TTL_ENV
+                | "ANTHROPIC_MODEL"
+                | "ANTHROPIC_DEFAULT_MODEL"
+                | "ANTHROPIC_DEFAULT_OPUS_MODEL"
+                | "ANTHROPIC_DEFAULT_SONNET_MODEL"
+                | "ANTHROPIC_DEFAULT_HAIKU_MODEL"
+                | "ANTHROPIC_SMALL_FAST_MODEL"
+                | "ANTHROPIC_DEFAULT_FABLE_MODEL"
+                | CUSTOM_MODEL_OPTION
+        )
+}

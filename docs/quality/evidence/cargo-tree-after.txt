@@ -1,0 +1,352 @@
+noa-code v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/bin/noa-code)
+clap v4.6.7
+clap_builder v4.6.7
+anstream v1.0.0
+anstyle v1.0.14
+anstyle-parse v1.0.0
+utf8parse v0.2.2
+anstyle-query v1.1.5
+colorchoice v1.0.5
+is_terminal_polyfill v1.70.2
+utf8parse v0.2.2
+anstyle v1.0.14
+clap_lex v1.1.1
+strsim v0.11.1
+clap_derive v4.6.7 (proc-macro)
+heck v0.5.0
+proc-macro2 v1.0.107
+unicode-ident v1.0.27
+quote v1.0.47
+proc-macro2 v1.0.107 (*)
+syn v3.0.10
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+unicode-ident v1.0.27
+crossterm v0.29.0
+bitflags v2.13.2
+document-features v0.2.12 (proc-macro)
+litrs v1.1.0
+mio v1.2.4
+libc v0.2.191
+log v0.4.35
+parking_lot v0.12.5
+lock_api v0.4.14
+scopeguard v1.2.0
+parking_lot_core v0.9.12
+cfg-if v1.0.5
+libc v0.2.191
+smallvec v1.16.6
+rustix v1.1.6
+bitflags v2.13.2
+linux-raw-sys v0.12.1
+signal-hook v0.3.18
+libc v0.2.191
+signal-hook-registry v1.4.8
+errno v0.3.15
+libc v0.2.191
+libc v0.2.191
+signal-hook-mio v0.2.5
+libc v0.2.191
+mio v1.2.4 (*)
+signal-hook v0.3.18 (*)
+noa-code-agent v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-agent)
+async-trait v0.1.92 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+futures-util v0.3.34
+futures-core v0.3.34
+futures-macro v0.3.34 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+futures-task v0.3.34
+pin-project-lite v0.2.18
+slab v0.4.12
+noa-code-core v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-core)
+async-trait v0.1.92 (proc-macro) (*)
+serde_json v1.0.154
+itoa v1.0.19
+memchr v2.8.3
+serde_core v1.0.229
+zmij v1.0.23
+thiserror v2.0.21
+thiserror-impl v2.0.21 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+serde_json v1.0.154 (*)
+noa-code-anthropic v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-anthropic)
+async-trait v0.1.92 (proc-macro) (*)
+futures-util v0.3.34 (*)
+noa-code-core v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-core) (*)
+reqwest v0.13.3
+base64 v0.22.1
+bytes v1.12.2
+futures-core v0.3.34
+futures-util v0.3.34 (*)
+http v1.5.0
+bytes v1.12.2
+itoa v1.0.19
+http-body v1.1.0
+bytes v1.12.2
+http v1.5.0 (*)
+http-body-util v0.1.5
+bytes v1.12.2
+futures-core v0.3.34
+http v1.5.0 (*)
+http-body v1.1.0 (*)
+pin-project-lite v0.2.18
+hyper v1.12.0
+atomic-waker v1.1.2
+bytes v1.12.2
+futures-core v0.3.34
+http v1.5.0 (*)
+http-body v1.1.0 (*)
+httparse v1.10.1
+itoa v1.0.19
+pin-project-lite v0.2.18
+smallvec v1.16.6
+tokio v1.54.1
+bytes v1.12.2
+libc v0.2.191
+mio v1.2.4 (*)
+pin-project-lite v0.2.18
+signal-hook-registry v1.4.8 (*)
+socket2 v0.6.5
+libc v0.2.191
+tokio-macros v2.7.2 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+want v0.3.2
+try-lock v0.2.5
+hyper-rustls v0.27.10
+http v1.5.0 (*)
+hyper v1.12.0 (*)
+hyper-util v0.1.21
+base64 v0.23.1
+bytes v1.12.2
+futures-channel v0.3.34
+futures-core v0.3.34
+futures-util v0.3.34 (*)
+http v1.5.0 (*)
+http-body v1.1.0 (*)
+httparse v1.10.1
+hyper v1.12.0 (*)
+ipnet v2.12.0
+libc v0.2.191
+percent-encoding v2.3.2
+pin-project-lite v0.2.18
+socket2 v0.6.5 (*)
+tokio v1.54.1 (*)
+tower-service v0.3.3
+tracing v0.1.44
+pin-project-lite v0.2.18
+tracing-core v0.1.36
+once_cell v1.21.4
+rustls v0.23.46
+aws-lc-rs v1.18.1
+aws-lc-sys v0.45.0
+zeroize v1.9.1
+once_cell v1.21.4
+rustls-pki-types v1.15.1
+zeroize v1.9.1
+rustls-webpki v0.103.16
+aws-lc-rs v1.18.1 (*)
+rustls-pki-types v1.15.1 (*)
+untrusted v0.9.0
+subtle v2.6.1
+zeroize v1.9.1
+tokio v1.54.1 (*)
+tokio-rustls v0.26.6
+rustls v0.23.46 (*)
+tokio v1.54.1 (*)
+tower-service v0.3.3
+hyper-util v0.1.21 (*)
+log v0.4.35
+percent-encoding v2.3.2
+pin-project-lite v0.2.18
+rustls v0.23.46 (*)
+rustls-pki-types v1.15.1 (*)
+rustls-platform-verifier v0.7.0
+log v0.4.35
+rustls v0.23.46 (*)
+rustls-native-certs v0.8.5
+openssl-probe v0.2.2
+rustls-pki-types v1.15.1 (*)
+rustls-webpki v0.103.16 (*)
+serde v1.0.229
+serde_core v1.0.229
+serde_derive v1.0.229 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+serde_json v1.0.154 (*)
+sync_wrapper v1.0.2
+futures-core v0.3.34
+tokio v1.54.1 (*)
+tokio-rustls v0.26.6 (*)
+tokio-util v0.7.20
+bytes v1.12.2
+futures-core v0.3.34
+futures-sink v0.3.34
+pin-project-lite v0.2.18
+tokio v1.54.1 (*)
+tower v0.5.3
+futures-core v0.3.34
+futures-util v0.3.34 (*)
+pin-project-lite v0.2.18
+sync_wrapper v1.0.2 (*)
+tokio v1.54.1 (*)
+tower-layer v0.3.3
+tower-service v0.3.3
+tower-http v0.6.10
+bitflags v2.13.2
+bytes v1.12.2
+futures-util v0.3.34 (*)
+http v1.5.0 (*)
+http-body v1.1.0 (*)
+pin-project-lite v0.2.18
+tower v0.5.3 (*)
+tower-layer v0.3.3
+tower-service v0.3.3
+url v2.5.9
+form_urlencoded v1.2.3
+percent-encoding v2.3.2
+idna v1.1.0
+idna_adapter v1.2.2
+icu_normalizer v2.4.0
+icu_collections v2.4.0
+displaydoc v0.2.7 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+potential_utf v0.1.6
+zerovec v0.11.9
+yoke v0.8.4
+stable_deref_trait v1.2.1
+yoke-derive v0.8.4 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+synstructure v0.14.0
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+zerofrom v0.1.8
+zerofrom-derive v0.1.8 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+synstructure v0.14.0 (*)
+zerofrom v0.1.8 (*)
+zerovec-derive v0.11.7 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+utf8_iter v1.1.0
+utf_types v1.0.0
+yoke v0.8.4 (*)
+zerofrom v0.1.8 (*)
+zerovec v0.11.9 (*)
+icu_normalizer_data v2.4.0
+icu_provider v2.4.0
+displaydoc v0.2.7 (proc-macro) (*)
+icu_locale_core v2.4.0
+displaydoc v0.2.7 (proc-macro) (*)
+litemap v0.8.3
+tinystr v0.8.5
+displaydoc v0.2.7 (proc-macro) (*)
+zerovec v0.11.9 (*)
+writeable v0.6.4
+zerovec v0.11.9 (*)
+writeable v0.6.4
+yoke v0.8.4 (*)
+zerofrom v0.1.8 (*)
+zerotrie v0.2.5
+displaydoc v0.2.7 (proc-macro) (*)
+yoke v0.8.4 (*)
+zerofrom v0.1.8 (*)
+zerovec v0.11.9 (*)
+smallvec v1.16.6
+zerovec v0.11.9 (*)
+icu_properties v2.4.0
+displaydoc v0.2.7 (proc-macro) (*)
+icu_collections v2.4.0 (*)
+icu_locale_core v2.4.0 (*)
+icu_properties_data v2.4.0
+icu_provider v2.4.0 (*)
+zerotrie v0.2.5 (*)
+zerovec v0.11.9 (*)
+smallvec v1.16.6
+utf8_iter v1.1.0 (*)
+percent-encoding v2.3.2
+tower-service v0.3.3
+url v2.5.9 (*)
+serde_json v1.0.154 (*)
+tokio v1.54.1 (*)
+noa-code-core v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-core) (*)
+noa-code-noa v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-noa)
+base64 v0.23.1
+tempfile v3.27.0
+fastrand v2.5.0
+getrandom v0.4.3
+cfg-if v1.0.5
+libc v0.2.191
+once_cell v1.21.4
+rustix v1.1.6 (*)
+noa-code-openai v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-openai)
+async-trait v0.1.92 (proc-macro) (*)
+noa-code-core v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-core) (*)
+reqwest v0.13.3 (*)
+serde_json v1.0.154 (*)
+noa-code-tools v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-tools)
+async-trait v0.1.92 (proc-macro) (*)
+ignore v0.4.33
+crossbeam-deque v0.8.8
+crossbeam-epoch v0.9.21
+crossbeam-utils v0.8.23
+crossbeam-utils v0.8.23
+globset v0.4.20
+aho-corasick v1.1.5
+memchr v2.8.3
+bstr v1.14.0
+memchr v2.8.3
+log v0.4.35
+regex-automata v0.4.19
+aho-corasick v1.1.5 (*)
+memchr v2.8.3
+regex-syntax v0.8.12
+regex-syntax v0.8.12
+log v0.4.35
+memchr v2.8.3
+regex-automata v0.4.19 (*)
+same-file v1.0.6
+walkdir v2.5.1
+same-file v1.0.6
+noa-code-core v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-core) (*)
+regex v1.13.2
+aho-corasick v1.1.5 (*)
+memchr v2.8.3
+regex-automata v0.4.19 (*)
+regex-syntax v0.8.12
+serde v1.0.229 (*)
+serde_json v1.0.154 (*)
+tempfile v3.27.0 (*)
+tokio v1.54.1 (*)
+serde_json v1.0.154 (*)
+tokio v1.54.1 (*)
+unicode-width v0.2.3
+
+noa-code-agent v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-agent) (*)
+
+noa-code-anthropic v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-anthropic) (*)
+
+noa-code-core v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-core) (*)
+
+noa-code-noa v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-noa) (*)
+
+noa-code-openai v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-openai) (*)
+
+noa-code-tools v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-tools) (*)

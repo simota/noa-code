@@ -1,0 +1,10 @@
+[package]
+name = "noa-code-noa"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+base64.workspace = true
+tempfile.workspace = true

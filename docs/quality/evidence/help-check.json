@@ -1,0 +1,25 @@
+{
+  "method": "Complete shortcut string in recorded first /help response, excluding startup, at narrow primary widths",
+  "checks": [
+    {
+      "case": "44x12-color",
+      "before": false,
+      "after": true
+    },
+    {
+      "case": "44x12-no-color",
+      "before": false,
+      "after": true
+    },
+    {
+      "case": "60x16-color",
+      "before": false,
+      "after": true
+    },
+    {
+      "case": "60x16-no-color",
+      "before": false,
+      "after": true
+    }
+  ]
+}

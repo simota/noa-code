@@ -1,0 +1,89 @@
+{
+  "parameters": {
+    "cwd": "/tmp/claude-0/s/807185372094/scratchpad/linux",
+    "tool": "grep",
+    "input": {
+      "pattern": "spin_lock_irqsave",
+      "output_mode": "count"
+    },
+    "env": {},
+    "runs": 10,
+    "warmups": 1,
+    "drop_caches": false
+  },
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "logical_cpus": 4,
+    "load_average_before": [
+      2.65380859375,
+      1.73486328125,
+      1.140625
+    ],
+    "load_average_after": [
+      1.7158203125,
+      1.61962890625,
+      1.130859375
+    ]
+  },
+  "binaries": {
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/base": {
+      "n": 10,
+      "median_ms": 2372.1,
+      "min_ms": 2311.3,
+      "max_ms": 2560.5,
+      "p90_ms": 2441.5,
+      "samples_ms": [
+        2377.2,
+        2362.5,
+        2311.3,
+        2336.1,
+        2428.3,
+        2381.7,
+        2369.5,
+        2560.5,
+        2374.7,
+        2347.2
+      ],
+      "process_cpu_median_ms": 2929.2,
+      "max_rss_median_kib": 68406.0,
+      "outputs": [
+        [
+          "47989638d8625f5af0310c3806d2570ac5a897409682bd91800547726a44fd9e",
+          false,
+          16245,
+          "Documentation/PCI/msi-howto.rst:1\nDocumentation/RCU/Design/Memory-Ordering/Tree-RCU-Memory-Ordering.rst:1\nDocumentation/RCU/Design/Requirements/Requirements.rst:1\nDocumentation/RCU/UP.rst:1\nDocumentat"
+        ]
+      ]
+    },
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/final": {
+      "n": 10,
+      "median_ms": 313.8,
+      "min_ms": 293.8,
+      "max_ms": 354.2,
+      "p90_ms": 335.4,
+      "samples_ms": [
+        293.8,
+        294.6,
+        297.8,
+        308.1,
+        309.2,
+        318.5,
+        320.3,
+        333.3,
+        333.0,
+        354.2
+      ],
+      "process_cpu_median_ms": 1662.9,
+      "max_rss_median_kib": 146586.0,
+      "outputs": [
+        [
+          "47989638d8625f5af0310c3806d2570ac5a897409682bd91800547726a44fd9e",
+          false,
+          16245,
+          "Documentation/PCI/msi-howto.rst:1\nDocumentation/RCU/Design/Memory-Ordering/Tree-RCU-Memory-Ordering.rst:1\nDocumentation/RCU/Design/Requirements/Requirements.rst:1\nDocumentation/RCU/UP.rst:1\nDocumentat"
+        ]
+      ]
+    }
+  },
+  "outputs_equal": true
+}

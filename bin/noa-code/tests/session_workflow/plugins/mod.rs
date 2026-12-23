@@ -1,0 +1,16 @@
+mod dependencies;
+mod dependency_maintenance;
+mod git_install;
+mod install_preview;
+mod installation;
+mod local;
+mod local_archives;
+mod monitors;
+mod panels;
+mod release_tags;
+mod repl_install;
+mod repl_manager;
+mod scaffold_and_skills;
+mod sdk_reload;
+mod validate_components;
+mod validate_manifests;

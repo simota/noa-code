@@ -1,0 +1,25 @@
+[package]
+name = "noa-code"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+noa-code-core.workspace = true
+noa-code-anthropic.workspace = true
+noa-code-openai.workspace = true
+noa-code-tools.workspace = true
+noa-code-noa.workspace = true
+noa-code-agent.workspace = true
+noa-code-mods.workspace = true
+boa_engine.workspace = true
+clap.workspace = true
+crossterm = { version = "0.29", default-features = false, features = ["bracketed-paste", "events"] }
+futures-util.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["signal", "sync"] }
+tokio-tungstenite = { version = "0.29", default-features = false, features = ["rustls-tls-native-roots"] }
+unicode-width = { version = "0.2", default-features = false }
+zip = { version = "9.0.5", default-features = false, features = ["deflate-flate2-zlib-rs"] }

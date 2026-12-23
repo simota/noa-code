@@ -1,0 +1,8 @@
+    Checking noa-code-core v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-core)
+    Checking noa-code-noa v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-noa)
+    Checking noa-code-anthropic v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-anthropic)
+    Checking noa-code-agent v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-agent)
+    Checking noa-code-openai v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-openai)
+    Checking noa-code-tools v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/crates/noa-code-tools)
+    Checking noa-code v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code/bin/noa-code)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.28s

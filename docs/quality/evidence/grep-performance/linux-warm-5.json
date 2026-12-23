@@ -1,0 +1,88 @@
+{
+  "parameters": {
+    "cwd": "/tmp/claude-0/s/807185372094/scratchpad/linux",
+    "tool": "grep",
+    "input": {
+      "pattern": "e"
+    },
+    "env": {},
+    "runs": 10,
+    "warmups": 1,
+    "drop_caches": false
+  },
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "logical_cpus": 4,
+    "load_average_before": [
+      1.716796875,
+      1.6875,
+      1.20849609375
+    ],
+    "load_average_after": [
+      2.11181640625,
+      1.7646484375,
+      1.24462890625
+    ]
+  },
+  "binaries": {
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/base": {
+      "n": 10,
+      "median_ms": 851.4,
+      "min_ms": 835.1,
+      "max_ms": 1017.9,
+      "p90_ms": 1014.9,
+      "samples_ms": [
+        839.0,
+        853.8,
+        995.8,
+        1017.9,
+        837.6,
+        848.6,
+        835.1,
+        848.9,
+        1014.6,
+        985.2
+      ],
+      "process_cpu_median_ms": 1408.3,
+      "max_rss_median_kib": 68642.0,
+      "outputs": [
+        [
+          "089e02f9ad88214c04274d4e8b3caf03dbd16935af0bc9cf8c91ea382aae7d1e",
+          false,
+          24190,
+          ".clang-format\n.clippy.toml\n.cocciconfig\n.editorconfig\n.get_maintainer.ignore\n.gitattributes\n.gitignore\n.mailmap\n.rustfmt.toml\nCOPYING\nCREDITS\nDocumentation/.gitignore\nDocumentation/ABI/README\nDocument"
+        ]
+      ]
+    },
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/final": {
+      "n": 10,
+      "median_ms": 332.2,
+      "min_ms": 297.7,
+      "max_ms": 363.1,
+      "p90_ms": 349.4,
+      "samples_ms": [
+        325.6,
+        333.7,
+        330.8,
+        341.8,
+        297.7,
+        298.1,
+        324.1,
+        334.6,
+        347.8,
+        363.1
+      ],
+      "process_cpu_median_ms": 1698.6,
+      "max_rss_median_kib": 156584.0,
+      "outputs": [
+        [
+          "089e02f9ad88214c04274d4e8b3caf03dbd16935af0bc9cf8c91ea382aae7d1e",
+          false,
+          24190,
+          ".clang-format\n.clippy.toml\n.cocciconfig\n.editorconfig\n.get_maintainer.ignore\n.gitattributes\n.gitignore\n.mailmap\n.rustfmt.toml\nCOPYING\nCREDITS\nDocumentation/.gitignore\nDocumentation/ABI/README\nDocument"
+        ]
+      ]
+    }
+  },
+  "outputs_equal": true
+}

@@ -1,0 +1,89 @@
+{
+  "parameters": {
+    "cwd": "/tmp/claude-0/s/807185372094/scratchpad/linux",
+    "tool": "grep",
+    "input": {
+      "pattern": "static const struct file_operations \\w+ = \\{",
+      "output_mode": "content"
+    },
+    "env": {},
+    "runs": 10,
+    "warmups": 1,
+    "drop_caches": false
+  },
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "logical_cpus": 4,
+    "load_average_before": [
+      1.7158203125,
+      1.61962890625,
+      1.130859375
+    ],
+    "load_average_after": [
+      2.04541015625,
+      1.7509765625,
+      1.19580078125
+    ]
+  },
+  "binaries": {
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/base": {
+      "n": 10,
+      "median_ms": 2486.0,
+      "min_ms": 2435.2,
+      "max_ms": 2664.3,
+      "p90_ms": 2583.0,
+      "samples_ms": [
+        2483.8,
+        2497.7,
+        2436.4,
+        2455.9,
+        2664.3,
+        2453.8,
+        2435.2,
+        2547.6,
+        2573.9,
+        2488.3
+      ],
+      "process_cpu_median_ms": 3044.5,
+      "max_rss_median_kib": 70664.0,
+      "outputs": [
+        [
+          "1997a03505a9f012d2cce81dedaaf9c6ce31f3edca299e7d0ae96c42b86001c9",
+          false,
+          49964,
+          "Documentation/dev-tools/clang-format.rst:136:        static const struct file_operations uprobe_events_ops = {\nDocumentation/dev-tools/clang-format.rst:147:        static const struct file_operations "
+        ]
+      ]
+    },
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/final": {
+      "n": 10,
+      "median_ms": 326.5,
+      "min_ms": 307.5,
+      "max_ms": 345.5,
+      "p90_ms": 343.3,
+      "samples_ms": [
+        307.5,
+        311.6,
+        345.5,
+        328.5,
+        324.4,
+        324.5,
+        343.1,
+        335.8,
+        340.4,
+        320.4
+      ],
+      "process_cpu_median_ms": 1665.9,
+      "max_rss_median_kib": 149134.0,
+      "outputs": [
+        [
+          "1997a03505a9f012d2cce81dedaaf9c6ce31f3edca299e7d0ae96c42b86001c9",
+          false,
+          49964,
+          "Documentation/dev-tools/clang-format.rst:136:        static const struct file_operations uprobe_events_ops = {\nDocumentation/dev-tools/clang-format.rst:147:        static const struct file_operations "
+        ]
+      ]
+    }
+  },
+  "outputs_equal": true
+}

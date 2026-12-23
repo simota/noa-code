@@ -1,0 +1,37 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "bin/noa-code"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+rust-version = "1.92"
+
+[workspace.dependencies]
+noa-code-core      = { path = "crates/noa-code-core" }
+noa-code-anthropic = { path = "crates/noa-code-anthropic" }
+noa-code-openai    = { path = "crates/noa-code-openai" }
+noa-code-tools     = { path = "crates/noa-code-tools" }
+noa-code-noa       = { path = "crates/noa-code-noa" }
+noa-code-agent     = { path = "crates/noa-code-agent" }
+noa-code-mods      = { path = "crates/noa-code-mods" }
+
+async-trait  = "0.1"
+aws-lc-rs    = { version = "1.18", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
+boa_engine   = { version = "0.22", default-features = false }
+base64       = "0.23"
+clap         = { version = "4", features = ["derive"] }
+flate2       = { version = "1", default-features = false, features = ["zlib-rs"] }
+futures-util = "0.3"
+ignore       = "0.4"
+oxc          = { version = "0.110", features = ["codegen", "semantic", "transformer"] }
+pkcs8        = { version = "0.10", features = ["encryption", "pem"] }
+regex        = "1"
+reqwest      = { version = "0.13", default-features = false, features = ["gzip", "json", "rustls", "stream"] }
+serde        = { version = "1", features = ["derive"] }
+serde_json   = "1"
+tempfile     = "3"
+thiserror    = "2"
+tokio        = { version = "1", features = ["macros", "rt-multi-thread", "process", "time", "io-util", "net", "fs"] }
+webpki-root-certs = "1"

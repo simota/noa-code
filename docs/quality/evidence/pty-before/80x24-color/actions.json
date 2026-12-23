@@ -1,0 +1,122 @@
+[
+  {
+    "name": "/help",
+    "time_seconds": 0.080934,
+    "bytes_hex": "2f68656c700d",
+    "output_offset": 813
+  },
+  {
+    "name": "/status",
+    "time_seconds": 0.191456,
+    "bytes_hex": "2f7374617475730d",
+    "output_offset": 2027
+  },
+  {
+    "name": "/skills",
+    "time_seconds": 0.301934,
+    "bytes_hex": "2f736b696c6c730d",
+    "output_offset": 3232
+  },
+  {
+    "name": "/sessions",
+    "time_seconds": 0.412408,
+    "bytes_hex": "2f73657373696f6e730d",
+    "output_offset": 4371
+  },
+  {
+    "name": "/resume 0",
+    "time_seconds": 0.522862,
+    "bytes_hex": "2f726573756d6520300d",
+    "output_offset": 5880
+  },
+  {
+    "name": "/resume missing.jsonl",
+    "time_seconds": 0.633315,
+    "bytes_hex": "2f726573756d65206d697373696e672e6a736f6e6c0d",
+    "output_offset": 7305
+  },
+  {
+    "name": "/sessions missing-directory",
+    "time_seconds": 0.743786,
+    "bytes_hex": "2f73657373696f6e73206d697373696e672d6469726563746f72790d",
+    "output_offset": 10521
+  },
+  {
+    "name": "/skill check",
+    "time_seconds": 0.854314,
+    "bytes_hex": "2f736b696c6c20636865636b0d",
+    "output_offset": 14677
+  },
+  {
+    "name": "skill-load-failure",
+    "time_seconds": 0.965275,
+    "bytes_hex": "e697a5e69cace8aa9ee381aee382b9e382ade383abe59b9ee5bea9e7a2bae8aa8d0d",
+    "output_offset": 16525
+  },
+  {
+    "name": "retry-restored-skill",
+    "time_seconds": 1.075878,
+    "bytes_hex": "0d",
+    "output_offset": 18430
+  },
+  {
+    "name": "/skill check",
+    "time_seconds": 1.186487,
+    "bytes_hex": "2f736b696c6c20636865636b0d",
+    "output_offset": 18768
+  },
+  {
+    "name": "normal-skill-task",
+    "time_seconds": 1.296874,
+    "bytes_hex": "e9809ae5b8b8e382b9e382ade383abe98081e4bfa10d",
+    "output_offset": 20616
+  },
+  {
+    "name": "multiline-paste",
+    "time_seconds": 1.407271,
+    "bytes_hex": "1b5b3230307ee697a5e69cace8aa9e0d0a7365636f6e64581b5b3230317e",
+    "output_offset": 21947
+  },
+  {
+    "name": "edit-last-character",
+    "time_seconds": 1.487473,
+    "bytes_hex": "7f21",
+    "output_offset": 22113
+  },
+  {
+    "name": "submit-multiline",
+    "time_seconds": 1.567736,
+    "bytes_hex": "0d",
+    "output_offset": 22451
+  },
+  {
+    "name": "unsent-draft",
+    "time_seconds": 1.678208,
+    "bytes_hex": "e69caae98081e4bfa1e381aee4b88be69bb8e3818d",
+    "output_offset": 22778
+  },
+  {
+    "name": "previous-history",
+    "time_seconds": 1.758486,
+    "bytes_hex": "1b5b41",
+    "output_offset": 23783
+  },
+  {
+    "name": "restore-unsent-draft",
+    "time_seconds": 1.838743,
+    "bytes_hex": "1b5b42",
+    "output_offset": 23949
+  },
+  {
+    "name": "submit-restored-draft",
+    "time_seconds": 1.919004,
+    "bytes_hex": "0d",
+    "output_offset": 24106
+  },
+  {
+    "name": "/exit",
+    "time_seconds": 2.029553,
+    "bytes_hex": "2f657869740d",
+    "output_offset": 24432
+  }
+]

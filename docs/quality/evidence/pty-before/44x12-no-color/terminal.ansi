@@ -1,0 +1,209 @@
+╭─────────────────────────────────────────╮
+│ ◇  noa-code  v0.1.0                     │
+│ anthropic / sqi-fixture-model  ·  read… │
+╰─────────────────────────────────────────╯
+
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› /
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[4G[1G[J› /h
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› /he
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[6G[1G[J› /hel
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› /help
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[8G[1G[J[?2004l[0m/help  Show shortcuts
+/status  Show model, workspace and permissions
+/skills  List project skills
+/skill <name>  Select a skill for the next prompt
+/skill -  Clear the selection
+/sessions [directory]  List saved sessions
+/resume <number or path>  Open a saved session
+/exit  Leave this session
+Ctrl+C clears the draft or exits when it is empty. Ctrl+D exits on an empty draft.
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› /
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[4G[1G[J› /s
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› /st
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[6G[1G[J› /sta
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› /stat
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[8G[1G[J› /statu
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› /status
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1G[J[?2004l[0manthropic / sqi-fixture-model  ·  read-only  ·  /workspace/scratch/bda9b2e6e6e7/audit/pty-fixture
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› /
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[4G[1G[J› /s
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› /sk
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[6G[1G[J› /ski
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› /skil
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[8G[1G[J› /skill
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› /skills
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1G[J[?2004l[0mcheck  Check the fixed UI fixture
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› /
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[4G[1G[J› /s
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› /se
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[6G[1G[J› /ses
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› /sess
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[8G[1G[J› /sessi
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› /sessio
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1G[J› /session
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[11G[1G[J› /sessions
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[12G[1G[J[?2004l[0m1  a.jsonl  ·  anthropic / sqi-fixture-model  ·  read-only
+2  b.jsonl  ·  anthropic / sqi-fixture-model  ·  read-only
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› /
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[4G[1G[J› /r
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› /re
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[6G[1G[J› /res
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› /resu
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[8G[1G[J› /resum
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› /resume
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1G[J› /resume 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[11G[1G[J› /resume 0
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[12G[1G[J[?2004l[0mChoose a session number from /sessions
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› /
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[4G[1G[J› /r
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› /re
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[6G[1G[J› /res
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› /resu
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[8G[1G[J› /resum
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› /resume
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1G[J› /resume 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[11G[1G[J› /resume m
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[12G[1G[J› /resume mi
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[13G[1G[J› /resume mis
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[14G[1G[J› /resume miss
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[15G[1G[J› /resume missi
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[16G[1G[J› /resume missin
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[17G[1G[J› /resume missing
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[18G[1G[J› /resume missing.
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[19G[1G[J› /resume missing.j
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[20G[1G[J› /resume missing.js
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[21G[1G[J› /resume missing.jso
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[22G[1G[J› /resume missing.json
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[23G[1G[J› /resume missing.jsonl
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[24G[1G[J[?2004l[0mCannot open session: No such file or directory (os error 2)
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› /
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[4G[1G[J› /s
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› /se
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[6G[1G[J› /ses
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› /sess
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[8G[1G[J› /sessi
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› /sessio
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1G[J› /session
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[11G[1G[J› /sessions
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[12G[1G[J› /sessions 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[13G[1G[J› /sessions m
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[14G[1G[J› /sessions mi
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[15G[1G[J› /sessions mis
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[16G[1G[J› /sessions miss
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[17G[1G[J› /sessions missi
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[18G[1G[J› /sessions missin
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[19G[1G[J› /sessions missing
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[20G[1G[J› /sessions missing-
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[21G[1G[J› /sessions missing-d
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[22G[1G[J› /sessions missing-di
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[23G[1G[J› /sessions missing-dir
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[24G[1G[J› /sessions missing-dire
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[25G[1G[J› /sessions missing-direc
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[26G[1G[J› /sessions missing-direct
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[27G[1G[J› /sessions missing-directo
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[28G[1G[J› /sessions missing-director
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[29G[1G[J› /sessions missing-directory
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[30G[1G[J[?2004l[0mCannot list sessions: No such file or directory (os error 2)
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› /
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[4G[1G[J› /s
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› /sk
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[6G[1G[J› /ski
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› /skil
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[8G[1G[J› /skill
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› /skill 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1G[J› /skill c
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[11G[1G[J› /skill ch
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[12G[1G[J› /skill che
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[13G[1G[J› /skill chec
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[14G[1G[J› /skill check
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[15G[1G[J[?2004l[0mSkill for the next prompt  check
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› 日
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› 日本
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› 日本語
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› 日本語の
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[11G[1G[J› 日本語のス
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[13G[1G[J› 日本語のスキ
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[15G[1G[J› 日本語のスキル
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[17G[1G[J› 日本語のスキル回
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[19G[1G[J› 日本語のスキル回復
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[21G[1G[J› 日本語のスキル回復確
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[23G[1G[J› 日本語のスキル回復確認
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[25G[1G[J[?2004l[0mCannot load skill check: unknown or inaccessible project context
+[?2004h[1G[J› 日本語のスキル回復確認
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[25G[1G[J[?2004l[0mYou  日本語のスキル回復確認
+Running  Ctrl+C to interrupt
+Response
+Fixture response 1.
+Ready  Turn completed
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› /
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[4G[1G[J› /s
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› /sk
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[6G[1G[J› /ski
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› /skil
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[8G[1G[J› /skill
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› /skill 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1G[J› /skill c
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[11G[1G[J› /skill ch
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[12G[1G[J› /skill che
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[13G[1G[J› /skill chec
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[14G[1G[J› /skill check
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[15G[1G[J[?2004l[0mSkill for the next prompt  check
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› 通
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› 通常
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› 通常ス
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› 通常スキ
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[11G[1G[J› 通常スキル
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[13G[1G[J› 通常スキル送
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[15G[1G[J› 通常スキル送信
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[17G[1G[J[?2004l[0mYou  通常スキル送信
+Running  Ctrl+C to interrupt
+Response
+Fixture response 2.
+Ready  Turn completed
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J  日本語
+› secondX
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1A[1G[J  日本語
+› second
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1A[1G[J  日本語
+› second!
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1A[1G[J[?2004l[0mYou  日本語
+second!
+Running  Ctrl+C to interrupt
+Response
+Fixture response 3.
+Ready  Turn completed
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› 未
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› 未送
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› 未送信
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[9G[1G[J› 未送信の
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[11G[1G[J› 未送信の下
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[13G[1G[J› 未送信の下書
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[15G[1G[J› 未送信の下書き
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[17G[1G[J  日本語
+› second!
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[10G[1A[1G[J› 未送信の下書き
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[17G[1G[J[?2004l[0mYou  未送信の下書き
+Running  Ctrl+C to interrupt
+Response
+Fixture response 4.
+Ready  Turn completed
+[?2004h[1G[J› 
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[3G[1G[J› /
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[4G[1G[J› /e
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[5G[1G[J› /ex
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[6G[1G[J› /exi
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[7G[1G[J› /exit
+Enter send  ·  Alt+Enter or Ctrl+J newline [1A[8G[1G[J[?2004l[0m

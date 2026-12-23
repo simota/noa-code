@@ -1,0 +1,121 @@
+use crate::settings::{
+    AWAY_SUMMARY_ENABLED, DEFAULT_TO_AGENTS_VIEW, EXTERNAL_EDITOR_CONTEXT,
+    PR_STATUS_FOOTER_ENABLED, PROMPT_SUGGESTION_ENABLED, REDUCED_MOTION, RESPECT_GITIGNORE,
+    SHOW_TIPS, SHOW_TURN_DURATION, TERMINAL_PROGRESS_BAR, USE_AUTO_MODE_DURING_PLAN,
+};
+
+#[derive(Clone, Copy)]
+pub(super) enum Setting {
+    Checkpoints,
+    AutoCompact,
+    Thinking,
+    IdleCompaction,
+    PlanAutoMode,
+    DefaultAgentsView,
+    TerminalProgress,
+    SessionRecap,
+    PromptSuggestions,
+    Verbose,
+    AutoScroll,
+    CopyOnSelect,
+    ExternalEditorContext,
+    ReduceMotion,
+    ShowTips,
+    RespectGitignore,
+    ShowTurnDuration,
+    ShowPrStatusFooter,
+    CopyFullResponse,
+}
+
+pub(super) const SETTINGS: [Setting; 19] = [
+    Setting::Checkpoints,
+    Setting::AutoCompact,
+    Setting::Thinking,
+    Setting::IdleCompaction,
+    Setting::PlanAutoMode,
+    Setting::DefaultAgentsView,
+    Setting::TerminalProgress,
+    Setting::SessionRecap,
+    Setting::PromptSuggestions,
+    Setting::Verbose,
+    Setting::AutoScroll,
+    Setting::CopyOnSelect,
+    Setting::ExternalEditorContext,
+    Setting::ReduceMotion,
+    Setting::ShowTips,
+    Setting::RespectGitignore,
+    Setting::ShowTurnDuration,
+    Setting::ShowPrStatusFooter,
+    Setting::CopyFullResponse,
+];
+pub(super) const MENU: [Option<Setting>; 19] = [
+    Some(Setting::Checkpoints),
+    Some(Setting::AutoCompact),
+    None,
+    Some(Setting::Thinking),
+    Some(Setting::IdleCompaction),
+    Some(Setting::PlanAutoMode),
+    Some(Setting::DefaultAgentsView),
+    Some(Setting::TerminalProgress),
+    Some(Setting::SessionRecap),
+    Some(Setting::Verbose),
+    Some(Setting::AutoScroll),
+    Some(Setting::CopyOnSelect),
+    Some(Setting::PromptSuggestions),
+    Some(Setting::ReduceMotion),
+    Some(Setting::ShowTips),
+    Some(Setting::RespectGitignore),
+    Some(Setting::ShowTurnDuration),
+    Some(Setting::ShowPrStatusFooter),
+    Some(Setting::CopyFullResponse),
+];
+
+impl Setting {
+    pub(super) fn key(self) -> &'static str {
+        match self {
+            Self::Checkpoints => "checkpoints",
+            Self::AutoCompact => "autoCompact",
+            Self::Thinking => "thinking",
+            Self::IdleCompaction => "idleCompaction",
+            Self::PlanAutoMode => USE_AUTO_MODE_DURING_PLAN,
+            Self::DefaultAgentsView => DEFAULT_TO_AGENTS_VIEW,
+            Self::TerminalProgress => TERMINAL_PROGRESS_BAR,
+            Self::SessionRecap => AWAY_SUMMARY_ENABLED,
+            Self::PromptSuggestions => PROMPT_SUGGESTION_ENABLED,
+            Self::Verbose => "verbose",
+            Self::AutoScroll => "autoScrollEnabled",
+            Self::CopyOnSelect => "copyOnSelect",
+            Self::ExternalEditorContext => EXTERNAL_EDITOR_CONTEXT,
+            Self::ReduceMotion => REDUCED_MOTION,
+            Self::ShowTips => SHOW_TIPS,
+            Self::RespectGitignore => RESPECT_GITIGNORE,
+            Self::ShowTurnDuration => SHOW_TURN_DURATION,
+            Self::ShowPrStatusFooter => PR_STATUS_FOOTER_ENABLED,
+            Self::CopyFullResponse => "copyFullResponse",
+        }
+    }
+
+    pub(super) fn label(self) -> &'static str {
+        match self {
+            Self::Checkpoints => "Rewind code (checkpoints)",
+            Self::AutoCompact => "Auto-compact",
+            Self::Thinking => "Thinking mode",
+            Self::IdleCompaction => "Idle compaction",
+            Self::PlanAutoMode => "Use auto mode during plan",
+            Self::DefaultAgentsView => "Open agents view by default",
+            Self::TerminalProgress => "Terminal progress bar",
+            Self::SessionRecap => "Session recap",
+            Self::PromptSuggestions => "Prompt suggestions",
+            Self::Verbose => "Verbose output",
+            Self::AutoScroll => "Auto-scroll",
+            Self::CopyOnSelect => "Copy on select",
+            Self::ExternalEditorContext => "Show last response in external editor",
+            Self::ReduceMotion => "Reduce motion",
+            Self::ShowTips => "Show tips",
+            Self::RespectGitignore => "Respect .gitignore in file picker",
+            Self::ShowTurnDuration => "Show turn duration",
+            Self::ShowPrStatusFooter => "Show PR status footer",
+            Self::CopyFullResponse => "Skip the /copy picker",
+        }
+    }
+}

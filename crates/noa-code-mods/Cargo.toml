@@ -1,0 +1,15 @@
+[package]
+name = "noa-code-mods"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+base64.workspace = true
+boa_engine.workspace = true
+oxc.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,135 @@
+
+audit/agent-fix/agent-before.log
+   Compiling serde_core v1.0.229
+   Compiling rustix v1.1.6
+   Compiling syn v3.0.10
+   Compiling memchr v2.8.3
+   Compiling mio v1.2.4
+   Compiling once_cell v1.21.4
+   Compiling futures-core v0.3.34
+   Compiling tempfile v3.27.0
+   Compiling serde_json v1.0.154
+   Compiling thiserror-impl v2.0.21
+   Compiling futures-macro v0.3.34
+   Compiling tokio-macros v2.7.2
+   Compiling async-trait v0.1.92
+   Compiling tokio v1.54.1
+   Compiling futures-util v0.3.34
+   Compiling thiserror v2.0.21
+   Compiling noa-code-core v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code-agent-fix/crates/noa-code-core)
+   Compiling noa-code-agent v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code-agent-fix/crates/noa-code-agent)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.91s
+     Running unittests src/lib.rs (/workspace/scratch/bda9b2e6e6e7/noa-code-baseline/target/debug/deps/noa_code_agent-6de751a9ba92edfd)
+
+running 3 tests
+
+thread 'tests::final_report_includes_all_text_and_preserves_history' (565) panicked at crates/noa-code-agent/src/lib.rs:636:9:
+assertion `left == right` failed
+  left: "第二の指摘。"
+ right: "First finding.\n第二の指摘。"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tests::final_report_preserves_single_text_and_empty_responses ... ok
+test tests::final_report_includes_all_text_and_preserves_history ... FAILED
+
+thread 'tests::resumed_final_report_includes_all_text_and_keeps_saved_messages' (567) panicked at crates/noa-code-agent/src/lib.rs:682:9:
+assertion `left == right` failed
+  left: "第二の指摘。"
+ right: "First finding.\n第二の指摘。"
+test tests::resumed_final_report_includes_all_text_and_keeps_saved_messages ... FAILED
+
+failures:
+
+failures:
+    tests::final_report_includes_all_text_and_preserves_history
+    tests::resumed_final_report_includes_all_text_and_keeps_saved_messages
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p noa-code-agent --lib`
+
+audit/agent-fix/grep-before.log
+   Compiling syn v3.0.10
+   Compiling rustix v1.1.6
+   Compiling mio v1.2.4
+   Compiling once_cell v1.21.4
+   Compiling tempfile v3.27.0
+   Compiling thiserror-impl v2.0.21
+   Compiling tokio-macros v2.7.2
+   Compiling async-trait v0.1.92
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.1
+   Compiling thiserror v2.0.21
+   Compiling noa-code-core v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code-agent-fix/crates/noa-code-core)
+   Compiling serde v1.0.229
+   Compiling noa-code-tools v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code-agent-fix/crates/noa-code-tools)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.31s
+     Running unittests src/lib.rs (target/debug/deps/noa_code_tools-dc8f3e03458f5144)
+
+running 4 tests
+
+thread 'tests::grep_reports_missing_roots_as_errors' (541) panicked at crates/noa-code-tools/src/lib.rs:570:13:
+ToolOutput { content: "no matches", is_error: false }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tests::grep_skips_gitignored_files ... ok
+test tests::grep_reports_missing_roots_as_errors ... FAILED
+test tests::grep_keeps_its_match_limit_and_truncation_notice ... ok
+test tests::grep_preserves_file_output_and_skips_non_utf8_files ... ok
+
+failures:
+
+failures:
+    tests::grep_reports_missing_roots_as_errors
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p noa-code-tools --lib`
+
+audit/tui-fix/hints-before/regression-isolated.log
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/main.rs (target/debug/deps/noa_code-4c7c32a4b5344071)
+
+running 1 test
+test tui::tests::prompt_hints_keep_send_and_help_visible_at_supported_widths ... FAILED
+
+failures:
+
+---- tui::tests::prompt_hints_keep_send_and_help_visible_at_supported_widths stdout ----
+
+thread 'tui::tests::prompt_hints_keep_send_and_help_visible_at_supported_widths' (16) panicked at bin/noa-code/src/tui.rs:503:13:
+missing help at 44 columns
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tui::tests::prompt_hints_keep_send_and_help_visible_at_supported_widths
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p noa-code --bin noa-code`
+
+audit/tui-fix/skill-before/regression.log
+   Compiling noa-code v0.1.0 (/workspace/scratch/bda9b2e6e6e7/noa-code-tui-fix/bin/noa-code)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.12s
+     Running unittests src/main.rs (target/debug/deps/noa_code-4c7c32a4b5344071)
+
+running 1 test
+test tui::tests::skill_load_failure_preserves_draft_and_selection_for_retry ... FAILED
+
+failures:
+
+---- tui::tests::skill_load_failure_preserves_draft_and_selection_for_retry stdout ----
+Cannot load skill check: unknown or inaccessible project context
+
+thread 'tui::tests::skill_load_failure_preserves_draft_and_selection_for_retry' (170) panicked at bin/noa-code/src/tui.rs:531:9:
+assertion `left == right` failed
+  left: None
+ right: Some("check")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tui::tests::skill_load_failure_preserves_draft_and_selection_for_retry
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p noa-code --bin noa-code`

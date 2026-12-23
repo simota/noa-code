@@ -1,0 +1,88 @@
+{
+  "parameters": {
+    "cwd": "/tmp/claude-0/s/807185372094/scratchpad/linux",
+    "tool": "grep",
+    "input": {
+      "pattern": "EXPORT_SYMBOL_GPL\\(kmalloc"
+    },
+    "env": {},
+    "runs": 10,
+    "warmups": 1,
+    "drop_caches": false
+  },
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "logical_cpus": 4,
+    "load_average_before": [
+      1.63232421875,
+      1.677734375,
+      1.18701171875
+    ],
+    "load_average_after": [
+      1.716796875,
+      1.6875,
+      1.20849609375
+    ]
+  },
+  "binaries": {
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/base": {
+      "n": 10,
+      "median_ms": 2287.2,
+      "min_ms": 2231.8,
+      "max_ms": 2310.4,
+      "p90_ms": 2309.1,
+      "samples_ms": [
+        2297.3,
+        2264.2,
+        2308.9,
+        2290.2,
+        2240.6,
+        2231.8,
+        2298.0,
+        2281.3,
+        2284.2,
+        2310.4
+      ],
+      "process_cpu_median_ms": 2845.7,
+      "max_rss_median_kib": 68504.0,
+      "outputs": [
+        [
+          "0ed6af34915f9a8dbe3795dbbfe13a095c9b3e74e5afa24944ec657942066425",
+          false,
+          10,
+          "no matches"
+        ]
+      ]
+    },
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/final": {
+      "n": 10,
+      "median_ms": 282.9,
+      "min_ms": 273.0,
+      "max_ms": 319.3,
+      "p90_ms": 306.6,
+      "samples_ms": [
+        296.8,
+        305.2,
+        319.3,
+        282.1,
+        302.6,
+        273.0,
+        281.2,
+        273.0,
+        275.6,
+        283.6
+      ],
+      "process_cpu_median_ms": 1545.2,
+      "max_rss_median_kib": 148468.0,
+      "outputs": [
+        [
+          "0ed6af34915f9a8dbe3795dbbfe13a095c9b3e74e5afa24944ec657942066425",
+          false,
+          10,
+          "no matches"
+        ]
+      ]
+    }
+  },
+  "outputs_equal": true
+}

@@ -1,0 +1,91 @@
+{
+  "parameters": {
+    "cwd": "/tmp/claude-0/s/807185372094/scratchpad/linux",
+    "tool": "grep",
+    "input": {
+      "pattern": "^#include <linux/(slab|kernel)\\.h>$",
+      "path": "drivers",
+      "output_mode": "content",
+      "head_limit": 20
+    },
+    "env": {},
+    "runs": 10,
+    "warmups": 1,
+    "drop_caches": false
+  },
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "logical_cpus": 4,
+    "load_average_before": [
+      2.04541015625,
+      1.7509765625,
+      1.19580078125
+    ],
+    "load_average_after": [
+      1.63232421875,
+      1.677734375,
+      1.18701171875
+    ]
+  },
+  "binaries": {
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/base": {
+      "n": 10,
+      "median_ms": 1281.3,
+      "min_ms": 1271.2,
+      "max_ms": 1398.7,
+      "p90_ms": 1316.9,
+      "samples_ms": [
+        1307.8,
+        1291.0,
+        1279.2,
+        1282.1,
+        1285.4,
+        1272.3,
+        1280.4,
+        1398.7,
+        1276.1,
+        1271.2
+      ],
+      "process_cpu_median_ms": 1868.2,
+      "max_rss_median_kib": 70326.0,
+      "outputs": [
+        [
+          "79376e298638a8ecde60a4dfebf9e091c945ecbdf659ab9fbde803546eec76df",
+          false,
+          1389,
+          "drivers/accel/amdxdna/aie2_error.c:12:#include <linux/kernel.h>\ndrivers/accel/amdxdna/aie2_solver.c:11:#include <linux/slab.h>\ndrivers/accel/amdxdna/aie_psp.c:11:#include <linux/slab.h>\ndrivers/accel/"
+        ]
+      ]
+    },
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/final": {
+      "n": 10,
+      "median_ms": 226.5,
+      "min_ms": 212.9,
+      "max_ms": 241.6,
+      "p90_ms": 239.9,
+      "samples_ms": [
+        212.9,
+        224.9,
+        225.0,
+        223.5,
+        226.5,
+        226.5,
+        239.7,
+        236.9,
+        233.1,
+        241.6
+      ],
+      "process_cpu_median_ms": 1406.9,
+      "max_rss_median_kib": 124684.0,
+      "outputs": [
+        [
+          "79376e298638a8ecde60a4dfebf9e091c945ecbdf659ab9fbde803546eec76df",
+          false,
+          1389,
+          "drivers/accel/amdxdna/aie2_error.c:12:#include <linux/kernel.h>\ndrivers/accel/amdxdna/aie2_solver.c:11:#include <linux/slab.h>\ndrivers/accel/amdxdna/aie_psp.c:11:#include <linux/slab.h>\ndrivers/accel/"
+        ]
+      ]
+    }
+  },
+  "outputs_equal": true
+}

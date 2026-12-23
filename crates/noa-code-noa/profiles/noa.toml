@@ -1,0 +1,16 @@
+[verify]
+command = "scripts/verify.sh"
+full = "scripts/verify.sh --full"
+needs_unsandboxed = ["noa-pty", "noa-ipc"]
+
+[verify.env]
+CARGO_NET_OFFLINE = "true"
+
+[guard]
+paths = ["Cargo.lock", "vendor/**", ".github/**", "scripts/verify.sh", "scripts/release.sh", "AGENTS.md"]
+deny_patterns = ["#\\[ignore\\]", "#\\[allow\\("]
+
+[context]
+always = ["AGENTS.md", "CLAUDE.md"]
+on_demand = ["docs/feature-map.md"]
+skills_dir = "skills"

@@ -1,0 +1,50 @@
+[38;5;14m╭─────────────────────────────────────╮
+[0m[38;5;14m│ ◇  noa-code  v0.1.0                 │
+[0m│ anthropic / sqi-fixture-model  ·  … │
+[38;5;14m╰─────────────────────────────────────╯
+
+[0m[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m/[4G[1G[J[38;5;12m› [0m/h[5G[1G[J[38;5;12m› [0m/he[6G[1G[J[38;5;12m› [0m/hel[7G[1G[J[38;5;12m› [0m/help[8G[1G[J[?2004l[0m/help  Show shortcuts
+/status  Show model, workspace and permissions
+/skills  List project skills
+/skill <name>  Select a skill for the next prompt
+/skill -  Clear the selection
+/sessions [directory]  List saved sessions
+/resume <number or path>  Open a saved session
+/exit  Leave this session
+Ctrl+C clears the draft or exits when it is empty. Ctrl+D exits on an empty draft.
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m/[4G[1G[J[38;5;12m› [0m/s[5G[1G[J[38;5;12m› [0m/st[6G[1G[J[38;5;12m› [0m/sta[7G[1G[J[38;5;12m› [0m/stat[8G[1G[J[38;5;12m› [0m/statu[9G[1G[J[38;5;12m› [0m/status[10G[1G[J[?2004l[0manthropic / sqi-fixture-model  ·  read-only  ·  /workspace/scratch/bda9b2e6e6e7/audit/pty-fixture
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m/[4G[1G[J[38;5;12m› [0m/s[5G[1G[J[38;5;12m› [0m/sk[6G[1G[J[38;5;12m› [0m/ski[7G[1G[J[38;5;12m› [0m/skil[8G[1G[J[38;5;12m› [0m/skill[9G[1G[J[38;5;12m› [0m/skills[10G[1G[J[?2004l[0mcheck  Check the fixed UI fixture
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m/[4G[1G[J[38;5;12m› [0m/s[5G[1G[J[38;5;12m› [0m/se[6G[1G[J[38;5;12m› [0m/ses[7G[1G[J[38;5;12m› [0m/sess[8G[1G[J[38;5;12m› [0m/sessi[9G[1G[J[38;5;12m› [0m/sessio[10G[1G[J[38;5;12m› [0m/session[11G[1G[J[38;5;12m› [0m/sessions[12G[1G[J[?2004l[0m1  a.jsonl  ·  anthropic / sqi-fixture-model  ·  read-only
+2  b.jsonl  ·  anthropic / sqi-fixture-model  ·  read-only
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m/[4G[1G[J[38;5;12m› [0m/r[5G[1G[J[38;5;12m› [0m/re[6G[1G[J[38;5;12m› [0m/res[7G[1G[J[38;5;12m› [0m/resu[8G[1G[J[38;5;12m› [0m/resum[9G[1G[J[38;5;12m› [0m/resume[10G[1G[J[38;5;12m› [0m/resume [11G[1G[J[38;5;12m› [0m/resume 0[12G[1G[J[?2004l[0mChoose a session number from /sessions
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m/[4G[1G[J[38;5;12m› [0m/r[5G[1G[J[38;5;12m› [0m/re[6G[1G[J[38;5;12m› [0m/res[7G[1G[J[38;5;12m› [0m/resu[8G[1G[J[38;5;12m› [0m/resum[9G[1G[J[38;5;12m› [0m/resume[10G[1G[J[38;5;12m› [0m/resume [11G[1G[J[38;5;12m› [0m/resume m[12G[1G[J[38;5;12m› [0m/resume mi[13G[1G[J[38;5;12m› [0m/resume mis[14G[1G[J[38;5;12m› [0m/resume miss[15G[1G[J[38;5;12m› [0m/resume missi[16G[1G[J[38;5;12m› [0m/resume missin[17G[1G[J[38;5;12m› [0m/resume missing[18G[1G[J[38;5;12m› [0m/resume missing.[19G[1G[J[38;5;12m› [0m/resume missing.j[20G[1G[J[38;5;12m› [0m/resume missing.js[21G[1G[J[38;5;12m› [0m/resume missing.jso[22G[1G[J[38;5;12m› [0m/resume missing.json[23G[1G[J[38;5;12m› [0m/resume missing.jsonl[24G[1G[J[?2004l[0mCannot open session: No such file or directory (os error 2)
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m/[4G[1G[J[38;5;12m› [0m/s[5G[1G[J[38;5;12m› [0m/se[6G[1G[J[38;5;12m› [0m/ses[7G[1G[J[38;5;12m› [0m/sess[8G[1G[J[38;5;12m› [0m/sessi[9G[1G[J[38;5;12m› [0m/sessio[10G[1G[J[38;5;12m› [0m/session[11G[1G[J[38;5;12m› [0m/sessions[12G[1G[J[38;5;12m› [0m/sessions [13G[1G[J[38;5;12m› [0m/sessions m[14G[1G[J[38;5;12m› [0m/sessions mi[15G[1G[J[38;5;12m› [0m/sessions mis[16G[1G[J[38;5;12m› [0m/sessions miss[17G[1G[J[38;5;12m› [0m/sessions missi[18G[1G[J[38;5;12m› [0m/sessions missin[19G[1G[J[38;5;12m› [0m/sessions missing[20G[1G[J[38;5;12m› [0m/sessions missing-[21G[1G[J[38;5;12m› [0m/sessions missing-d[22G[1G[J[38;5;12m› [0m/sessions missing-di[23G[1G[J[38;5;12m› [0m/sessions missing-dir[24G[1G[J[38;5;12m› [0m/sessions missing-dire[25G[1G[J[38;5;12m› [0m/sessions missing-direc[26G[1G[J[38;5;12m› [0m/sessions missing-direct[27G[1G[J[38;5;12m› [0m/sessions missing-directo[28G[1G[J[38;5;12m› [0m/sessions missing-director[29G[1G[J[38;5;12m› [0m/sessions missing-directory[30G[1G[J[?2004l[0mCannot list sessions: No such file or directory (os error 2)
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m/[4G[1G[J[38;5;12m› [0m/s[5G[1G[J[38;5;12m› [0m/sk[6G[1G[J[38;5;12m› [0m/ski[7G[1G[J[38;5;12m› [0m/skil[8G[1G[J[38;5;12m› [0m/skill[9G[1G[J[38;5;12m› [0m/skill [10G[1G[J[38;5;12m› [0m/skill c[11G[1G[J[38;5;12m› [0m/skill ch[12G[1G[J[38;5;12m› [0m/skill che[13G[1G[J[38;5;12m› [0m/skill chec[14G[1G[J[38;5;12m› [0m/skill check[15G[1G[J[?2004l[0mSkill for the next prompt  check
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m日[5G[1G[J[38;5;12m› [0m日本[7G[1G[J[38;5;12m› [0m日本語[9G[1G[J[38;5;12m› [0m日本語の[11G[1G[J[38;5;12m› [0m日本語のス[13G[1G[J[38;5;12m› [0m日本語のスキ[15G[1G[J[38;5;12m› [0m日本語のスキル[17G[1G[J[38;5;12m› [0m日本語のスキル回[19G[1G[J[38;5;12m› [0m日本語のスキル回復[21G[1G[J[38;5;12m› [0m日本語のスキル回復確[23G[1G[J[38;5;12m› [0m日本語のスキル回復確認[25G[1G[J[?2004l[0mCannot load skill check: unknown or inaccessible project context
+[?2004h[1G[J[38;5;12m› [0m日本語のスキル回復確認[25G[1G[J[?2004l[0m[38;5;12mYou[0m  日本語のスキル回復確認
+[38;5;14mRunning[0m  Ctrl+C to interrupt
+[38;5;14mResponse[0m
+Fixture response 1.
+[38;5;10mReady[0m  Turn completed
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m/[4G[1G[J[38;5;12m› [0m/s[5G[1G[J[38;5;12m› [0m/sk[6G[1G[J[38;5;12m› [0m/ski[7G[1G[J[38;5;12m› [0m/skil[8G[1G[J[38;5;12m› [0m/skill[9G[1G[J[38;5;12m› [0m/skill [10G[1G[J[38;5;12m› [0m/skill c[11G[1G[J[38;5;12m› [0m/skill ch[12G[1G[J[38;5;12m› [0m/skill che[13G[1G[J[38;5;12m› [0m/skill chec[14G[1G[J[38;5;12m› [0m/skill check[15G[1G[J[?2004l[0mSkill for the next prompt  check
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m通[5G[1G[J[38;5;12m› [0m通常[7G[1G[J[38;5;12m› [0m通常ス[9G[1G[J[38;5;12m› [0m通常スキ[11G[1G[J[38;5;12m› [0m通常スキル[13G[1G[J[38;5;12m› [0m通常スキル送[15G[1G[J[38;5;12m› [0m通常スキル送信[17G[1G[J[?2004l[0m[38;5;12mYou[0m  通常スキル送信
+[38;5;14mRunning[0m  Ctrl+C to interrupt
+[38;5;14mResponse[0m
+Fixture response 2.
+[38;5;10mReady[0m  Turn completed
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m  [0m日本語
+[38;5;12m› [0msecondX[10G[1A[1G[J[38;5;12m  [0m日本語
+[38;5;12m› [0msecond[9G[1A[1G[J[38;5;12m  [0m日本語
+[38;5;12m› [0msecond![10G[1A[1G[J[?2004l[0m[38;5;12mYou[0m  日本語
+second!
+[38;5;14mRunning[0m  Ctrl+C to interrupt
+[38;5;14mResponse[0m
+Fixture response 3.
+[38;5;10mReady[0m  Turn completed
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m未[5G[1G[J[38;5;12m› [0m未送[7G[1G[J[38;5;12m› [0m未送信[9G[1G[J[38;5;12m› [0m未送信の[11G[1G[J[38;5;12m› [0m未送信の下[13G[1G[J[38;5;12m› [0m未送信の下書[15G[1G[J[38;5;12m› [0m未送信の下書き[17G[1G[J[38;5;12m  [0m日本語
+[38;5;12m› [0msecond![10G[1A[1G[J[38;5;12m› [0m未送信の下書き[17G[1G[J[?2004l[0m[38;5;12mYou[0m  未送信の下書き
+[38;5;14mRunning[0m  Ctrl+C to interrupt
+[38;5;14mResponse[0m
+Fixture response 4.
+[38;5;10mReady[0m  Turn completed
+[?2004h[1G[J[38;5;12m› [0m[3G[1G[J[38;5;12m› [0m/[4G[1G[J[38;5;12m› [0m/e[5G[1G[J[38;5;12m› [0m/ex[6G[1G[J[38;5;12m› [0m/exi[7G[1G[J[38;5;12m› [0m/exit[8G[1G[J[?2004l[0m

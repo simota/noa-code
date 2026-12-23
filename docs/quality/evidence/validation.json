@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-01",
+  "baseline_commit": "e384b16feab924bd323ef22c92aaac56f94e9d5b",
+  "implementation_tree": "3efe1963c9f4a11e4626fff2dc04fe19fb9bbfb8",
+  "rust": "1.92.0",
+  "platform": "Linux x86_64; kernel 6.18.57; glibc 2.41",
+  "offline": true,
+  "loopback_model_only": true,
+  "before": {
+    "rust_tests": {
+      "passed": 65,
+      "failed": 2,
+      "ignored": 0,
+      "total": 67,
+      "failed_names": [
+        "profile::tests::activates_only_for_noa_layout_and_reads_bundled_commands",
+        "tests::sandbox_modes_and_approved_retry"
+      ]
+    },
+    "full_verify_exit_code": 1,
+    "cargo_fmt": "pass",
+    "suppressions": "pass",
+    "boundaries": "pass",
+    "clippy_all_workspace_all_targets_deny_warnings": "pass",
+    "cargo_check_workspace_all_targets_locked": "pass",
+    "debug_build_locked": "pass",
+    "release_build_locked": "pass",
+    "cli_model_failure_integration_tests": {
+      "passed": 4,
+      "failed": 0
+    },
+    "anthropic_http_integration_tests": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "after": {
+    "rust_tests": {
+      "passed": 75,
+      "failed": 2,
+      "ignored": 0,
+      "total": 77,
+      "failed_names": [
+        "profile::tests::activates_only_for_noa_layout_and_reads_bundled_commands",
+        "tests::sandbox_modes_and_approved_retry"
+      ]
+    },
+    "full_verify_exit_code": 1,
+    "cargo_fmt": "pass",
+    "suppressions": "pass",
+    "boundaries": "pass",
+    "clippy_all_workspace_all_targets_deny_warnings": "pass",
+    "cargo_check_workspace_all_targets_locked": "pass",
+    "debug_build_locked": "pass",
+    "release_build_locked": "pass",
+    "cli_model_failure_integration_tests": {
+      "passed": 4,
+      "failed": 0
+    },
+    "anthropic_http_integration_tests": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "new_rust_test_failures": 0,
+  "existing_test_removed_or_ignored": false,
+  "cargo_lock_changed": false,
+  "cargo_manifests_changed": false,
+  "public_types_or_jsonl_schema_changed": false,
+  "environment_failures": [
+    {
+      "test": "profile::tests::activates_only_for_noa_layout_and_reads_bundled_commands",
+      "observation": "WorkerFiles uses /tmp/noa-code-*; /tmp does not exist in this managed sandbox",
+      "status": "pre-existing environment limitation; not skipped or worked around in product"
+    },
+    {
+      "test": "tests::sandbox_modes_and_approved_retry",
+      "observation": "Landlock ABI query returns -1, errno 38 (ENOSYS)",
+      "status": "pre-existing environment limitation; security boundary not weakened"
+    }
+  ],
+  "unverified": [
+    "Live Anthropic/OpenAI requests",
+    "Native Noa pane and real theme contrast",
+    "Screen reader and assistive technology interoperability",
+    "Real user success/time/satisfaction",
+    "CPU/memory/I/O/P99 under production load",
+    "Supported macOS/Linux OS security boundary end-to-end",
+    "Full feature/target dependency combinations"
+  ],
+  "commands": [
+    "scripts/verify.sh --full",
+    "cargo check --workspace --all-targets --locked",
+    "cargo build --locked -p noa-code",
+    "cargo build --release --locked -p noa-code",
+    "python3 scripts/tests/verify_gate_regressions.py --source scripts/verify.sh --output-dir <fresh-directory>",
+    "python3 scripts/quality/pty_ui_audit.py --binary <binary> --fixture <fresh-fixture> --output <fresh-output>",
+    "python3 scripts/quality/bench_cli.py --before <baseline-release> --after <candidate-release> --output <fresh-json>",
+    "python3 scripts/quality/sqi.py"
+  ],
+  "verification_script_sha256": "16bd2529362fa2bfcf71fa65afaaa89cbca6c2e8f91ae9c6ea8737542119a19f",
+  "published_harness_sha256": {
+    "scripts/tests/verify_gate_regressions.py": "9fb02907a74cdebac0bc9491e2f47ca3d8396832e19c04bf92869a37c4bf802a",
+    "scripts/quality/sqi.py": "4abaafaeceb3333ede9aa78073b2dff88fcbbf965be5b4206531cf5ac2dc8b3b",
+    "scripts/quality/bench_cli.py": "b1ed170ceaecd12c7787b55010ad71517d2e314ba1bf54b6a1bd6bda9f4d110f",
+    "scripts/quality/render_terminal.py": "1d7166f17e3c2fdbd647f1cc6dedcf56a165616d7b173662b8dc728071024a9e",
+    "scripts/quality/pty_ui_audit.py": "dd15bbbc104c8973e5d0db4063da8b37e776bffadedeeeb4ba06ce6c652642dc"
+  },
+  "final_check_scope": "scripts/verify.sh --full after integration; 75 passed, same 2 pre-existing failures"
+}

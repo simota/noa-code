@@ -1,0 +1,62 @@
+[
+  {
+    "name": "before_clean",
+    "expected": "pass",
+    "exit_code": 0,
+    "observed": "pass",
+    "cargo_test_calls": [
+      [
+        "test",
+        "--workspace",
+        "--no-fail-fast"
+      ]
+    ],
+    "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/compatibility/before_clean",
+    "contract_met": true
+  },
+  {
+    "name": "before_violation",
+    "expected": "fail",
+    "exit_code": 1,
+    "observed": "fail",
+    "cargo_test_calls": [
+      [
+        "test",
+        "--workspace",
+        "--no-fail-fast"
+      ]
+    ],
+    "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/compatibility/before_violation",
+    "contract_met": true
+  },
+  {
+    "name": "after_clean",
+    "expected": "pass",
+    "exit_code": 0,
+    "observed": "pass",
+    "cargo_test_calls": [
+      [
+        "test",
+        "--workspace",
+        "--no-fail-fast"
+      ]
+    ],
+    "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/compatibility/after_clean",
+    "contract_met": true
+  },
+  {
+    "name": "after_violation",
+    "expected": "fail",
+    "exit_code": 1,
+    "observed": "fail",
+    "cargo_test_calls": [
+      [
+        "test",
+        "--workspace",
+        "--no-fail-fast"
+      ]
+    ],
+    "log_dir": "/workspace/scratch/bda9b2e6e6e7/audit/suppression-fix/compatibility/after_violation",
+    "contract_met": true
+  }
+]

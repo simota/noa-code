@@ -1,0 +1,87 @@
+{
+  "areas": {
+    "DQI": {
+      "before": 72.0,
+      "after": 77.0,
+      "delta_points": 5.0,
+      "coverage_percent": 100,
+      "unverified": [],
+      "expert_observation_items": [
+        "D1",
+        "D2",
+        "D4"
+      ]
+    },
+    "AQI": {
+      "before": 68.42105263157895,
+      "after": 77.89473684210526,
+      "delta_points": 9.473684210526315,
+      "coverage_percent": 95,
+      "unverified": [
+        "A8"
+      ],
+      "expert_observation_items": [
+        "A3"
+      ]
+    },
+    "VQI": {
+      "before": 68.88888888888889,
+      "after": 72.22222222222223,
+      "delta_points": 3.333333333333343,
+      "coverage_percent": 90,
+      "unverified": [
+        "V6"
+      ],
+      "expert_observation_items": [
+        "V2"
+      ]
+    },
+    "UXQI": {
+      "before": 62.0,
+      "after": 72.0,
+      "delta_points": 10.0,
+      "coverage_percent": 100,
+      "unverified": [],
+      "expert_observation_items": []
+    }
+  },
+  "SQI": {
+    "before": 67.82748538011695,
+    "after": 74.77923976608187,
+    "delta_points": 6.951754385964918,
+    "coverage_percent": 96.25,
+    "provisional": true
+  },
+  "score_kind": "Fixed-rubric assessment; not a physical measurement or real-user outcome",
+  "dependencies": {
+    "scope": "Declared normal workspace dependencies only; not all features/targets or external dependency security",
+    "packages": 7,
+    "edges": 10,
+    "cycles": [],
+    "maximum_depth": 2,
+    "graph": {
+      "noa-code-agent": [
+        "noa-code-core"
+      ],
+      "noa-code-anthropic": [
+        "noa-code-core"
+      ],
+      "noa-code-core": [],
+      "noa-code-noa": [],
+      "noa-code-openai": [
+        "noa-code-core"
+      ],
+      "noa-code-tools": [
+        "noa-code-core"
+      ],
+      "noa-code": [
+        "noa-code-agent",
+        "noa-code-anthropic",
+        "noa-code-core",
+        "noa-code-noa",
+        "noa-code-openai",
+        "noa-code-tools"
+      ]
+    }
+  }
+}

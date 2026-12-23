@@ -1,0 +1,7 @@
+disallowed-methods = [
+    { path = "std::fs::File::lock", reason = "closing a locked file leaves it locked while a forked child holds the descriptor", replacement = "noa_code_core::file_lock::FileLock::exclusive" },
+    { path = "std::fs::File::lock_shared", reason = "closing a locked file leaves it locked while a forked child holds the descriptor", replacement = "noa_code_core::file_lock::FileLock::shared" },
+    { path = "std::fs::File::try_lock", reason = "closing a locked file leaves it locked while a forked child holds the descriptor", replacement = "noa_code_core::file_lock::FileLock::try_exclusive" },
+    { path = "std::fs::File::try_lock_shared", reason = "closing a locked file leaves it locked while a forked child holds the descriptor", replacement = "noa_code_core::file_lock::FileLock::try_shared" },
+    { path = "std::fs::File::unlock", reason = "closing a locked file leaves it locked while a forked child holds the descriptor", replacement = "noa_code_core::file_lock::FileLock::into_unlocked" },
+]

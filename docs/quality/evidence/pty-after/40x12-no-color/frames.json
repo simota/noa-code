@@ -1,0 +1,370 @@
+[
+  {
+    "name": "startup",
+    "time_seconds": 0.080921,
+    "output_offset": 358,
+    "lines": [
+      "╭─────────────────────────────────────╮",
+      "│ ◇  noa-code  v0.1.0                 │",
+      "│ anthropic / sqi-fixture-model  ·  … │",
+      "╰─────────────────────────────────────╯",
+      "",
+      "›",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cursor": {
+      "row": 5,
+      "column": 2
+    }
+  },
+  {
+    "name": "/help",
+    "time_seconds": 0.191557,
+    "output_offset": 961,
+    "lines": [
+      "/skill <name>  Select a skill for the ne",
+      "xt prompt",
+      "/skill -  Clear the selection",
+      "/sessions [directory]  List saved sessio",
+      "ns",
+      "/resume <number or path>  Open a saved s",
+      "ession",
+      "/exit  Leave this session",
+      "Ctrl+C clears the draft or exits when it",
+      " is empty. Ctrl+D exits on an empty draf",
+      "t.",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  },
+  {
+    "name": "/status",
+    "time_seconds": 0.302056,
+    "output_offset": 1238,
+    "lines": [
+      "/sessions [directory]  List saved sessio",
+      "ns",
+      "/resume <number or path>  Open a saved s",
+      "ession",
+      "/exit  Leave this session",
+      "Ctrl+C clears the draft or exits when it",
+      " is empty. Ctrl+D exits on an empty draf",
+      "t.",
+      "anthropic / sqi-fixture-model  ·  read-o",
+      "nly  ·  /workspace/scratch/bda9b2e6e6e7/",
+      "audit/pty-fixture",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  },
+  {
+    "name": "/skills",
+    "time_seconds": 0.412604,
+    "output_offset": 1449,
+    "lines": [
+      "ns",
+      "/resume <number or path>  Open a saved s",
+      "ession",
+      "/exit  Leave this session",
+      "Ctrl+C clears the draft or exits when it",
+      " is empty. Ctrl+D exits on an empty draf",
+      "t.",
+      "anthropic / sqi-fixture-model  ·  read-o",
+      "nly  ·  /workspace/scratch/bda9b2e6e6e7/",
+      "audit/pty-fixture",
+      "check  Check the fixed UI fixture",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  },
+  {
+    "name": "/sessions",
+    "time_seconds": 0.523111,
+    "output_offset": 1798,
+    "lines": [
+      "Ctrl+C clears the draft or exits when it",
+      " is empty. Ctrl+D exits on an empty draf",
+      "t.",
+      "anthropic / sqi-fixture-model  ·  read-o",
+      "nly  ·  /workspace/scratch/bda9b2e6e6e7/",
+      "audit/pty-fixture",
+      "check  Check the fixed UI fixture",
+      "1  a.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "2  b.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  },
+  {
+    "name": "/resume 0",
+    "time_seconds": 0.639168,
+    "output_offset": 2063,
+    "lines": [
+      " is empty. Ctrl+D exits on an empty draf",
+      "t.",
+      "anthropic / sqi-fixture-model  ·  read-o",
+      "nly  ·  /workspace/scratch/bda9b2e6e6e7/",
+      "audit/pty-fixture",
+      "check  Check the fixed UI fixture",
+      "1  a.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "2  b.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "Choose a session number from /sessions",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  },
+  {
+    "name": "/resume missing.jsonl",
+    "time_seconds": 0.756902,
+    "output_offset": 2727,
+    "lines": [
+      "anthropic / sqi-fixture-model  ·  read-o",
+      "nly  ·  /workspace/scratch/bda9b2e6e6e7/",
+      "audit/pty-fixture",
+      "check  Check the fixed UI fixture",
+      "1  a.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "2  b.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "Choose a session number from /sessions",
+      "Cannot open session: No such file or dir",
+      "ectory (os error 2)",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  },
+  {
+    "name": "/sessions missing-directory",
+    "time_seconds": 0.867477,
+    "output_offset": 3635,
+    "lines": [
+      "audit/pty-fixture",
+      "check  Check the fixed UI fixture",
+      "1  a.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "2  b.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "Choose a session number from /sessions",
+      "Cannot open session: No such file or dir",
+      "ectory (os error 2)",
+      "Cannot list sessions: No such file or di",
+      "rectory (os error 2)",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  },
+  {
+    "name": "/skill check",
+    "time_seconds": 0.977994,
+    "output_offset": 3975,
+    "lines": [
+      "check  Check the fixed UI fixture",
+      "1  a.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "2  b.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "Choose a session number from /sessions",
+      "Cannot open session: No such file or dir",
+      "ectory (os error 2)",
+      "Cannot list sessions: No such file or di",
+      "rectory (os error 2)",
+      "Skill for the next prompt  check",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  },
+  {
+    "name": "skill-load-failure",
+    "time_seconds": 1.08939,
+    "output_offset": 4488,
+    "lines": [
+      "odel  ·  read-only",
+      "2  b.jsonl  ·  anthropic / sqi-fixture-m",
+      "odel  ·  read-only",
+      "Choose a session number from /sessions",
+      "Cannot open session: No such file or dir",
+      "ectory (os error 2)",
+      "Cannot list sessions: No such file or di",
+      "rectory (os error 2)",
+      "Skill for the next prompt  check",
+      "Cannot load skill check: unknown or inac",
+      "cessible project context",
+      "› 日本語のスキル回復確認"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 24
+    }
+  },
+  {
+    "name": "skill-retry-result",
+    "time_seconds": 1.201765,
+    "output_offset": 4654,
+    "lines": [
+      "ectory (os error 2)",
+      "Cannot list sessions: No such file or di",
+      "rectory (os error 2)",
+      "Skill for the next prompt  check",
+      "Cannot load skill check: unknown or inac",
+      "cessible project context",
+      "You  日本語のスキル回復確認",
+      "Running  Ctrl+C to interrupt",
+      "Response",
+      "Fixture response 1.",
+      "Ready  Turn completed",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  },
+  {
+    "name": "/skill check",
+    "time_seconds": 1.312585,
+    "output_offset": 4994,
+    "lines": [
+      "Cannot list sessions: No such file or di",
+      "rectory (os error 2)",
+      "Skill for the next prompt  check",
+      "Cannot load skill check: unknown or inac",
+      "cessible project context",
+      "You  日本語のスキル回復確認",
+      "Running  Ctrl+C to interrupt",
+      "Response",
+      "Fixture response 1.",
+      "Ready  Turn completed",
+      "Skill for the next prompt  check",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  },
+  {
+    "name": "multiline-draft",
+    "time_seconds": 1.58347,
+    "output_offset": 5455,
+    "lines": [
+      "Running  Ctrl+C to interrupt",
+      "Response",
+      "Fixture response 1.",
+      "Ready  Turn completed",
+      "Skill for the next prompt  check",
+      "You  通常スキル送信",
+      "Running  Ctrl+C to interrupt",
+      "Response",
+      "Fixture response 2.",
+      "Ready  Turn completed",
+      "  日本語",
+      "› second!"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 9
+    }
+  },
+  {
+    "name": "recalled-history",
+    "time_seconds": 1.854424,
+    "output_offset": 5839,
+    "lines": [
+      "Running  Ctrl+C to interrupt",
+      "Response",
+      "Fixture response 2.",
+      "Ready  Turn completed",
+      "You  日本語",
+      "second!",
+      "Running  Ctrl+C to interrupt",
+      "Response",
+      "Fixture response 3.",
+      "Ready  Turn completed",
+      "  日本語",
+      "› second!"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 9
+    }
+  },
+  {
+    "name": "restored-draft",
+    "time_seconds": 1.934658,
+    "output_offset": 5880,
+    "lines": [
+      "Running  Ctrl+C to interrupt",
+      "Response",
+      "Fixture response 2.",
+      "Ready  Turn completed",
+      "You  日本語",
+      "second!",
+      "Running  Ctrl+C to interrupt",
+      "Response",
+      "Fixture response 3.",
+      "Ready  Turn completed",
+      "› 未送信の下書き",
+      ""
+    ],
+    "cursor": {
+      "row": 10,
+      "column": 16
+    }
+  },
+  {
+    "name": "final-ready",
+    "time_seconds": 2.045172,
+    "output_offset": 6034,
+    "lines": [
+      "You  日本語",
+      "second!",
+      "Running  Ctrl+C to interrupt",
+      "Response",
+      "Fixture response 3.",
+      "Ready  Turn completed",
+      "You  未送信の下書き",
+      "Running  Ctrl+C to interrupt",
+      "Response",
+      "Fixture response 4.",
+      "Ready  Turn completed",
+      "›"
+    ],
+    "cursor": {
+      "row": 11,
+      "column": 2
+    }
+  }
+]

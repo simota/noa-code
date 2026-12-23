@@ -1,0 +1,77 @@
+{
+  "parameters": {
+    "cwd": "/tmp/claude-0/s/807185372094/scratchpad/linux",
+    "tool": "grep",
+    "input": {
+      "pattern": "static const struct file_operations \\w+ = \\{",
+      "output_mode": "content"
+    },
+    "env": {},
+    "runs": 4,
+    "warmups": 0,
+    "drop_caches": true
+  },
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "logical_cpus": 4,
+    "load_average_before": [
+      1.59814453125,
+      1.666015625,
+      1.24658203125
+    ],
+    "load_average_after": [
+      1.6982421875,
+      1.68896484375,
+      1.27880859375
+    ]
+  },
+  "binaries": {
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/base": {
+      "n": 4,
+      "median_ms": 7490.6,
+      "min_ms": 7198.6,
+      "max_ms": 7826.0,
+      "p90_ms": 7767.5,
+      "samples_ms": [
+        7350.4,
+        7198.6,
+        7826.0,
+        7630.9
+      ],
+      "process_cpu_median_ms": 5877.7,
+      "max_rss_median_kib": 69048.0,
+      "outputs": [
+        [
+          "1997a03505a9f012d2cce81dedaaf9c6ce31f3edca299e7d0ae96c42b86001c9",
+          false,
+          49964,
+          "Documentation/dev-tools/clang-format.rst:136:        static const struct file_operations uprobe_events_ops = {\nDocumentation/dev-tools/clang-format.rst:147:        static const struct file_operations "
+        ]
+      ]
+    },
+    "/tmp/claude-0/s/807185372094/scratchpad/bin/final": {
+      "n": 4,
+      "median_ms": 2185.4,
+      "min_ms": 2048.5,
+      "max_ms": 2276.1,
+      "p90_ms": 2260.6,
+      "samples_ms": [
+        2276.1,
+        2048.5,
+        2146.3,
+        2224.5
+      ],
+      "process_cpu_median_ms": 4033.8,
+      "max_rss_median_kib": 143212.0,
+      "outputs": [
+        [
+          "1997a03505a9f012d2cce81dedaaf9c6ce31f3edca299e7d0ae96c42b86001c9",
+          false,
+          49964,
+          "Documentation/dev-tools/clang-format.rst:136:        static const struct file_operations uprobe_events_ops = {\nDocumentation/dev-tools/clang-format.rst:147:        static const struct file_operations "
+        ]
+      ]
+    }
+  },
+  "outputs_equal": true
+}

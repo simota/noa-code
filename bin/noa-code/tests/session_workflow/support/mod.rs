@@ -1,0 +1,11 @@
+pub(crate) mod cli;
+pub(crate) mod diff_fixtures;
+pub(crate) mod fake_anthropic;
+pub(crate) mod mcp_fixtures;
+pub(crate) mod permission_fixtures;
+pub(crate) mod print_stream;
+pub(crate) mod renderer_fixtures;
+pub(crate) mod replies;
+pub(crate) mod session_fixtures;
+pub(crate) mod terminal;
+pub(crate) mod workspace;
