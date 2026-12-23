@@ -193,6 +193,61 @@ pub(crate) fn drive_terminal_with_input(
     )
 }
 
+fn type_keys(terminal: &mut std::fs::File, keys: &str) -> std::io::Result<()> {
+    const EIO: i32 = 5;
+
+    if !keys.ends_with('\n') {
+        wait_for_key_input(terminal);
+    }
+    match terminal.write_all(keys.as_bytes()) {
+        Err(error) if error.raw_os_error() == Some(EIO) => Ok(()),
+        written => written,
+    }
+}
+
+fn wait_for_key_input(terminal: &std::fs::File) {
+    let deadline = Instant::now() + Duration::from_secs(2);
+    while reads_whole_lines(terminal) && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+fn reads_whole_lines(terminal: &std::fs::File) -> bool {
+    use std::ffi::c_int;
+
+    #[cfg(target_os = "macos")]
+    type Flags = u64;
+    #[cfg(not(target_os = "macos"))]
+    type Flags = u32;
+    const ICANON: Flags = if cfg!(target_os = "macos") {
+        0x100
+    } else {
+        0x2
+    };
+
+    #[repr(C, align(8))]
+    struct Attributes {
+        input: Flags,
+        output: Flags,
+        control: Flags,
+        local: Flags,
+        rest: [u8; 128],
+    }
+    unsafe extern "C" {
+        fn tcgetattr(fd: c_int, attributes: *mut Attributes) -> c_int;
+    }
+
+    let mut attributes = Attributes {
+        input: 0,
+        output: 0,
+        control: 0,
+        local: 0,
+        rest: [0; 128],
+    };
+    let read = unsafe { tcgetattr(terminal.as_raw_fd(), &mut attributes) };
+    read == 0 && attributes.local & ICANON != 0
+}
+
 pub(crate) fn drive_terminal_with_input_for(
     mut command: Command,
     args: &[&str],
@@ -252,7 +307,7 @@ pub(crate) fn drive_terminal_with_input_for(
         .unwrap();
     drop(command);
     let terminal = std::thread::spawn(move || {
-        let mut paste: Option<std::thread::JoinHandle<std::io::Result<()>>> = None;
+        let mut typing: Option<std::thread::JoinHandle<std::io::Result<()>>> = None;
         let mut output = Vec::new();
         let mut handled = 0;
         let mut bytes = [0; 4096];
@@ -262,21 +317,19 @@ pub(crate) fn drive_terminal_with_input_for(
             }
             output.extend_from_slice(&bytes[..count]);
             if let Some((consumed, response)) = respond(&output[handled..]) {
-                if let Some(writing) = paste.take() {
+                if let Some(writing) = typing.take() {
                     writing.join().unwrap().unwrap();
                 }
-                if response.len() > bytes.len() {
+                if !response.is_empty() {
                     let mut writer = master.try_clone().unwrap();
-                    paste = Some(std::thread::spawn(move || {
-                        writer.write_all(response.as_bytes())
+                    typing = Some(std::thread::spawn(move || {
+                        type_keys(&mut writer, &response)
                     }));
-                } else {
-                    master.write_all(response.as_bytes()).unwrap();
                 }
                 handled += consumed;
             }
         }
-        if let Some(writing) = paste {
+        if let Some(writing) = typing {
             writing.join().unwrap().unwrap();
         }
         output
@@ -299,4 +352,18 @@ pub(crate) fn drive_terminal_with_input_for(
         text(&output).1
     );
     output
+}
+
+#[test]
+fn keys_wait_until_a_terminal_that_shows_its_prompt_early_reads_them_singly() {
+    let mut command = Command::new("sh");
+    command.args([
+        "-c",
+        "printf 'ready> '; sleep 0.3; stty raw; dd bs=1 count=1 2>/dev/null | od -An -tx1; stty sane",
+    ]);
+    let output = terminal_sequence_with_stdout(command, &[], &[("ready> ", "\r")], true);
+    let screen = text(&output).1;
+    assert!(output.status.success(), "{screen}");
+    assert!(screen.contains("0d"), "{screen}");
+    assert!(!screen.contains("0a"), "{screen}");
 }

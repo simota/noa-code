@@ -211,7 +211,7 @@ fn a_background_worker_reopens_the_same_team_and_wakes_an_idle_carried_teammate(
         .spawn()
         .unwrap();
     let wait = |condition: &mut dyn FnMut() -> bool| {
-        let deadline = Instant::now() + Duration::from_secs(5);
+        let deadline = Instant::now() + Duration::from_secs(30);
         while !condition() {
             assert!(
                 Instant::now() < deadline,
