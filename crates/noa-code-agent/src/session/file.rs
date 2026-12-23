@@ -1,7 +1,8 @@
 use std::fs::{File, OpenOptions};
 use std::io::{self, BufRead, Read, Seek};
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use noa_code_core::file_lock::FileLock;
 use serde_json::{Value, json};
@@ -34,20 +35,34 @@ pub(super) fn new_session_file<T>(
     path: &Path,
     initialize: impl FnOnce(&mut File) -> io::Result<T>,
 ) -> io::Result<(FileLock, T)> {
-    let file = OpenOptions::new()
-        .create_new(true)
-        .read(true)
-        .append(true)
-        .mode(0o600)
-        .open(path)?;
-    match FileLock::try_exclusive(file)
+    let (temporary, file) = unpublished_file(path)?;
+    let created = FileLock::try_exclusive(file)
         .map_err(io::Error::from)
-        .and_then(|mut file| initialize(&mut file).map(|value| (file, value)))
-    {
-        Ok(created) => Ok(created),
-        Err(error) => {
-            std::fs::remove_file(path)?;
-            Err(error)
+        .and_then(|mut file| {
+            let value = initialize(&mut file)?;
+            std::fs::hard_link(&temporary, path)?;
+            Ok((file, value))
+        });
+    std::fs::remove_file(&temporary)?;
+    created
+}
+
+fn unpublished_file(destination: &Path) -> io::Result<(PathBuf, File)> {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    loop {
+        let next = NEXT.fetch_add(1, Ordering::Relaxed);
+        let path =
+            destination.with_file_name(format!(".noa-session-{}-{next}.tmp", std::process::id()));
+        match OpenOptions::new()
+            .create_new(true)
+            .read(true)
+            .append(true)
+            .mode(0o600)
+            .open(&path)
+        {
+            Ok(file) => return Ok((path, file)),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(error),
         }
     }
 }
