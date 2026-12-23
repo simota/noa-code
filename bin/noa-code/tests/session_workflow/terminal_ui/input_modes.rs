@@ -112,6 +112,7 @@ fn screen_reader_numbered_menus_retry_and_preserve_effort_save_scope() {
         .env("CLAUDE_AX_STARTUP_QUIET_MS", "0")
         .env_remove("CLAUDE_AX_SCREEN_READER")
         .current_dir(&work.0);
+    let editable_menu = "Press Enter to submit or Escape to cancel: \x1b[?2004h";
     let output = terminal_sequence_with_stdout(
         command,
         &[
@@ -122,10 +123,10 @@ fn screen_reader_numbered_menus_retry_and_preserve_effort_save_scope() {
         ],
         &[
             ("you: ", "/effort\r"),
-            ("Select with numbers [1-5]", "0\r"),
-            ("Select with numbers [1-5]", "s 1\x17!\x17\x19\x1by\x04"),
+            (editable_menu, "0\r"),
+            (editable_menu, "s 1\x17!\x17\x19\x1by\x04"),
             ("you: ", "/effort\r"),
-            ("Select with numbers [1-5]", "\x1b"),
+            (editable_menu, "\x1b"),
             ("you: ", "/effort status\r"),
             ("you: ", "/effort\r"),
             ("Select with numbers [1-5]", "3\r"),

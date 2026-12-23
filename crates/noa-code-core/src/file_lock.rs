@@ -132,6 +132,9 @@ mod tests {
     use super::*;
     use std::os::unix::process::CommandExt;
     use std::process::Command;
+    use std::sync::{Mutex, PoisonError};
+
+    static DESCRIPTORS_INHERITED_BY_FORKS: Mutex<()> = Mutex::new(());
 
     struct LockPath(std::path::PathBuf);
 
@@ -165,6 +168,9 @@ mod tests {
 
     #[test]
     fn a_lock_inherited_by_a_child_before_exec_is_waited_out() {
+        let _alone = DESCRIPTORS_INHERITED_BY_FORKS
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         let path = LockPath::new("inherited");
         let held = File::create(&path.0).unwrap();
         held.try_lock().unwrap();
@@ -230,6 +236,9 @@ mod tests {
 
     #[test]
     fn an_inherited_lock_lasts_until_its_last_descriptor_closes() {
+        let _alone = DESCRIPTORS_INHERITED_BY_FORKS
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         let path = LockPath::new("handed-over");
         let lock = FileLock::exclusive(File::create(&path.0).unwrap()).unwrap();
         let child = lock.try_clone().unwrap();

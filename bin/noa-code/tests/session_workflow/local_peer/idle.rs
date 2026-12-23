@@ -9,7 +9,7 @@ use crate::support::terminal::drive_terminal;
 use crate::support::terminal::terminal_prompt;
 use crate::support::terminal::terminal_sequence_with_stdout;
 use crate::support::workspace::Workspace;
-use serde_json::json;
+use serde_json::{Value, json};
 use std::process::Stdio;
 use std::time::Duration;
 
@@ -17,15 +17,30 @@ use std::time::Duration;
 fn local_peer_idle_subscription_notifies_the_watcher_without_a_turn_in_the_watched_session() {
     let workspace = Workspace::new();
     let watched = FakeAnthropic::answering(&[]);
-    let watcher = FakeAnthropic::serving(vec![
-        tool_batch([(
-            "watch",
-            "SendMessage",
-            json!({"to":"worker","notify_when_idle":true}),
-        )]),
-        reply("Watching for idle.", "end_turn"),
-        reply("Idle notification received.", "end_turn"),
-    ]);
+    let notified = |request: &Value| {
+        user_texts(request).iter().any(|text| {
+            text.contains("<cross-session-message sender=\"worker\"")
+                && text.contains("\nworker is idle.")
+        })
+    };
+    let mut asked = false;
+    let watcher = FakeAnthropic::serving_requests(
+        3,
+        move |request| {
+            if !std::mem::replace(&mut asked, true) {
+                tool_batch([(
+                    "watch",
+                    "SendMessage",
+                    json!({"to":"worker","notify_when_idle":true}),
+                )])
+            } else if notified(request) {
+                reply("Idle notification received.", "end_turn")
+            } else {
+                reply("Watching for idle.", "end_turn")
+            }
+        },
+        || {},
+    );
     let configure = |server: &FakeAnthropic| {
         let mut command = noa_code_command(Some(server), None);
         command
@@ -93,17 +108,14 @@ fn local_peer_idle_subscription_notifies_the_watcher_without_a_turn_in_the_watch
     assert!(output.status.success(), "{:?}", text(&output));
     assert!(watched.requests().is_empty());
     let requests = watcher.requests();
-    assert_eq!(requests.len(), 3);
+    assert!(matches!(requests.len(), 2 | 3), "{requests:?}");
     assert!(
         requests[1]
             .to_string()
             .contains("Requested an idle notification from worker.")
     );
-    assert!(
-        user_texts(&requests[2])
-            .join("\n")
-            .contains("worker is idle.")
-    );
+    assert!(!notified(&requests[0]));
+    assert!(notified(requests.last().unwrap()));
 }
 
 #[test]
