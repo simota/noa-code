@@ -58,6 +58,36 @@ async fn bash_applies_aliases_functions_and_options_captured_from_bashrc() {
 }
 
 #[tokio::test]
+async fn a_bashrc_larger_than_a_pipe_buffer_reaches_the_system_bash_whole() {
+    let system_bash = resolve_shell_binary("/bin/bash").expect("bash is installed at /bin/bash");
+    let filler: String = (0..2000)
+        .map(|index| format!("filler_{index}() {{ echo {}; }}\n", "x".repeat(80)))
+        .collect();
+    let (dir, _) = snapshot_home(".bashrc", &format!("{filler}alias greet='echo whole'\n"));
+    let workspace = dir.path().canonicalize().unwrap();
+    let (bash, _) = snapshot_bash(&workspace, Some(system_bash), false);
+    let out = bash.run(json!({"command": "greet"}), &cx(&workspace)).await;
+    assert_eq!(out.content, "exit: 0\nwhole\n");
+}
+
+#[tokio::test]
+async fn a_read_only_command_uses_aliases_from_bashrc() {
+    let (dir, _) = snapshot_home(".bashrc", "alias greet='echo contained'\n");
+    let workspace = dir.path().canonicalize().unwrap();
+    let mut rules = PermissionRules::default();
+    rules.set_bash_shell(resolve_shell_binary("/bin/bash"));
+    rules.set_shell_snapshot(Some(ShellSnapshot::new(workspace.clone())));
+    let bash = Bash::new(
+        PermissionMode::ReadOnly,
+        |_| false,
+        ProtectedPaths::default(),
+    )
+    .with_permission_rules(Arc::new(rules));
+    let out = bash.run(json!({"command": "greet"}), &cx(&workspace)).await;
+    assert_eq!(out.content, "exit: 0\ncontained\n");
+}
+
+#[tokio::test]
 async fn zsh_commands_are_parsed_after_the_zshrc_snapshot_is_applied() {
     let zsh = resolve_shell_binary("/bin/zsh").expect("zsh is installed at /bin/zsh");
     let (dir, _) = snapshot_home(
