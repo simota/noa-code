@@ -42,4 +42,4 @@ The design and the build order are in `docs/plans/noa-code-harness.md`.
 - Change only what the task needs.
 - New behaviour comes with a test.
 - The comment rule.
-- The secret rule and the agreement rule under Safety: CI does not check them and there is no CODEOWNERS yet.
+- The secret rule and the agreement rule under Safety: CI does not check them; `.github/CODEOWNERS` requests the maintainer's review only for the paths it lists.

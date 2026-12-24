@@ -1,0 +1,43 @@
+/AGENTS.md @simota
+/REVIEW.md @simota
+/.github/ @simota
+/scripts/verify.sh @simota
+/clippy.toml @simota
+/crates/noa-code-core/clippy.toml @simota
+
+/Cargo.toml @simota
+/Cargo.lock @simota
+/bin/noa-code/Cargo.toml @simota
+/crates/*/Cargo.toml @simota
+
+/bin/noa-code/src/api_key_helper.rs @simota
+/bin/noa-code/src/api_key_helper/ @simota
+/bin/noa-code/src/console_login.rs @simota
+/bin/noa-code/src/credentials.rs @simota
+/bin/noa-code/src/mcp/oauth.rs @simota
+/bin/noa-code/src/mcp/oauth/ @simota
+/bin/noa-code/src/private_config.rs @simota
+/bin/noa-code/src/providers/auth.rs @simota
+/crates/noa-code-anthropic/src/auth.rs @simota
+/crates/noa-code-anthropic/src/aws_credentials.rs @simota
+/crates/noa-code-anthropic/src/aws_credentials/ @simota
+/crates/noa-code-anthropic/src/mtls.rs @simota
+/crates/noa-code-anthropic/src/sigv4.rs @simota
+
+/bin/noa-code/src/auto_permission.rs @simota
+/bin/noa-code/src/auto_permission/ @simota
+/bin/noa-code/src/consents.rs @simota
+/bin/noa-code/src/js_sandbox.rs @simota
+/bin/noa-code/src/js_sandbox/ @simota
+/bin/noa-code/src/permission_controls.rs @simota
+/bin/noa-code/src/permission_controls/ @simota
+/bin/noa-code/src/settings/permission_files.rs @simota
+/bin/noa-code/src/settings/permission_files/ @simota
+/bin/noa-code/src/settings/permissions.rs @simota
+/bin/noa-code/src/settings/workspace_trust.rs @simota
+/bin/noa-code/src/workspace_trust.rs @simota
+/crates/noa-code-tools/src/approval.rs @simota
+/crates/noa-code-tools/src/critical_removal.rs @simota
+/crates/noa-code-tools/src/permissions.rs @simota
+/crates/noa-code-tools/src/permissions/ @simota
+/crates/noa-code-tools/src/sandbox.rs @simota
