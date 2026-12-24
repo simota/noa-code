@@ -273,8 +273,8 @@ fn agents_view_undoes_the_unsent_dispatch_draft() {
         command,
         &["agents", "--trust-project-instructions"],
         &[
-            ("New task › ", "dispatch draft"),
-            ("New task › dispatch draft", "\x1frewritten"),
+            ("New task › ", "d"),
+            ("New task › d", "\x1frewritten"),
             ("New task › rewritten", "\x03\x03"),
         ],
     );
