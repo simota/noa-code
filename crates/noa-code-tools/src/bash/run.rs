@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 use std::collections::VecDeque;
 use std::fmt::Write as _;
-use std::io::{self, Seek};
+use std::io::{self, Seek, Write as _};
 use std::os::fd::AsRawFd;
 use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
@@ -10,8 +10,6 @@ use std::time::Duration;
 
 use noa_code_core::ToolOutput;
 use serde_json::json;
-use tokio::io::AsyncWriteExt;
-use tokio::net::unix::pipe::Sender;
 
 use super::process::BashLaunch;
 use super::{BashProcess, ChildGroup, keep_tail, read_stream_tail};
@@ -71,7 +69,7 @@ pub(super) async fn run_bash_local(
     {
         command.env("TMPDIR", tmpdir);
     }
-    let (script, stdin, startup_pipe) = match bash_input(script, launch.startup) {
+    let (script, stdin) = match bash_input(script, launch.startup) {
         Ok(input) => input,
         Err(error) => {
             return ToolOutput::error(format!("cannot prepare Bash environment: {error}"));
@@ -121,22 +119,11 @@ pub(super) async fn run_bash_local(
     let stdout = child.stdout.take().expect("piped stdout");
     let stderr = child.stderr.take().expect("piped stderr");
     let (mut stdout_tail, mut stderr_tail) = (VecDeque::new(), VecDeque::new());
-    let startup = launch.startup;
     let shell_output = hooks::shell_output();
     let _activity = hooks::record_bash_activity(shell_output.as_ref());
     let separate_streams = shell_output
         .as_ref()
         .is_some_and(hooks::ShellOutput::separate_streams);
-    let initialize = async move {
-        if let Some(mut pipe) = startup_pipe {
-            match pipe.write_all(startup).await {
-                Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(()),
-                result => result,
-            }
-        } else {
-            Ok(())
-        }
-    };
     let max_output_chars = launch.max_output_chars;
     let output = async {
         tokio::try_join!(
@@ -155,7 +142,6 @@ pub(super) async fn run_bash_local(
                     .filter(|output| output.writes_stderr()),
                 max_output_chars,
             ),
-            initialize,
         )
     };
     let finished = {
@@ -174,7 +160,7 @@ pub(super) async fn run_bash_local(
     let stdout = String::from_utf8_lossy(stdout_tail.make_contiguous());
     let stderr = String::from_utf8_lossy(stderr_tail.make_contiguous());
     let status = match finished {
-        Ok(Ok((status, (), (), ()))) => {
+        Ok(Ok((status, (), ()))) => {
             group.0 = None;
             status
         }
@@ -364,17 +350,15 @@ fn read_bash_directory(mut report: std::fs::File) -> io::Result<Option<PathBuf>>
         .filter(|path| path.is_absolute()))
 }
 
-fn bash_input<'a>(
-    script: &'a str,
-    startup: &[u8],
-) -> io::Result<(Cow<'a, str>, Stdio, Option<Sender>)> {
+fn bash_input<'a>(script: &'a str, startup: &[u8]) -> io::Result<(Cow<'a, str>, Stdio)> {
     if startup.is_empty() {
-        return Ok((Cow::Borrowed(script), Stdio::null(), None));
+        return Ok((Cow::Borrowed(script), Stdio::null()));
     }
-    let (input, writer) = io::pipe()?;
-    let writer = Sender::from_owned_fd(writer.into())?;
+    let mut input = tempfile::tempfile_in(noa_code_core::internal_temp_dir())?;
+    input.write_all(startup)?;
+    input.rewind()?;
     let script = format!("exec 3<&0 </dev/null\n. /dev/fd/3\nexec 3<&-\n{script}");
-    Ok((Cow::Owned(script), Stdio::from(input), Some(writer)))
+    Ok((Cow::Owned(script), Stdio::from(input)))
 }
 
 pub(super) fn bash_with_plugin_path<'a>(command: &'a str, paths: &[PathBuf]) -> Cow<'a, str> {
