@@ -12,12 +12,24 @@ jobs:
     timeout-minutes: 60
     env:
       TERM: xterm-256color
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - id: toolchain
+        run: echo "key=$ImageOS-$(uname -m)-$(rustc -vV | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+      - id: dependencies
+        uses: actions/cache@v6
+        with:
+          path: target
+          key: dependencies-${{ steps.toolchain.outputs.key }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', '.github/workflows/ci.yml') }}
       - run: scripts/verify.sh --full
+      - name: keep only dependencies in the cache
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        run: cargo clean --workspace
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
