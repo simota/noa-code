@@ -109,13 +109,9 @@ impl Settings {
                 == Some("1")
         };
         enabled("FORCE_AUTOUPDATE_PLUGINS")
-            || ![
-                "DISABLE_UPDATES",
-                "DISABLE_AUTOUPDATER",
-                "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
-            ]
-            .into_iter()
-            .any(enabled)
+            || !(enabled("DISABLE_UPDATES")
+                || enabled("DISABLE_AUTOUPDATER")
+                || self.nonessential_traffic_disabled())
     }
 
     pub(crate) fn enabled_plugin_ids<'a>(

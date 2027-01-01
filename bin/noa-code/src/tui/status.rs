@@ -19,7 +19,6 @@ use crate::settings::GlobalUiPreferences;
 use crate::task_list::Board;
 
 const SEPARATOR: &str = " · ";
-const NONESSENTIAL_TRAFFIC: &str = "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC";
 
 pub(super) struct BranchFooterState {
     watch: Option<BranchWatch>,
@@ -36,8 +35,6 @@ impl BranchFooterState {
         settings: &crate::settings::Settings,
         pr_url_template: Option<Arc<str>>,
     ) -> Self {
-        let initial = settings.model_environment(NONESSENTIAL_TRAFFIC);
-        let mut reader = settings.model_environment_reader(NONESSENTIAL_TRAFFIC);
         Self {
             watch: None,
             value: None,
@@ -45,13 +42,7 @@ impl BranchFooterState {
             lookup_allowed: true,
             pr_url_template,
             global_ui: settings.global_ui_preferences().clone(),
-            lookup_disabled: Box::new(move || {
-                let value = match &mut reader {
-                    Some(read) => read().or_else(|| std::env::var(NONESSENTIAL_TRAFFIC).ok()),
-                    None => initial.clone(),
-                };
-                value.is_some_and(|value| !value.is_empty())
-            }),
+            lookup_disabled: Box::new(settings.nonessential_traffic_monitor()),
         }
     }
 

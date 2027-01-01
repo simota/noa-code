@@ -80,7 +80,7 @@ impl<'a> DependencyPolicy<'a> {
         Self {
             settings,
             trust_workspace,
-            network_disabled: super::refresh::install_refresh_disabled(settings),
+            network_disabled: settings.nonessential_traffic_disabled(),
         }
     }
 }

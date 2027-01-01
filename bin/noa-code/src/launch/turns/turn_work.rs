@@ -267,9 +267,7 @@ pub(super) async fn run_turn_work(context: TurnWorkContext<'_>) -> Execution {
             && !safe_mode
             && !restricted
             && !settings.terminal_title_disabled()
-            && !settings
-                .model_environment("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC")
-                .is_some_and(|value| !value.is_empty())
+            && !settings.nonessential_traffic_disabled()
             && (interactive_terminal && !print
                 || streamed_input
                     && (cli.background_input.is_some()

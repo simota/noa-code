@@ -11,13 +11,6 @@ pub(super) fn remote_marketplace(source: &Value) -> bool {
     matches!(source["source"].as_str(), Some("git" | "github" | "url"))
 }
 
-pub(super) fn install_refresh_disabled(settings: &Settings) -> bool {
-    settings
-        .model_environment("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC")
-        .as_deref()
-        == Some("1")
-}
-
 fn now_ms() -> Option<u64> {
     SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
@@ -88,7 +81,7 @@ impl Store<'_> {
         };
         if !remote_marketplace(source)
             || registration.is_some_and(recently_refreshed)
-            || install_refresh_disabled(settings)
+            || settings.nonessential_traffic_disabled()
         {
             return Ok(None);
         }

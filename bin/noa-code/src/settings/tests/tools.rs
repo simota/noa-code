@@ -609,3 +609,30 @@ fn experimental_betas_switch_accepts_every_enabled_word() {
         assert_eq!(settings.advisor_disabled(), disabled, "{value}");
     }
 }
+
+#[test]
+fn any_nonempty_nonessential_traffic_value_also_stops_plugin_updates() {
+    let workspace = noa_code_tools::tempdir().unwrap();
+    let cwd = workspace.path();
+    for (value, disabled) in [("1", true), ("true", true), ("0", true), ("", false)] {
+        let explicit = read_override(OsStr::new(
+            &serde_json::json!({"env":{"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC":value}})
+                .to_string(),
+        ))
+        .unwrap();
+        let settings = Settings::load_with_managed(
+            cwd,
+            None,
+            InstructionSources::default(),
+            Some(explicit),
+            &cwd.join("managed"),
+        )
+        .unwrap();
+        assert_eq!(
+            settings.nonessential_traffic_disabled(),
+            disabled,
+            "{value}"
+        );
+        assert_eq!(settings.plugin_auto_updates_enabled(), !disabled, "{value}");
+    }
+}

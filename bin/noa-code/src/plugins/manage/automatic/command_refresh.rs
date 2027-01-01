@@ -1,5 +1,4 @@
 use super::super::command;
-use super::super::refresh::install_refresh_disabled;
 use super::super::{
     Installation, Scope, Store, marketplace_document, marketplace_entry, plugin_id,
 };
@@ -8,7 +7,7 @@ use crate::settings::Settings;
 
 impl<'a> Store<'a> {
     pub(crate) fn has_command_plugins(self, settings: &'a Settings) -> bool {
-        if install_refresh_disabled(settings) {
+        if settings.nonessential_traffic_disabled() {
             return false;
         }
         let store = self.with_managed(&settings.managed_plugins);
@@ -40,7 +39,7 @@ impl<'a> Store<'a> {
         missing_only: bool,
     ) -> Result<PluginUpdates, String> {
         let mut report = PluginUpdates::default();
-        if install_refresh_disabled(settings) {
+        if settings.nonessential_traffic_disabled() {
             return Ok(report);
         }
         let store = self.with_managed(&settings.managed_plugins);

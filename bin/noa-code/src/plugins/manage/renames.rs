@@ -5,8 +5,8 @@ use serde_json::{Value, json};
 
 use super::{
     INSTALLED, InstallLocation, Installation, MarketplaceDocument, Release, Store, WriteScope,
-    entry_object, marketplace_document, marketplace_entry, plugin_id, refresh, remove,
-    update_settings_file, utf8_path,
+    entry_object, marketplace_document, marketplace_entry, plugin_id, remove, update_settings_file,
+    utf8_path,
 };
 use crate::plugins::renames;
 use crate::settings::{Settings, managed::PluginPolicy};
@@ -218,7 +218,7 @@ impl Store<'_> {
                     &document,
                     settings,
                     trust_workspace,
-                    !refresh::install_refresh_disabled(settings),
+                    !settings.nonessential_traffic_disabled(),
                 )
                 .await;
             report.changed |= migrated.changed;

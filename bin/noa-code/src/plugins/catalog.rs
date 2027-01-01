@@ -87,9 +87,7 @@ impl Catalog {
         marketplace_deadline: Option<std::time::Duration>,
     ) -> futures_util::future::BoxFuture<'a, ManagedPluginReport> {
         Box::pin(async move {
-            let network_disabled = settings
-                .model_environment("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC")
-                .is_some_and(|value| value == "1");
+            let network_disabled = settings.nonessential_traffic_disabled();
             let store = manage::Store::new(cwd, config, sources, rules)
                 .with_managed(&settings.managed_plugins);
             let mut report = ManagedPluginReport::default();
