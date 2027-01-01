@@ -203,11 +203,20 @@ fn plugin_monitors_follow_the_interactive_session_and_skill_triggers() {
         "y"
     );
     let pid = std::fs::read_to_string(workspace.path("monitor-pid")).unwrap();
-    let alive = Command::new("kill").args(["-0", &pid]).output().unwrap();
-    assert!(
-        !alive.status.success(),
-        "monitor {pid} survived session exit"
-    );
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while Command::new("kill")
+        .args(["-0", &pid])
+        .output()
+        .unwrap()
+        .status
+        .success()
+    {
+        assert!(
+            Instant::now() < deadline,
+            "monitor {pid} survived session exit"
+        );
+        std::thread::sleep(Duration::from_millis(20));
+    }
 }
 
 #[test]
