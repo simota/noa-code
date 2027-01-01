@@ -27,16 +27,17 @@ impl SessionAdvisor {
 }
 
 impl Settings {
+    fn switched_on(&self, key: &str) -> bool {
+        self.model_environment(key)
+            .is_some_and(|value| enabled_switch(&value))
+    }
+
+    pub(crate) fn experimental_betas_disabled(&self) -> bool {
+        self.switched_on("CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS")
+    }
+
     pub(crate) fn advisor_disabled(&self) -> bool {
-        [
-            "CLAUDE_CODE_DISABLE_ADVISOR_TOOL",
-            "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS",
-        ]
-        .into_iter()
-        .any(|key| {
-            self.model_environment(key)
-                .is_some_and(|value| enabled_switch(&value))
-        })
+        self.switched_on("CLAUDE_CODE_DISABLE_ADVISOR_TOOL") || self.experimental_betas_disabled()
     }
 
     pub(crate) fn advisor_model(&self) -> Result<Option<String>, String> {

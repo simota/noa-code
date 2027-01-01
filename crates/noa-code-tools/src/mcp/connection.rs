@@ -17,7 +17,7 @@ use super::{
     InventoryVersions, LIST_LIMIT, ListSubscription, MAX_SERVER_INSTRUCTIONS_BYTES,
     MODERN_PROTOCOL, PROTOCOLS, ReconnectMode, RpcError, SERVER_INFO_META, ServerNotifications,
     ToolHeaders, Transport, WorkspaceRoots, invalid, model_tool_spec, output, qualified_name,
-    responses, rpc, skills, timeout,
+    responses, rpc, skills, startup_timeout,
 };
 
 pub(super) struct Connection {
@@ -253,7 +253,7 @@ impl Connection {
         let latest = roots.list();
         if self.last_roots.as_ref() != Some(&latest) {
             tokio::time::timeout(
-                timeout("MCP_TIMEOUT", 30_000),
+                startup_timeout(),
                 self.transport
                     .send(json!({"jsonrpc":"2.0","method":"notifications/roots/list_changed"})),
             )
@@ -269,7 +269,7 @@ impl Connection {
     async fn probe(&mut self, mode: ReconnectMode) -> io::Result<Option<u8>> {
         let probe = self.request("server/discover", json!({}));
         let reply = if mode == ReconnectMode::Stdio {
-            let limit = (timeout("MCP_TIMEOUT", 30_000) / 2).min(Duration::from_secs(3));
+            let limit = (startup_timeout() / 2).min(Duration::from_secs(3));
             match tokio::time::timeout(limit, probe).await {
                 Ok(reply) => reply,
                 Err(_) => return Ok(None),

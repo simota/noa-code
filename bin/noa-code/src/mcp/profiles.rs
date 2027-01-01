@@ -1,7 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
 
 use noa_code_agent::InstructionSources;
 use noa_code_core::Tool;
@@ -21,8 +20,7 @@ use super::definition::{Definition, ProjectBlock};
 use super::explicit_servers::ExplicitServers;
 use super::server_entry::ServerEntry;
 use super::{
-    Connections, DEFAULT_LOCAL_CONNECTION_BATCH_SIZE, DEFAULT_REMOTE_CONNECTION_BATCH_SIZE,
-    connection_batch_size,
+    Connections, local_connection_batch_size, remote_connection_batch_size, startup_timeout,
 };
 
 type ProfileDefinitions = BTreeMap<String, (Arc<Definition>, Option<ProjectBlock>)>;
@@ -191,16 +189,8 @@ impl Connections {
             leases: Vec::new(),
         };
         let mut startup = JoinSet::new();
-        let local_slots = Arc::new(Semaphore::new(connection_batch_size(
-            settings,
-            "MCP_SERVER_CONNECTION_BATCH_SIZE",
-            DEFAULT_LOCAL_CONNECTION_BATCH_SIZE,
-        )));
-        let remote_slots = Arc::new(Semaphore::new(connection_batch_size(
-            settings,
-            "MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE",
-            DEFAULT_REMOTE_CONNECTION_BATCH_SIZE,
-        )));
+        let local_slots = Arc::new(Semaphore::new(local_connection_batch_size(settings)));
+        let remote_slots = Arc::new(Semaphore::new(remote_connection_batch_size(settings)));
         for (name, (definition, project_block)) in definitions {
             if project_block.is_some() || catalog.disabled.contains(&name) {
                 scope.connections.insert(
@@ -221,11 +211,7 @@ impl Connections {
                 (lease, entry)
             });
         }
-        let timeout = settings
-            .model_environment("MCP_TIMEOUT")
-            .and_then(|value| value.parse().ok())
-            .unwrap_or(30_000);
-        if tokio::time::timeout(Duration::from_millis(timeout), async {
+        if tokio::time::timeout(startup_timeout(settings), async {
             while let Some(result) = startup.join_next().await {
                 match result {
                     Ok((lease, entry)) => {

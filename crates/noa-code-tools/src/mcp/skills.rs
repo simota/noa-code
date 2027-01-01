@@ -14,7 +14,7 @@ use tokio::process::Command;
 
 use crate::{Approval, ApprovalRequest, PermissionMode, PermissionRules, permissions::Access};
 
-use super::{Connection, Server, invalid, qualified_name, resources, rpc, timeout};
+use super::{Connection, Server, invalid, qualified_name, resources, rpc, startup_timeout};
 
 pub(super) const EXTENSION: &str = "io.modelcontextprotocol/skills";
 const MAX_SKILLS: usize = 100;
@@ -585,11 +585,7 @@ fn permitted(
 
 async fn get(server: &Server, uri: &str) -> io::Result<Option<SkillDefinition>> {
     let result = rpc(server
-        .request(
-            "skills/get",
-            json!({"uri":uri}),
-            timeout("MCP_TIMEOUT", 30_000),
-        )
+        .request("skills/get", json!({"uri":uri}), startup_timeout())
         .await?)?;
     Ok(SkillDefinition::parse(&result["skill"]).filter(|skill| skill.manifest.uri == uri))
 }

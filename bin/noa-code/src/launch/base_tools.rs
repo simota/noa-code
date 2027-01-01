@@ -138,10 +138,7 @@ pub(super) async fn prepare_base_tools(context: BaseToolContext<'_>) -> BaseTool
     {
         carried_mcp_tasks.clear();
     }
-    let auto_background = settings
-        .model_environment("CLAUDE_AUTO_BACKGROUND_TASKS")
-        .as_deref()
-        == Some("1");
+    let auto_background = settings.auto_background_tasks();
     let mcp_delay = settings
         .model_environment("CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS")
         .and_then(|value| value.parse::<u64>().ok())
@@ -280,7 +277,7 @@ pub(super) async fn prepare_base_tools(context: BaseToolContext<'_>) -> BaseTool
             || settings
                 .model_environment("CLAUDE_CODE_BRIEF")
                 .as_deref()
-                .is_some_and(brief::enabled)))
+                .is_some_and(settings::enabled_switch)))
     .then(|| brief::SendUserMessage {
         rules: permission_rules.clone(),
         approve,

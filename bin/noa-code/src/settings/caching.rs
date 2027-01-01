@@ -83,12 +83,15 @@ impl Settings {
         self.cache_ttl(PROMPT_CACHE_TTL, PROMPT_CACHE_TTL_ENV)
     }
 
+    pub(super) fn prompt_caching_disabled(&self) -> bool {
+        self.compaction_environment(DISABLE_PROMPT_CACHING)
+            .as_deref()
+            == Some("1")
+    }
+
     pub(crate) fn model_caching(&self) -> ModelCaching {
         ModelCaching {
-            disabled_all: self
-                .compaction_environment(DISABLE_PROMPT_CACHING)
-                .as_deref()
-                == Some("1"),
+            disabled_all: self.prompt_caching_disabled(),
             disabled: MODEL_CACHE_SWITCHES
                 .iter()
                 .filter(|(_, switch)| self.compaction_environment(switch).as_deref() == Some("1"))
@@ -108,11 +111,7 @@ impl Settings {
     }
 
     fn cache_ttl(&self, setting: &str, environment: &str) -> CacheTtl {
-        if self
-            .compaction_environment(DISABLE_PROMPT_CACHING)
-            .as_deref()
-            == Some("1")
-        {
+        if self.prompt_caching_disabled() {
             return CacheTtl::Disabled;
         }
         if self

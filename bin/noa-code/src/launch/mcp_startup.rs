@@ -181,13 +181,9 @@ pub(super) async fn start_mcp(
         stream.configure_ide(ide_session.clone());
     }
     if !explorer && !safe_mode {
-        let hook_connect_timeout = settings
-            .model_environment("MCP_TIMEOUT")
-            .and_then(|value| value.parse().ok())
-            .unwrap_or(30_000);
         directories.configure_mcp_hooks(
             mcp_connections.clone(),
-            std::time::Duration::from_millis(hook_connect_timeout),
+            crate::mcp::startup_timeout(settings),
         );
     }
     tokio::join!(

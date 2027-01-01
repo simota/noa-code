@@ -37,16 +37,10 @@ impl Mode {
             return Self::Eager;
         }
         let model = settings.request_model(provider, model, settings.permissions.planning());
-        let disable_betas = matches!(
-            settings
-                .model_environment("CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS")
-                .as_deref(),
-            Some("1" | "true")
-        );
         Self::from_config(
             &model,
             settings.model_environment("ENABLE_TOOL_SEARCH").as_deref(),
-            disable_betas,
+            settings.experimental_betas_disabled(),
             settings.model_context_window(&model),
         )
     }

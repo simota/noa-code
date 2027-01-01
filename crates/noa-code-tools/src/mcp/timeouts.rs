@@ -52,7 +52,7 @@ pub(super) fn configured_tool_timeout(per_server: Option<u64>) -> Option<Duratio
 
 pub fn http_request_timeout(per_server: Option<u64>) -> Duration {
     Duration::from_secs(60)
-        .max(timeout("MCP_TIMEOUT", 30_000))
+        .max(startup_timeout())
         .max(configured_tool_timeout(per_server).unwrap_or_default())
 }
 
@@ -60,10 +60,28 @@ pub(super) fn env_millis(variable: &str) -> Option<u64> {
     std::env::var(variable).ok()?.parse().ok()
 }
 
-pub(super) fn timeout(variable: &str, default: u64) -> Duration {
+pub(super) fn startup_timeout() -> Duration {
+    startup_timeout_from(std::env::var("MCP_TIMEOUT").ok().as_deref())
+}
+
+pub fn startup_timeout_from(value: Option<&str>) -> Duration {
     Duration::from_millis(
-        env_millis(variable)
+        value
+            .and_then(|value| value.parse().ok())
             .filter(|value| *value > 0)
-            .unwrap_or(default),
+            .unwrap_or(30_000),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_startup_timeout_of_zero_or_an_invalid_value_means_the_default() {
+        for value in [None, Some("0"), Some(""), Some("-1"), Some("soon")] {
+            assert_eq!(startup_timeout_from(value), Duration::from_secs(30));
+        }
+        assert_eq!(startup_timeout_from(Some("1")), Duration::from_millis(1));
+    }
 }

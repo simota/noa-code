@@ -19,10 +19,7 @@ use super::{
 };
 
 pub(crate) fn enabled_switch(value: &str) -> bool {
-    let value = value.trim();
-    ["1", "true", "yes", "on"]
-        .iter()
-        .any(|enabled| value.eq_ignore_ascii_case(enabled))
+    noa_code_core::env::switch(value) == Some(true)
 }
 
 pub(crate) fn provider_managed_by_host() -> bool {

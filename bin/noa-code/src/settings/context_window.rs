@@ -160,12 +160,7 @@ impl Settings {
         self.context_capability(model) == ContextCapability::Unknown
             && self
                 .compaction_environment(DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT)
-                .is_some_and(|value| {
-                    matches!(
-                        value.trim().to_ascii_lowercase().as_str(),
-                        "1" | "true" | "yes" | "on"
-                    )
-                })
+                .is_some_and(|value| super::enabled_switch(&value))
     }
 
     pub(crate) fn assumed_context_window(

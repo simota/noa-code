@@ -286,6 +286,30 @@ fn a_registered_mcp_tool_round_trips_after_tool_search() {
 }
 
 #[test]
+fn a_zero_mcp_timeout_still_waits_for_a_server_that_starts_slowly() {
+    let workspace = Workspace::new();
+    let script = workspace.path("server.sh");
+    std::fs::write(&script, format!("sleep 1\n{MCP_STDIO_FIXTURE}")).unwrap();
+    let config = json!({"mcpServers":{"example":{"command":"sh","args":[script]}}}).to_string();
+    let server = FakeAnthropic::serving(vec![reply("Done.", "end_turn")]);
+    let output = noa_code_command(Some(&server), None)
+        .env("MCP_TIMEOUT", "0")
+        .env("ENABLE_TOOL_SEARCH", "false")
+        .current_dir(&workspace.0)
+        .args(["-p", "say done", "--mcp-config", &config])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{}", text(&output).1);
+    assert!(
+        server.requests()[0]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|tool| tool["name"] == "mcp__example__lookup")
+    );
+}
+
+#[test]
 fn terminal_mcp_channel_permissions_accept_remote_and_local_decisions_once() {
     let workspace = Workspace::new();
     let script = workspace.path("approver.py");

@@ -15,12 +15,12 @@ use super::terminal_preferences::DiffTool;
 use super::{
     AUTO_CONNECT_IDE, AUTO_CONNECT_IDE_ENV, AUTO_INSTALL_IDE_EXTENSION,
     BG_TASKS_REPORT_RUNNING_ENV, DEFAULT_TO_AGENTS_VIEW, DISABLE_AGENT_PROGRESS_SUMMARIES_ENV,
-    DISABLE_BG_STABLE_PATH_ENV, DISABLE_EXPLORE_PLAN_AGENTS_ENV, DISABLE_PROMPT_CACHING,
-    EMIT_SESSION_STATE_EVENTS_ENV, EXIT_AFTER_STOP_DELAY_ENV, EXTERNAL_EDITOR_CONTEXT,
-    IDE_HOST_OVERRIDE_ENV, IDE_SKIP_AUTO_INSTALL_ENV, IDE_SKIP_VALID_CHECK_ENV,
-    PR_STATUS_FOOTER_ENABLED, RESPECT_GITIGNORE, SHOW_TURN_DURATION,
-    SKIP_DANGEROUS_MODE_PERMISSION_PROMPT, STARTUP_FAILURE_RESULTS_ENV, SUBAGENT_HISTORY_ENV,
-    Settings, TERMINAL_PROGRESS_BAR, WORKER_CHECKIN_SCHEDULE_ENV, local, managed,
+    DISABLE_BG_STABLE_PATH_ENV, DISABLE_EXPLORE_PLAN_AGENTS_ENV, EMIT_SESSION_STATE_EVENTS_ENV,
+    EXIT_AFTER_STOP_DELAY_ENV, EXTERNAL_EDITOR_CONTEXT, IDE_HOST_OVERRIDE_ENV,
+    IDE_SKIP_AUTO_INSTALL_ENV, IDE_SKIP_VALID_CHECK_ENV, PR_STATUS_FOOTER_ENABLED,
+    RESPECT_GITIGNORE, SHOW_TURN_DURATION, SKIP_DANGEROUS_MODE_PERMISSION_PROMPT,
+    STARTUP_FAILURE_RESULTS_ENV, SUBAGENT_HISTORY_ENV, Settings, TERMINAL_PROGRESS_BAR,
+    WORKER_CHECKIN_SCHEDULE_ENV, local, managed,
 };
 
 const AUTO_MODE_NOTICE_SHOWN: &str = "hasShownAutoModeNotice";
@@ -219,14 +219,16 @@ impl Settings {
             .unwrap_or(true)
     }
 
+    pub(crate) fn auto_background_tasks(&self) -> bool {
+        self.model_environment("CLAUDE_AUTO_BACKGROUND_TASKS")
+            .as_deref()
+            == Some("1")
+    }
+
     pub(crate) fn worker_checkin_schedule(
         &self,
     ) -> Option<crate::background_tasks::WorkerCheckinSchedule> {
-        if self
-            .model_environment("CLAUDE_AUTO_BACKGROUND_TASKS")
-            .as_deref()
-            != Some("1")
-        {
+        if !self.auto_background_tasks() {
             return None;
         }
         let raw = self.model_environment(WORKER_CHECKIN_SCHEDULE_ENV)?;
@@ -245,14 +247,10 @@ impl Settings {
     }
 
     pub(crate) fn workflow_prefix_stagger(&self) -> std::time::Duration {
-        let caching_disabled = self
-            .model_environment(DISABLE_PROMPT_CACHING)
-            .as_deref()
-            .is_some_and(enabled_switch);
         crate::workflows::parse_prefix_stagger_ms(
             self.model_environment(crate::workflows::PREFIX_STAGGER_MS_ENV)
                 .as_deref(),
-            caching_disabled,
+            self.prompt_caching_disabled(),
         )
     }
 

@@ -14,7 +14,7 @@ use super::{
     AuthenticationAction, AuthenticationError, Connection, ElicitationNotifications,
     ExpiredHttpSession, HttpStatusError, IoFuture, ReconnectMode, RpcError, RunningTool, Server,
     UnansweredToolCall, WireRequest, aborted_tool_call, env_millis, hook_request_active,
-    round_trip, stopped_tool_call, timeout, tool_idle_timeout, wait_for_deadline,
+    round_trip, startup_timeout, stopped_tool_call, tool_idle_timeout, wait_for_deadline,
 };
 
 type RpcReply = io::Result<Result<Value, RpcError>>;
@@ -47,7 +47,7 @@ impl Server {
     ) -> io::Result<Result<Value, RpcError>> {
         let mut request = WireRequest::new("resources/read", json!({"uri":uri}), None);
         request.response_limit = response_limit;
-        self.request_on(request, timeout("MCP_TIMEOUT", 30_000), None, None)
+        self.request_on(request, startup_timeout(), None, None)
             .await
     }
 

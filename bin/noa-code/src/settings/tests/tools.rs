@@ -562,3 +562,50 @@ fn background_subagent_and_workflow_options_honor_scopes_and_defaults() {
         (crate::workflows::SizeGuideline::Small, true)
     );
 }
+
+fn with_environment(values: serde_json::Value) -> Settings {
+    let workspace = noa_code_tools::tempdir().unwrap();
+    let cwd = workspace.path();
+    let explicit = read_override(OsStr::new(&json!({"env": values}).to_string())).unwrap();
+    Settings::load_with_managed(
+        cwd,
+        None,
+        InstructionSources::default(),
+        Some(explicit),
+        &cwd.join("managed"),
+    )
+    .unwrap()
+}
+
+#[test]
+fn workflow_stagger_is_skipped_only_when_prompt_caching_is_really_off() {
+    for (value, caching_off) in [("1", true), ("true", false), ("0", false)] {
+        let settings = with_environment(json!({"DISABLE_PROMPT_CACHING": value}));
+        assert_eq!(
+            settings.prompt_cache_ttl() == noa_code_anthropic::CacheTtl::Disabled,
+            caching_off,
+            "{value}"
+        );
+        assert_eq!(
+            settings.workflow_prefix_stagger().is_zero(),
+            caching_off,
+            "{value}"
+        );
+    }
+}
+
+#[test]
+fn experimental_betas_switch_accepts_every_enabled_word() {
+    for (value, disabled) in [
+        ("1", true),
+        ("true", true),
+        ("yes", true),
+        ("on", true),
+        ("0", false),
+        ("", false),
+    ] {
+        let settings = with_environment(json!({"CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": value}));
+        assert_eq!(settings.experimental_betas_disabled(), disabled, "{value}");
+        assert_eq!(settings.advisor_disabled(), disabled, "{value}");
+    }
+}

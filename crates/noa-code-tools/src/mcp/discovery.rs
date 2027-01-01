@@ -13,8 +13,8 @@ use super::prompts::PromptDefinition;
 use super::{
     AuthenticationAction, AuthenticationError, Connection, ConnectionControl, Connector,
     ElicitationHandler, ExpiredHttpSession, HttpStatusError, InventoryVersions, IoFuture, McpTool,
-    ReconnectMode, Server, SkillPublicationObserver, WorkspaceRoots, resources, skills, timeout,
-    transient_disconnect,
+    ReconnectMode, Server, SkillPublicationObserver, WorkspaceRoots, resources, skills,
+    startup_timeout, transient_disconnect,
 };
 use crate::{Approval, PermissionMode, PermissionRules, permissions::Access};
 
@@ -58,7 +58,7 @@ impl Discovery<'_> {
         let mut retries = 0;
         loop {
             let connected = tokio::time::timeout(
-                timeout("MCP_TIMEOUT", 30_000),
+                startup_timeout(),
                 Connection::initialize(
                     self.connector,
                     self.elicitation,
@@ -108,7 +108,7 @@ impl Discovery<'_> {
                     *slot = Some(self.connect(false).await?);
                 }
                 let connection = slot.as_mut().expect("initialized MCP connection");
-                tokio::time::timeout(timeout("MCP_TIMEOUT", 30_000), fetch(connection))
+                tokio::time::timeout(startup_timeout(), fetch(connection))
                     .await
                     .unwrap_or_else(|_| Err(io::Error::new(io::ErrorKind::TimedOut, timed_out)))
             }

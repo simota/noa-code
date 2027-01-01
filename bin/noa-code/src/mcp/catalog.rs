@@ -22,7 +22,8 @@ use super::server_names::{reserved_server_name, server_name};
 use super::server_settings::{ProjectChoices, ProjectPreferences, ServerSettings};
 use super::{
     Connections, DEFAULT_LOCAL_CONNECTION_BATCH_SIZE, DEFAULT_REMOTE_CONNECTION_BATCH_SIZE, cache,
-    channels, connection_batch_size, parse_max_mcp_description_length, policy, sdk,
+    channels, local_connection_batch_size, parse_max_mcp_description_length, policy,
+    remote_connection_batch_size, sdk,
 };
 
 pub(super) type ReservedServers = BTreeSet<(&'static str, String)>;
@@ -85,16 +86,8 @@ impl Catalog {
     }
 
     pub(crate) fn with_environment(mut self, settings: &Settings) -> Self {
-        self.local_batch_size = Some(connection_batch_size(
-            settings,
-            "MCP_SERVER_CONNECTION_BATCH_SIZE",
-            DEFAULT_LOCAL_CONNECTION_BATCH_SIZE,
-        ));
-        self.remote_batch_size = Some(connection_batch_size(
-            settings,
-            "MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE",
-            DEFAULT_REMOTE_CONNECTION_BATCH_SIZE,
-        ));
+        self.local_batch_size = Some(local_connection_batch_size(settings));
+        self.remote_batch_size = Some(remote_connection_batch_size(settings));
         self.allowlist_stdio_env = settings
             .model_environment("CLAUDE_CODE_MCP_ALLOWLIST_ENV")
             .as_deref()

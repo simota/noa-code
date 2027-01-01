@@ -71,8 +71,10 @@ pub use skills::{
 };
 pub use stdio::StdioConfig;
 pub use stdio_process::{StdioShutdown, shutdown_stdio};
-pub use timeouts::http_request_timeout;
-use timeouts::{env_millis, stopped_tool_call, timeout, tool_idle_timeout, wait_for_deadline};
+use timeouts::{
+    env_millis, startup_timeout, stopped_tool_call, tool_idle_timeout, wait_for_deadline,
+};
+pub use timeouts::{http_request_timeout, startup_timeout_from};
 use tool::{CallFailure, RpcError, strip_reserved_meta};
 pub use tool::{McpTool, remote_tool_available};
 use tool_headers::ToolHeaders;

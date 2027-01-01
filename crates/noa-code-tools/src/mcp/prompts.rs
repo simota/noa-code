@@ -6,7 +6,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::requests::AdvertisedItem;
-use super::{Server, WireRequest, invalid, rpc, timeout};
+use super::{Server, WireRequest, invalid, rpc, startup_timeout};
 
 pub struct Prompt {
     pub name: String,
@@ -74,7 +74,7 @@ impl Prompt {
             .server
             .request_on(
                 WireRequest::new("prompts/get", params, None),
-                timeout("MCP_TIMEOUT", 30_000),
+                startup_timeout(),
                 None,
                 Some(AdvertisedItem::Prompt(&self.definition)),
             )
