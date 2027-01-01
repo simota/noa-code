@@ -18,7 +18,35 @@ pub(crate) async fn drive_turn_during_model_switch<W: Future, S: Future>(
     }
 }
 
+pub(crate) struct SelectionSnapshot {
+    model: String,
+    effort: String,
+    thinking: ThinkingConfig,
+    fast: FastPreference,
+}
+
 impl<'a> Controls<'a> {
+    pub(crate) fn selection_snapshot(&self, config: &SessionConfig) -> SelectionSnapshot {
+        SelectionSnapshot {
+            model: config.model.clone(),
+            effort: config.effort.clone(),
+            thinking: self.thinking(),
+            fast: self.fast_preference(),
+        }
+    }
+
+    pub(crate) fn selection_changed(
+        &self,
+        backend: Backend,
+        before: &SelectionSnapshot,
+        config: &SessionConfig,
+    ) -> bool {
+        config.model != before.model
+            || config.effort != before.effort
+            || self.fast_preference() != before.fast
+            || backend == Backend::Anthropic && self.thinking() != before.thinking
+    }
+
     pub(crate) fn prepare_change<'call>(
         &'call self,
         command: Command<'call>,

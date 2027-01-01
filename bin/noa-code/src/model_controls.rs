@@ -53,7 +53,7 @@ mod thinking;
 mod working;
 mod working_effort;
 
-pub(crate) use apply::drive_turn_during_model_switch;
+pub(crate) use apply::{SelectionSnapshot, drive_turn_during_model_switch};
 pub use command::{Action, Choice, Command, Environment};
 pub use compaction::CompactionControls;
 pub use controls::Controls;

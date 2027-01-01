@@ -38,6 +38,7 @@ use crate::{
 };
 
 mod input_event;
+mod selection;
 mod session_start;
 
 pub(super) struct SdkInputContext<'a, 'b, 'c, F> {
