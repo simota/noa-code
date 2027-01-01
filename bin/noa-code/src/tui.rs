@@ -125,7 +125,7 @@ pub(crate) use directories::{
     ADD_DIR_HEADLESS, add_directory, directory_argument, show_file_notices,
 };
 use editor::{DraftLayout, Editor, VimKey};
-pub(crate) use editor::{QueuedDraft, StashRecord};
+pub(crate) use editor::{QueuedDraft, RECALL_LIMIT_NOTICE, RecallLimit, StashRecord};
 pub(crate) use input_mode::{InputMode, open_in_editor, prompt_size};
 #[cfg(test)]
 pub(crate) use mentions::draft_with_ide_mentions;

@@ -243,3 +243,51 @@ fn external_editor_keeps_a_clipboard_image_at_its_new_position() {
         ]
     );
 }
+
+#[test]
+fn recalling_queued_images_stops_at_the_total_for_one_prompt_and_keeps_the_rest_queued() {
+    use crate::tui::pending_inputs::PendingInputs;
+
+    let data = "YWFh".repeat(MAX_DRAFT_IMAGE_BYTES / 8);
+    let draft = |text: &str| {
+        let image = Image::from_base64("image/png", &data).unwrap();
+        QueuedDraft::from_sent_prompt(
+            format!("{text}[Image #1]"),
+            &[Block::Text(text.into()), Block::Image(image)],
+        )
+    };
+    let queue = PendingInputs::default();
+    queue.lock().drafts.extend([
+        draft("first "),
+        draft("second "),
+        draft("third "),
+        QueuedDraft::plain("fourth".into()),
+    ]);
+    let mut limit = RecallLimit::new(0);
+    let recalled = queue.recall(true, &mut limit);
+    assert!(limit.reached());
+    let texts = |drafts: &mut dyn Iterator<Item = &QueuedDraft>| {
+        drafts.map(|draft| draft.text.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(
+        texts(&mut recalled.iter()),
+        ["first [Image #1]", "second [Image #1]"]
+    );
+    assert_eq!(
+        texts(&mut queue.lock().drafts.iter()),
+        ["third [Image #1]", "fourth"]
+    );
+
+    let mut editor = Editor::default();
+    editor.recall_queued(recalled);
+    assert_eq!(editor.image_bytes(), MAX_DRAFT_IMAGE_BYTES);
+    let mut limit = RecallLimit::new(editor.image_bytes());
+    assert!(queue.recall(false, &mut limit).is_empty());
+    assert!(limit.reached());
+    assert_eq!(queue.lock().drafts.len(), 2);
+
+    editor.clear();
+    let mut limit = RecallLimit::new(editor.image_bytes());
+    assert_eq!(queue.recall(true, &mut limit).len(), 2);
+    assert!(!limit.reached());
+}

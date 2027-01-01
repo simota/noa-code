@@ -479,7 +479,7 @@ pub(crate) fn run(
                     && view.approval.is_none() =>
             {
                 if view.recall_request.is_none() {
-                    match attached.recall_queue(empty) {
+                    match attached.recall_queue(empty, view.draft.image_bytes()) {
                         Ok(id) => view.recall_request = Some(id),
                         Err(error) => view.notice = error.to_string(),
                     }

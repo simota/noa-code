@@ -15,9 +15,9 @@ use unicode_width::UnicodeWidthChar;
 
 use super::keybindings::{ChatInput, ChatKey};
 use super::{
-    Action, Editor, Event, InputMode, KeyCode, KeyEventKind, KeyModifiers, QueuedDraft, Task,
-    VimKey, active_interrupt, event, exit_confirmation, prompt_size, safe_text, screen_reader,
-    working,
+    Action, Editor, Event, InputMode, KeyCode, KeyEventKind, KeyModifiers, QueuedDraft,
+    RECALL_LIMIT_NOTICE, RecallLimit, Task, VimKey, active_interrupt, event, exit_confirmation,
+    prompt_size, safe_text, screen_reader, working,
 };
 use super::{editor, history_search};
 use crate::sessions::ConversationState;
@@ -523,34 +523,46 @@ impl Composer {
         }
     }
 
-    fn recall_queue(&mut self) -> bool {
+    fn recall_queue(&mut self) -> Option<&'static str> {
         if self.queued.is_empty() {
-            return false;
+            return None;
         }
         let recall_shell = self.is_empty() && self.queued.len() == 1;
+        let mut limit = RecallLimit::new(self.input.editor.image_bytes());
         let (recalled, remaining) = std::mem::take(&mut self.queued)
             .into_iter()
             .partition::<VecDeque<_>, _>(|draft| {
-                recall_shell
+                (recall_shell
                     || draft.has_images()
-                    || crate::shell_mode::command(&draft.text).is_none()
+                    || crate::shell_mode::command(&draft.text).is_none())
+                    && limit.admits(Some(draft))
             });
         self.queued = remaining;
         if recalled.is_empty() {
-            return false;
+            return limit.reached().then_some(RECALL_LIMIT_NOTICE);
         }
         self.input.editor.recall_queued(recalled.into());
-        true
+        Some(if limit.reached() {
+            RECALL_LIMIT_NOTICE
+        } else {
+            "Queued input returned to the draft."
+        })
     }
 
     fn recall(&mut self, previous: bool, echo: bool) -> io::Result<()> {
         let layout = self.input.editor.layout(usize::MAX);
-        if previous && layout.cursor_row == 0 && self.recall_queue() {
+        if previous
+            && layout.cursor_row == 0
+            && let Some(notice) = self.recall_queue()
+        {
             if echo {
+                if notice == RECALL_LIMIT_NOTICE {
+                    eprint!("\r\n{notice}");
+                }
                 eprint!("\r\n");
                 self.input.echo_draft(Self::prefix())?;
             } else {
-                eprintln!("\nQueued input returned to the draft.");
+                eprintln!("\n{notice}");
             }
         } else if self.input.editor.vertical(previous, &layout) {
             if echo {

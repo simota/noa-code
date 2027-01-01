@@ -1,4 +1,5 @@
 use super::*;
+use crate::tui::RECALL_LIMIT_NOTICE;
 
 struct WorkWake(tokio::sync::Notify);
 
@@ -138,6 +139,7 @@ pub async fn while_working_with_side<F: Future>(
         chat: ChatInput::default(),
         dismissed: Dismissed::default(),
         shortcut_notice: None,
+        recall_limited: false,
         submission_notice: None,
         goal_seconds: None,
         verb: String::new(),
@@ -261,8 +263,10 @@ pub async fn while_working_with_side<F: Future>(
                         timer: status.timer,
                         rate_limits: status.rate_limits.as_ref(),
                     });
+            let teammate = composer.selected_teammate_transcript().cloned();
             let footer = WorkingFooter {
                 transcript,
+                teammate: teammate.as_ref(),
                 permission_mode,
                 diff_panel: &composer.diff_panel,
                 focus: composer.focused(),
@@ -514,8 +518,17 @@ pub async fn while_working_with_side<F: Future>(
                     }
                     (WorkingCommand::RecallQueued(mut recalled), _) => {
                         composer.restore_prompt_diff(&mut recalled);
-                        composer.editor.recall_queued(recalled);
-                        input.shortcut_notice = Some("Queued input returned to the draft.".into());
+                        if !recalled.is_empty() {
+                            composer.editor.recall_queued(recalled);
+                        }
+                        input.shortcut_notice = Some(
+                            if std::mem::take(&mut input.recall_limited) {
+                                RECALL_LIMIT_NOTICE
+                            } else {
+                                "Queued input returned to the draft."
+                            }
+                            .into(),
+                        );
                         if matches!(composer.background_request, Some(BackgroundRequest::Agents)) {
                             composer.background_request = None;
                         }

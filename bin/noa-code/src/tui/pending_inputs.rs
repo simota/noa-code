@@ -1,4 +1,4 @@
-use super::editor::QueuedDraft;
+use super::editor::{QueuedDraft, RecallLimit};
 use super::task::ultrathink_keyword;
 use std::collections::VecDeque;
 use std::io;
@@ -53,14 +53,17 @@ impl PendingInputs {
         }
     }
 
-    pub(super) fn recall(&self, empty_editor: bool) -> Vec<QueuedDraft> {
+    pub(super) fn recall(&self, empty_editor: bool, limit: &mut RecallLimit) -> Vec<QueuedDraft> {
         let mut inputs = self.lock();
         if empty_editor && inputs.drafts.len() == 1 {
             return inputs.drafts.drain(..).collect();
         }
-        let (recalled, remaining) = std::mem::take(&mut inputs.drafts)
-            .into_iter()
-            .partition(|draft| crate::shell_mode::command(&draft.text).is_none());
+        let (recalled, remaining) =
+            std::mem::take(&mut inputs.drafts)
+                .into_iter()
+                .partition(|draft| {
+                    crate::shell_mode::command(&draft.text).is_none() && limit.admits(Some(draft))
+                });
         inputs.drafts = remaining;
         recalled.into()
     }

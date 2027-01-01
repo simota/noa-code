@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 
 use super::super::{SessionResponse, Stream};
 use crate::print_output::{empty_control_response, value_control_response};
+use crate::tui::RecallLimit;
 
 impl Stream {
     pub(super) async fn respond_to_worker(
@@ -40,6 +41,7 @@ impl Stream {
                 id,
                 request["empty_editor"] == true,
                 request["clipboard_references"] == true,
+                RecallLimit::new(request["image_bytes"].as_u64().unwrap_or_default() as usize),
             )?;
         } else if subtype == crate::background_sessions::MODEL_PICKER {
             let result = match self.pump_model_hooks(writer, session(request)).await? {

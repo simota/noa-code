@@ -23,10 +23,14 @@ impl Composer {
             && self.pending_inputs.lock().drafts.is_empty()
     }
 
-    pub(crate) fn teammate_transcript(&self) -> Option<transcript::Live> {
+    pub(in crate::tui) fn selected_teammate_transcript(&self) -> Option<&transcript::Live> {
         self.teammate
             .as_ref()
             .and_then(background_tasks::Job::teammate_transcript)
+    }
+
+    pub(crate) fn teammate_transcript(&self) -> Option<transcript::Live> {
+        self.selected_teammate_transcript()
             .cloned()
             .map(|transcript| {
                 transcript

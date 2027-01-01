@@ -308,7 +308,9 @@ fn a_single_uppercase_letter_means_the_shifted_key() {
     let shifted = parse_sequence("G").unwrap();
     assert!(shifted == parse_sequence("shift+g").unwrap());
     assert!(shifted != parse_sequence("g").unwrap());
-    assert!(parse_sequence("CTRL+X").unwrap() == parse_sequence("ctrl+x").unwrap());
+    for (upper, lower) in [("CTRL+X", "ctrl+x"), ("ctrl+K", "ctrl+k")] {
+        assert!(parse_sequence(upper).unwrap() == parse_sequence(lower).unwrap());
+    }
 }
 
 #[test]

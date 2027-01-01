@@ -1,4 +1,5 @@
 use super::*;
+use crate::tui::RecallLimit;
 
 #[tokio::test]
 async fn stream_accepts_text_and_blocks_after_handling_control_requests() {
@@ -131,13 +132,13 @@ async fn clipboard_recall_returns_a_bounded_reference_to_the_original_frame() {
 
     let mut output = Vec::new();
     stream
-        .recall_queued_input(&mut output, "old-client", true, false)
+        .recall_queued_input(&mut output, "old-client", true, false, RecallLimit::new(0))
         .unwrap();
     let control: Value = serde_json::from_slice(&output).unwrap();
     assert_eq!(control["response"]["response"]["recalled"], json!([]));
     output.clear();
     stream
-        .recall_queued_input(&mut output, "new-client", true, true)
+        .recall_queued_input(&mut output, "new-client", true, true, RecallLimit::new(0))
         .unwrap();
     let control: Value = serde_json::from_slice(&output).unwrap();
     let entries = control["response"]["response"]["recalled"]
@@ -196,4 +197,50 @@ fn clipboard_layout_must_describe_the_same_text_and_images_as_the_user_blocks() 
         assert!(matches!(reader.read_frame(), Err(error)
             if error.to_string().contains("clipboard image positions")));
     }
+}
+
+#[tokio::test]
+async fn a_recall_leaves_images_over_the_prompt_total_queued() {
+    let frame = |name: &str| {
+        json!({
+            "type":"user",
+            "message":{"role":"user","content":[
+                {"type":"text","text":format!("{name} ")},
+                {"type":"image","source":{"type":"base64","media_type":"image/png","data":"YQ=="}}
+            ]},
+            "noa_clipboard":{"text":format!("{name} [Image #1]"),"ranges":[[name.len() + 1, name.len() + 11]]}
+        })
+    };
+    let start = json!({"type":"user","message":{"role":"user","content":"start"}});
+    let wire = format!("{start}\n{}\n{}\n", frame("one"), frame("two"));
+    let directory = noa_code_tools::tempdir().unwrap();
+    let path = directory.path().join("input");
+    std::fs::write(&path, &wire).unwrap();
+    let mut stream = Stream::spawn(io::Cursor::new(wire), false, false)
+        .unwrap()
+        .with_background_approvals(Some(&path));
+    for _ in 0..2 {
+        let input = stream
+            .next_turn(&mut io::sink(), no_session_control)
+            .await
+            .unwrap()
+            .unwrap();
+        if input.text != "start" {
+            let (task, (uuid, content)) = input.into_task();
+            stream.queue_read_input(task, uuid, content);
+        }
+    }
+    let mut recall = |used: usize| {
+        let mut output = Vec::new();
+        stream
+            .recall_queued_input(&mut output, "client", true, true, RecallLimit::new(used))
+            .unwrap();
+        let control: Value = serde_json::from_slice(&output).unwrap();
+        control["response"]["response"].clone()
+    };
+    let blocked = recall(9 * 1024 * 1024);
+    assert_eq!(blocked["recalled"], json!([]));
+    assert_eq!(blocked["imageLimitReached"], true);
+    let partial = recall(9 * 1024 * 1024 - 4);
+    assert_eq!(partial["recalled"].as_array().unwrap().len(), 1);
 }

@@ -21,7 +21,7 @@ pub(super) fn matching_resource_mentions(
     if resources.is_empty()
         || mode == PromptMode::Reply
         || !editor.at_end()
-        || editor.text().first() == Some(&'!')
+        || editor.is_shell_draft()
     {
         return Vec::new();
     }
@@ -93,7 +93,7 @@ pub(super) fn matching_file_mentions(
     mode: PromptMode,
     workspace: EditorWorkspace<'_>,
 ) -> Vec<String> {
-    if mode == PromptMode::Reply || !editor.at_end() || editor.text().first() == Some(&'!') {
+    if mode == PromptMode::Reply || !editor.at_end() || editor.is_shell_draft() {
         return Vec::new();
     }
     let Some(permissions) = workspace.permissions else {
@@ -129,6 +129,7 @@ pub(super) fn matching_file_mentions(
 pub(super) fn matching_emoji(editor: &Editor, mode: PromptMode) -> Vec<String> {
     if mode == PromptMode::Reply
         || !editor.at_end()
+        || editor.is_shell_draft()
         || !terminal_options::options().emoji_completion
     {
         return Vec::new();

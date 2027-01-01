@@ -21,11 +21,15 @@ impl Attachment {
         }))
     }
 
-    pub(crate) fn recall_queue(&self, empty_editor: bool) -> io::Result<String> {
+    pub(crate) fn recall_queue(
+        &self,
+        empty_editor: bool,
+        image_bytes: usize,
+    ) -> io::Result<String> {
         let id = managed_sessions::random_session_id()?;
         self.job.send(&json!({
             "type":"control_request", "request_id":id,
-            "request":{"subtype":RECALL_QUEUE,"empty_editor":empty_editor,"clipboard_references":true},
+            "request":{"subtype":RECALL_QUEUE,"empty_editor":empty_editor,"image_bytes":image_bytes,"clipboard_references":true},
         }))?;
         Ok(id)
     }

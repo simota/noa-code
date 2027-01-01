@@ -1,4 +1,5 @@
 use super::*;
+use crate::tui::mentions::matching_emoji;
 
 pub(super) static WORKING_INPUT: Mutex<Option<(Prompt, DraftLayout)>> = Mutex::new(None);
 
@@ -26,6 +27,7 @@ pub(super) struct WorkingInput<'a> {
     pub(super) chat: ChatInput,
     pub(super) dismissed: Dismissed,
     pub(super) shortcut_notice: Option<String>,
+    pub(super) recall_limited: bool,
     pub(super) submission_notice: Option<String>,
     pub(super) goal_seconds: Option<u64>,
     pub(super) verb: String,
@@ -118,6 +120,14 @@ impl WorkingInput<'_> {
                     ..Default::default()
                 };
             }
+        }
+        let entries = matching_emoji(editor, PromptMode::Working);
+        if !entries.is_empty() {
+            return WorkingMatches {
+                mentions: true,
+                entries,
+                ..Default::default()
+            };
         }
         let resources = if editor.text().contains(&'@') {
             self.mcp.resource_mentions()

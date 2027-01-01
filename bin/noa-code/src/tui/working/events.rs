@@ -1,4 +1,5 @@
 use super::*;
+use crate::tui::RecallLimit;
 
 impl WorkingInput<'_> {
     pub(super) fn edit(
@@ -351,8 +352,12 @@ impl WorkingInput<'_> {
                     }
                     if key.code == KeyCode::Up && key.modifiers.is_empty() && layout.cursor_row == 0
                     {
-                        let recalled = self.pending_inputs.recall(editor.text().is_empty());
-                        if !recalled.is_empty() {
+                        let mut limit = RecallLimit::new(editor.image_bytes());
+                        let recalled = self
+                            .pending_inputs
+                            .recall(editor.text().is_empty(), &mut limit);
+                        self.recall_limited = limit.reached();
+                        if self.recall_limited || !recalled.is_empty() {
                             return Ok(Some(WorkingCommand::RecallQueued(recalled)));
                         }
                     }

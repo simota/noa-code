@@ -84,6 +84,7 @@ pub(super) struct WorkingFooter<'a> {
     copy_on_select: bool,
     pub(super) verbose: bool,
     pub(super) transcript: Option<&'a Live>,
+    pub(super) teammate: Option<&'a Live>,
     diff_panel: &'a super::diff_panel::Shared,
     wheel: &'a super::WheelPreferences,
 }

@@ -33,6 +33,31 @@ fn a_closing_colon_replaces_a_known_shortcode_before_the_cursor() {
 }
 
 #[test]
+fn a_shell_draft_neither_replaces_nor_suggests_emoji() {
+    use crate::tui::mentions::matching_emoji;
+    use crate::tui::prompt_keys::PromptMode;
+
+    for mode in [PromptMode::Task, PromptMode::Working] {
+        let mut editor = Editor::default();
+        editor.insert("send :hea");
+        assert!(!matching_emoji(&editor, mode).is_empty());
+    }
+    for lead in ["!", "  !"] {
+        let mut editor = Editor::default();
+        editor.insert(&format!("{lead}echo :hea"));
+        assert!(matching_emoji(&editor, PromptMode::Task).is_empty());
+        assert!(matching_emoji(&editor, PromptMode::Working).is_empty());
+        editor.insert("rt");
+        editor.insert_char(':');
+        assert!(!editor.replace_emoji_shortcode());
+        assert_eq!(
+            editor.text().iter().collect::<String>(),
+            format!("{lead}echo :heart:")
+        );
+    }
+}
+
+#[test]
 fn repeating_a_collapsed_paste_expands_it_in_place_without_adding_another_copy() {
     let mut editor = Editor::default();
     let boundary = "🙂".repeat(400);
