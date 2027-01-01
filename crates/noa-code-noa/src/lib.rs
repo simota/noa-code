@@ -1,3 +1,4 @@
+use std::ffi::OsStr;
 use std::fs::{File, OpenOptions};
 use std::io::{self, Write};
 use std::os::unix::fs::PermissionsExt;
@@ -134,14 +135,14 @@ pub fn control_command() -> Option<Command> {
     if !in_pane() {
         return None;
     }
-    let mut command = Command::new(std::env::var_os("NOA_BIN")?);
+    Some(control_command_for(&std::env::var_os("NOA_BIN")?))
+}
+
+fn control_command_for(noa: &OsStr) -> Command {
+    let mut command = Command::new(noa);
+    command.arg("+ctl");
+    noa_code_core::withhold_provider_credentials(&mut command);
     command
-        .arg("+ctl")
-        .env_remove("ANTHROPIC_API_KEY")
-        .env_remove("AWS_BEARER_TOKEN_BEDROCK")
-        .env_remove("OPENAI_API_KEY")
-        .env_remove("TYPESAFE_API_KEY");
-    Some(command)
 }
 
 pub fn project_profile(cwd: &Path) -> Option<&'static str> {
@@ -209,6 +210,20 @@ mod tests {
             worker_frame(AgentState::Idle, Some("調査")),
             osc7501(AgentState::Idle)
         );
+    }
+
+    #[test]
+    fn noa_control_starts_without_any_provider_credential() {
+        let command = control_command_for(OsStr::new("noa"));
+        assert!(command.get_args().eq(["+ctl"]));
+        for name in noa_code_core::PROVIDER_CREDENTIAL_ENV {
+            assert!(
+                command
+                    .get_envs()
+                    .any(|entry| entry == (OsStr::new(name), None)),
+                "{name}"
+            );
+        }
     }
 
     #[test]
