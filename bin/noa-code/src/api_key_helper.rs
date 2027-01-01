@@ -243,12 +243,11 @@ impl ApiKeyHelper {
         mut command: tokio::process::Command,
     ) -> Result<String, ModelError> {
         let read = async {
+            noa_code_core::withhold_provider_credentials(command.as_std_mut());
             command
                 .stdin(Stdio::null())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::null())
-                .env_remove("ANTHROPIC_IDENTITY_TOKEN")
-                .env_remove("ANTHROPIC_IDENTITY_TOKEN_FILE")
                 .kill_on_drop(true);
             if matches!(self.command, Command::FoundryEntra) {
                 for key in [

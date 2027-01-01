@@ -2,9 +2,9 @@
 
 Scope: ambiguity (one thing that can be read or computed in more than one way) and redundancy (the same rule kept in more than one place, or code nothing uses) in the whole workspace as of `2af352c`.
 States: suspected, confirmed, being fixed, fixed/awaiting verification, resolution confirmed, kept with a reason, on hold.
-Kinds of change: **P** keeps behaviour and only makes it clearer, **D** fixes a confirmed defect, **S** changes the specification (none was made).
+Kinds of change: **P** keeps behaviour and only makes it clearer, **D** fixes a confirmed defect, **S** changes the specification by the maintainer's decision.
 
-Verdict: **not complete, stopped**. Every confirmed item that could be settled from the code, tests and documents is resolved. Five items need a decision (H1 to H5), and the areas under "Not surveyed" have not been read.
+Verdict: **not complete, stopped**. Every confirmed item that could be settled from the code, tests and documents is resolved. Four items need a decision (H1, H3, H4 and H5), and the areas under "Not surveyed" have not been read.
 
 ## Resolution confirmed
 
@@ -25,13 +25,13 @@ Verdict: **not complete, stopped**. Every confirmed item that could be settled f
 | C13 | `plugins/git.rs`, `plugins/command.rs`, `settings/local.rs`, `settings/permission_files.rs`, `mcp/catalog.rs`, `mcp/profiles.rs`, `launch/base_tools.rs`, `launch/file_state.rs` | The SHA-256 command, the list of plugin component paths, opening the private permission state (three times), connection batch sizes, `CLAUDE_AUTO_BACKGROUND_TASKS` and `CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME` were each implemented more than once | As C4 | One function each. P | Full suite |
 | C14 | `bin/noa-code/src/review.rs` | `git show-ref --verify` was used to look for `CHERRY_PICK_HEAD` and `REVERT_HEAD`; Git 2.43 does not treat them as references there, so the answer was "no operation" | `/diff` and review read a half-finished cherry-pick or revert | `git rev-parse --verify --quiet`. D | `workspace_diff_waits_for_replays_to_end` failed on every run on Git 2.43 before the fix |
 | C15 | `attached_chat_send_now_submits_the_draft_after_existing_queued_input` | The test sent its interrupt without waiting for the hook whose start it asserts | The result depended on timing | The test waits for the hook first; its expectations are unchanged. P | Repeated runs, alone and in the full suite |
+| C16 (was H2) | `noa-code-core` `provider_credentials`; `api_key_helper.rs`, `custom_headers_helper.rs`, `mcp/headers.rs`, `plugins/hosted.rs`, `plugins/command.rs` | `ANTHROPIC_AUTH_TOKEN` and `CLAUDE_CODE_OAUTH_TOKEN` reached Bash and other child commands, and five kinds of helper command received every provider credential while `otelHeadersHelper` received none | A command the user did not mean to trust with model access could read it | The maintainer decided that no child or helper command receives them. Both names joined the shared list and the five helpers use it. S | `auth::helper_environment` (three tests) and the Bash worker test fail on the old code |
 
 ## On hold: a decision is needed
 
 | ID | What is undecided | Evidence | Needed |
 |---|---|---|---|
-| H1 | `noa-code-noa` `control_command()` withholds four credential names, not the shared ten | Sharing the list needs a dependency on `noa-code-core` | The maintainer's agreement to the `Cargo.lock` change |
-| H2 | `ANTHROPIC_AUTH_TOKEN` and `CLAUDE_CODE_OAUTH_TOKEN` reach Bash and other child commands; `apiKeyHelper`, `customHeadersHelper`, MCP and marketplace `headersHelper` and plugin command sources receive every provider credential, while `otelHeadersHelper` does not | No document says which is intended, and a helper may rely on them | The intended credential contract for each kind of child command |
+| H1 | `noa-code-noa` `control_command()` withholds four credential names, not the shared twelve | Sharing the list needs a dependency on `noa-code-core` | The maintainer's agreement to the `Cargo.lock` change |
 | H3 | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`: any non-empty value, `0` included, stops pull request lookups and generated titles; only `1` stops plugin refreshes | `standard_footer_disables_lookup_for_any_nonempty_nonessential_flag` fixes the first rule; nothing fixes the second | Which values turn it on |
 | H4 | `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` accepts `1`, `true`, `yes` but not `on`; `CLAUDE_CODE_STARTUP_FAILURE_RESULTS=1` in the process wins over a settings value, unlike other settings | Each has one reading, so no defect is shown; only the convention differs | Whether these should follow the common convention |
 | H5 | Official marketplaces that update without being asked are a separate, shorter list than the official marketplaces whose skills are trusted | `plugins/manage/automatic/tests.rs` fixes the absence of `knowledge-work-plugins`; `first-party-plugins` and `claude-tag-plugins` are absent without a test or document | Whether those two should update by default |
@@ -55,7 +55,8 @@ Verdict: **not complete, stopped**. Every confirmed item that could be settled f
 | Shell keyword lists in hook conditions and permission rules | The permission parser rejects `{` and `}` before the list is used, and `]]` cannot start a command in the hook parser, so both reject the same commands |
 | Minimum model versions for tool search and for ending a conversation | Different capabilities with different minimums |
 | `eq` in two hook configuration files; unsupported-platform messages in `shutdown.rs` | A few lines on unrelated types |
-| Running `headersHelper` in four places | They differ in credentials and trust checks; sharing waits for H2 |
+| Running `headersHelper` in four places | Credentials are now handled alike, but trust checks, process groups, variables and error text differ |
+| The managed policy helper still receives the environment unchanged | The administrator installs it, and the decision on C16 did not name it |
 
 ## Surveyed
 

@@ -124,7 +124,6 @@ impl Connection {
         let mut child = server
             .current_dir(folder)
             .args(&config.args)
-            .env_remove("CLAUDE_CODE_OAUTH_TOKEN")
             .env_remove("BASH_ENV")
             .env_remove("ENV")
             .envs(&config.env)

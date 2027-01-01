@@ -1,7 +1,9 @@
 use std::process::Command;
 
-pub const PROVIDER_CREDENTIAL_ENV: [&str; 10] = [
+pub const PROVIDER_CREDENTIAL_ENV: [&str; 12] = [
     "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "CLAUDE_CODE_OAUTH_TOKEN",
     "CLAUDE_CODE_SESSION_ACCESS_TOKEN",
     "AWS_BEARER_TOKEN_BEDROCK",
     "ANTHROPIC_AWS_API_KEY",
@@ -29,12 +31,14 @@ mod tests {
     fn a_child_starts_without_any_provider_credential_and_keeps_other_variables() {
         let credentials = [
             "ANTHROPIC_API_KEY",
+            "ANTHROPIC_AUTH_TOKEN",
             "ANTHROPIC_AWS_API_KEY",
             "ANTHROPIC_FOUNDRY_API_KEY",
             "ANTHROPIC_FOUNDRY_AUTH_TOKEN",
             "ANTHROPIC_IDENTITY_TOKEN",
             "ANTHROPIC_IDENTITY_TOKEN_FILE",
             "AWS_BEARER_TOKEN_BEDROCK",
+            "CLAUDE_CODE_OAUTH_TOKEN",
             "CLAUDE_CODE_SESSION_ACCESS_TOKEN",
             "OPENAI_API_KEY",
             "TYPESAFE_API_KEY",

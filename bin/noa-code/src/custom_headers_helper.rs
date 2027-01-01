@@ -63,6 +63,7 @@ impl CustomHeadersHelper {
 
     async fn run(&self) -> Result<Vec<(String, String)>, ModelError> {
         let mut command = tokio::process::Command::new("/bin/sh");
+        noa_code_core::withhold_provider_credentials(command.as_std_mut());
         command
             .args(["-c", &self.command])
             .current_dir(&self.cwd)

@@ -18,7 +18,10 @@ fn background_gateway_uses_the_launch_directory_and_the_destinations_settings() 
     let environment = target.path("gateway-environment");
     std::fs::create_dir(config.parent().unwrap()).unwrap();
     let record_environment = r#"{
-        printf '%s\n' "${ANTHROPIC_BASE_URL+x}${ANTHROPIC_AUTH_TOKEN+x}${ANTHROPIC_CUSTOM_HEADERS+x}"
+        if test -r "/proc/$PPID/environ"; then
+            tr '\0' '\n' < "/proc/$PPID/environ" | grep -c '^ANTHROPIC_AUTH_TOKEN=' > worker-tokens
+        fi
+        printf '%s\n' "${ANTHROPIC_BASE_URL+base}${ANTHROPIC_AUTH_TOKEN+token}${ANTHROPIC_CUSTOM_HEADERS+headers}"
     } > gateway-environment"#;
     let mut settings = json!({"hooks":{"SessionStart":[{
         "hooks":[{"type":"command","command":record_environment}]
@@ -70,6 +73,15 @@ fn background_gateway_uses_the_launch_directory_and_the_destinations_settings() 
             std::thread::sleep(Duration::from_millis(20));
         }
     };
+    let worker_tokens = target.path("worker-tokens");
+    let assert_environment = |gateway: bool| {
+        let expected = if gateway { "baseheaders\n" } else { "\n" };
+        assert_eq!(wait_for(&environment), expected);
+        if cfg!(target_os = "linux") {
+            let expected = if gateway { "1\n" } else { "0\n" };
+            assert_eq!(std::fs::read_to_string(&worker_tokens).unwrap(), expected);
+        }
+    };
     let first_run = run();
     let deadline = Instant::now() + Duration::from_secs(5);
     loop {
@@ -88,7 +100,7 @@ fn background_gateway_uses_the_launch_directory_and_the_destinations_settings() 
         );
         std::thread::sleep(Duration::from_millis(25));
     }
-    assert_eq!(wait_for(&environment), "\n");
+    assert_environment(false);
     let logs = command(&origin.0).args(["logs", id]).output().unwrap();
     assert!(
         text(&logs)
@@ -121,12 +133,12 @@ fn background_gateway_uses_the_launch_directory_and_the_destinations_settings() 
     let same_directory = respawn(&target.0, OsStr::new("shell fixture gateway"));
     assert_ne!(same_directory, first_run);
     prompt(&same_directory, "/color blue");
-    assert_eq!(wait_for(&environment), "xxx\n");
+    assert_environment(true);
 
     let alternate = format!("alternate fixture gateway {}", "x".repeat(32_768));
     let mismatched = respawn(&target.0, OsStr::new(&alternate));
     prompt(&mismatched, "Check the mismatched gateway.");
-    assert_eq!(wait_for(&environment), "\n");
+    assert_environment(false);
     let result: Value =
         serde_json::from_str(&wait_for(&mismatched.join("last-result.json"))).unwrap();
     assert_eq!(result["missingGateway"], true);
@@ -143,10 +155,10 @@ fn background_gateway_uses_the_launch_directory_and_the_destinations_settings() 
     release();
     let restarted = respawn(&target.0, OsStr::new(&alternate));
     prompt(&restarted, "/color red");
-    assert_eq!(wait_for(&environment), "xxx\n");
+    assert_environment(true);
     let compared = respawn(&target.0, OsStr::new(&alternate));
     prompt(&compared, "/color green");
-    assert_eq!(wait_for(&environment), "xxx\n");
+    assert_environment(true);
 
     settings["env"] = json!({
         "ANTHROPIC_BASE_URL": "workspace fixture gateway",
@@ -156,7 +168,7 @@ fn background_gateway_uses_the_launch_directory_and_the_destinations_settings() 
     let configured = respawn(&target.0, OsStr::new("shell fixture gateway"));
     assert_ne!(configured, compared);
     prompt(&configured, "Check the workspace gateway.");
-    assert_eq!(wait_for(&environment), "\n");
+    assert_environment(false);
     let result: Value =
         serde_json::from_str(&wait_for(&configured.join("last-result.json"))).unwrap();
     assert_eq!(result["failed"], true);
@@ -167,7 +179,7 @@ fn background_gateway_uses_the_launch_directory_and_the_destinations_settings() 
         OsStr::from_bytes(b"invalid-fixture-gateway-\xff"),
     );
     prompt(&unreadable, "/color blue");
-    assert_eq!(wait_for(&environment), "\n");
+    assert_environment(false);
     let daemon = std::fs::read_dir(state.path("noa-code/background-daemon"))
         .unwrap()
         .next()

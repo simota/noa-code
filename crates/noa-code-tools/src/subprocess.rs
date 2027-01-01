@@ -159,8 +159,6 @@ fn is_always_scrubbed_name(key: &str) -> bool {
         || matches!(
             key,
             "CLAUDE_CONFIG_DIR"
-                | "ANTHROPIC_AUTH_TOKEN"
-                | "CLAUDE_CODE_OAUTH_TOKEN"
                 | "CLAUDE_CODE_OAUTH_REFRESH_TOKEN"
                 | "AWS_ACCESS_KEY_ID"
                 | "AWS_SECRET_ACCESS_KEY"

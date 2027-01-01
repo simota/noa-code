@@ -166,6 +166,7 @@ impl Helper {
 
     async fn execute(&self) -> io::Result<HeaderMap> {
         let mut command = Command::new("/bin/sh");
+        noa_code_core::withhold_provider_credentials(command.as_std_mut());
         command
             .args(["-c", &self.command])
             .current_dir(&self.cwd)

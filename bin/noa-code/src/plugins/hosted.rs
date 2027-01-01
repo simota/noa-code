@@ -161,6 +161,7 @@ async fn run_headers_helper(
         .ok_or("Cannot locate the configuration directory for marketplace headersHelper")?;
     let run = async {
         let mut cmd = Command::new("/bin/sh");
+        noa_code_core::withhold_provider_credentials(cmd.as_std_mut());
         cmd.args(["-c", raw_command])
             .current_dir(&directory)
             .stdin(Stdio::null())

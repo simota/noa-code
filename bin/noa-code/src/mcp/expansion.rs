@@ -72,9 +72,7 @@ pub(super) fn withheld_from_remote_servers(variable: &str) -> bool {
     PROVIDER_CREDENTIAL_ENV.contains(&variable)
         || matches!(
             variable,
-            "ANTHROPIC_AUTH_TOKEN"
-                | "ANTHROPIC_CUSTOM_HEADERS"
-                | "CLAUDE_CODE_OAUTH_TOKEN"
+            "ANTHROPIC_CUSTOM_HEADERS"
                 | "AWS_ACCESS_KEY_ID"
                 | "AWS_SECRET_ACCESS_KEY"
                 | "AWS_SESSION_TOKEN"

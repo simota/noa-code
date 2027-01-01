@@ -195,6 +195,7 @@ async fn run_command(spec: &CommandSourceSpec) -> Result<PathBuf, String> {
     let home = std::env::home_dir().ok_or("Cannot locate the user's home directory")?;
     let run = async {
         let mut command = Command::new("/bin/sh");
+        noa_code_core::withhold_provider_credentials(command.as_std_mut());
         command
             .args(["-c", &spec.command])
             .current_dir(&home)
