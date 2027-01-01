@@ -43,8 +43,7 @@ pub use sandbox_settings::{SandboxControl, SandboxSettings};
 use tool_options::ToolOptions;
 pub(crate) use tool_options::default_glob_timeout;
 pub use tool_options::{
-    clamp_bash_output_max_chars, parse_bash_max_output_length, parse_env_truthy,
-    parse_glob_timeout_seconds,
+    clamp_bash_output_max_chars, parse_bash_max_output_length, parse_glob_timeout_seconds,
 };
 pub use updates::{
     ListedPermissionRule, PermissionDestination, PermissionOperation, PermissionRuleSource,

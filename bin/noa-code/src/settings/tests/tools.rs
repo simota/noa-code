@@ -611,6 +611,27 @@ fn experimental_betas_switch_accepts_every_enabled_word() {
 }
 
 #[test]
+fn startup_failure_results_can_be_switched_off_in_settings() {
+    let workspace = noa_code_tools::tempdir().unwrap();
+    let cwd = workspace.path();
+    for (value, enabled) in [("on", true), ("0", false)] {
+        let explicit = read_override(OsStr::new(
+            &serde_json::json!({"env":{"CLAUDE_CODE_STARTUP_FAILURE_RESULTS":value}}).to_string(),
+        ))
+        .unwrap();
+        let settings = Settings::load_with_managed(
+            cwd,
+            None,
+            InstructionSources::default(),
+            Some(explicit),
+            &cwd.join("managed"),
+        )
+        .unwrap();
+        assert_eq!(settings.startup_failure_results(), enabled, "{value}");
+    }
+}
+
+#[test]
 fn any_nonempty_nonessential_traffic_value_also_stops_plugin_updates() {
     let workspace = noa_code_tools::tempdir().unwrap();
     let cwd = workspace.path();

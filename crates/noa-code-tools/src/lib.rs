@@ -67,8 +67,8 @@ pub use permissions::{
     ManagedMonitorNetwork, PermissionDestination, PermissionOperation, PermissionRuleSource,
     PermissionRules, PermissionUpdate, RuleBehavior, SandboxControl, SandboxSettings,
     SkillMarketplacePolicy, SkillPermissions, WebTool, WorktreePaths, active_skill_hooks,
-    clamp_bash_output_max_chars, parse_bash_max_output_length, parse_env_truthy,
-    parse_glob_timeout_seconds, skill_permits_tool, with_skill_permissions,
+    clamp_bash_output_max_chars, parse_bash_max_output_length, parse_glob_timeout_seconds,
+    skill_permits_tool, with_skill_permissions,
 };
 pub use plan::{PlanAction, PlanDraft, PlanFile, PlanTool};
 pub use powershell::{PowerShell, find_pwsh};

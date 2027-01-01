@@ -1,6 +1,7 @@
 use crate::support::cli::noa_code_command;
 use crate::support::cli::text;
 use crate::support::fake_anthropic::FakeAnthropic;
+use crate::support::replies::bash_batch;
 use crate::support::replies::reply;
 use crate::support::replies::tool_batch;
 use crate::support::workspace::Workspace;
@@ -320,4 +321,37 @@ fn shell_mode_responds_with_the_recorded_output_after_the_local_command() {
     let saved = noa_code_agent::Session::read(&transcript).unwrap();
     assert_eq!(saved.messages.len(), 4);
     assert_eq!(saved.task_inputs.len(), 2);
+}
+
+#[test]
+fn bash_returns_to_the_project_directory_when_the_option_is_on() {
+    let option = "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR";
+    for (process, settings) in [("on", json!({})), ("off", json!({"env":{option:"on"}}))] {
+        let workspace = Workspace::new();
+        std::fs::create_dir(workspace.path("inner-directory")).unwrap();
+        let server = FakeAnthropic::serving(vec![
+            bash_batch(&[("enter", "cd inner-directory")]),
+            bash_batch(&[("where", "pwd")]),
+            reply("Done.", "end_turn"),
+        ]);
+        let output = noa_code_command(Some(&server), None)
+            .current_dir(&workspace.0)
+            .env("XDG_STATE_HOME", &workspace.0)
+            .env(option, process)
+            .args(["-p", "--permission-mode", "bypassPermissions", "--settings"])
+            .arg(settings.to_string())
+            .arg("Run the fixture commands.")
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{:?}", text(&output));
+        let result = server.requests()[2]["messages"]
+            .as_array()
+            .unwrap()
+            .last()
+            .unwrap()
+            .to_string();
+        assert!(result.contains("exit: 0"), "{process}: {result}");
+        assert!(!result.contains("inner-directory"), "{process}: {result}");
+    }
 }
