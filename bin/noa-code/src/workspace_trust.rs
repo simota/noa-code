@@ -60,7 +60,7 @@ pub(crate) fn trust_background_workspace(cwd: &Path, explicitly_trusted: bool) -
         io::stderr().flush()?;
         let mut answer = String::new();
         tui::read_terminal_line(&io::stdin(), &mut answer)?;
-        if !matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes") {
+        if !crate::tui::typed_yes(&answer) {
             return Err(io::Error::other("Workspace not trusted."));
         }
     }

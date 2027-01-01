@@ -89,7 +89,7 @@ pub(crate) fn add_directory(
             (read_terminal_line(&stdin, &mut reply)? != 0).then_some(reply)
         };
         match reply.as_deref().map(str::trim) {
-            Some("yes") => None,
+            Some(reply) if super::typed_yes(reply) => None,
             Some("remember") if local_settings.is_some() => local_settings,
             _ => {
                 print!("Directory addition cancelled.{end}");

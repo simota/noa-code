@@ -507,7 +507,7 @@ pub(super) fn prompt_project_choice(target: &str, rich: bool) -> ProjectDecision
         let answer = crate::terminal_reply(&stdin, rich);
         reporter.report(AgentState::Working("Starting MCP servers"));
         match answer.ok().flatten().as_deref().map(str::trim) {
-            Some("yes" | "y") => ProjectDecision::AllowOnce,
+            Some(reply) if crate::tui::typed_yes(reply) => ProjectDecision::AllowOnce,
             Some("always") => ProjectDecision::Remember(true),
             Some("no" | "n") => ProjectDecision::Remember(false),
             _ => ProjectDecision::Skip,

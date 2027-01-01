@@ -955,10 +955,7 @@ fn select_project(inventory: &Inventory, input: &mut impl BufRead) -> io::Result
 
 fn confirm(prompt: &str, input: &mut impl BufRead) -> io::Result<bool> {
     let choice = answer(&format!("{prompt} [y/N]"), input)?;
-    Ok(matches!(
-        choice.trim().to_ascii_lowercase().as_str(),
-        "y" | "yes"
-    ))
+    Ok(crate::tui::typed_yes(&choice))
 }
 
 fn answer(prompt: &str, input: &mut impl BufRead) -> io::Result<String> {

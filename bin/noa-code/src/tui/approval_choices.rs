@@ -98,12 +98,8 @@ pub(crate) fn denied_and_ending_turn() -> bool {
         .unwrap_or_default()
 }
 
-fn denies(reply: &str) -> bool {
-    reply.eq_ignore_ascii_case("no") || reply.eq_ignore_ascii_case("n")
-}
-
 pub(crate) fn record_typed_reply(reply: &str) {
-    if denies(reply.trim()) {
+    if super::typed_no(reply) {
         record_decision(true, None);
     }
 }
@@ -178,7 +174,7 @@ impl Options {
 
     fn typed_verb(self, reply: &str) -> &'static str {
         let reply = reply.trim();
-        if denies(reply) {
+        if super::typed_no(reply) {
             return "deny";
         }
         self.choices()

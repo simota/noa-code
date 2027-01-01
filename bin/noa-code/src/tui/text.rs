@@ -123,6 +123,36 @@ pub(crate) fn safe_line(text: &str) -> String {
     safe_text(text).replace(['\n', '\t'], " ")
 }
 
+pub(crate) fn typed_yes(reply: &str) -> bool {
+    let reply = reply.trim();
+    reply.eq_ignore_ascii_case("y") || reply.eq_ignore_ascii_case("yes")
+}
+
+pub(crate) fn typed_no(reply: &str) -> bool {
+    let reply = reply.trim();
+    reply.eq_ignore_ascii_case("n") || reply.eq_ignore_ascii_case("no")
+}
+
+#[test]
+fn only_y_and_yes_in_any_case_approve() {
+    for reply in ["y", "Y", "yes", "YES", " Yes\n"] {
+        assert!(typed_yes(reply), "{reply:?}");
+    }
+    for reply in [
+        "",
+        "n",
+        "no",
+        "ye",
+        "yep",
+        "yes please",
+        "auto",
+        "true",
+        "1",
+    ] {
+        assert!(!typed_yes(reply), "{reply:?}");
+    }
+}
+
 pub(crate) fn one_line(text: &str) -> String {
     safe_text(text)
         .split_whitespace()

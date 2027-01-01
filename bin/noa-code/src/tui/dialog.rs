@@ -122,10 +122,7 @@ pub(crate) async fn confirm_peer_delivery(
             },
             None => read.await?,
         };
-        Ok(Some(matches!(
-            answer.as_deref().map(str::trim),
-            Some("yes" | "y")
-        )))
+        Ok(Some(answer.as_deref().is_some_and(super::typed_yes)))
     })
     .await
 }
@@ -426,7 +423,7 @@ pub(crate) fn read_timed_approval(
         )),
     )?;
     Ok(match answer {
-        Some(EditorInput::Draft(draft, _)) => Some(draft.text.trim() == "yes"),
+        Some(EditorInput::Draft(draft, _)) => Some(super::typed_yes(&draft.text)),
         Some(EditorInput::DeadlineElapsed) => None,
         None => Some(false),
         _ => unreachable!("approval reply cannot send task composer input"),

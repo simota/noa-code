@@ -54,7 +54,7 @@ pub(crate) fn confirm_code_mode(rich: bool) -> io::Result<bool> {
     io::stderr().flush()?;
     let mut answer = String::new();
     read_terminal_line(&io::stdin(), &mut answer)?;
-    Ok(answer.trim() == "yes")
+    Ok(super::typed_yes(&answer))
 }
 
 pub(crate) fn confirm_development_channels(
@@ -128,6 +128,5 @@ pub(crate) fn confirm_workspace(
         output.flush()?;
     }
     let mut answer = String::new();
-    Ok((read_terminal_line(&io::stdin(), &mut answer)? != 0)
-        .then(|| matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes")))
+    Ok((read_terminal_line(&io::stdin(), &mut answer)? != 0).then(|| super::typed_yes(&answer)))
 }

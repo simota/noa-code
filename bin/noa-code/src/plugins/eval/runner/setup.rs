@@ -56,7 +56,7 @@ pub(super) fn confirm_trust(options: &Arguments, root: &Path) -> Result<(), Stri
     io::stdin()
         .read_line(&mut answer)
         .map_err(|error| error.to_string())?;
-    if !matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes") {
+    if !crate::tui::typed_yes(&answer) {
         return Err("The plugin directory was not trusted".into());
     }
     Ok(())

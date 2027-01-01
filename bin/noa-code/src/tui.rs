@@ -166,7 +166,7 @@ pub(crate) use task::{SkillShellFailure, expanded_skill_names};
 #[cfg(any(target_os = "macos", test))]
 use terminal_command::terminal_command_output;
 use terminal_events as event;
-pub(crate) use text::{OPEN_PROGRAM, colors_enabled, in_tmux, one_line};
+pub(crate) use text::{OPEN_PROGRAM, colors_enabled, in_tmux, one_line, typed_no, typed_yes};
 pub(crate) use text::{
     available, clip_with_ellipsis, label, location, result_location, safe_line, safe_text,
 };
