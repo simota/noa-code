@@ -306,7 +306,7 @@ pub(super) async fn invoke(cwd: &Path, args: &[&OsStr], action: &str) -> Result<
         .and_then(|value| value.parse().ok())
         .filter(|value| *value > 0)
         .unwrap_or(120_000);
-    let mut command = Command::new("git");
+    let mut command = Command::from(noa_code_core::credential_free_command("git"));
     command
         .current_dir(cwd)
         .args([

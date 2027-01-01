@@ -1,9 +1,12 @@
 use crate::support::cli::noa_code_command;
 use crate::support::cli::text;
+use crate::support::fake_anthropic::FakeAnthropic;
 use crate::support::workspace::Workspace;
 use serde_json::json;
+use std::io::Write;
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 const CREDENTIALS: [&str; 10] = [
     "ANTHROPIC_AUTH_TOKEN",
@@ -128,4 +131,53 @@ fn plugin_source_commands_start_without_provider_credentials() {
     std::fs::write(&registry, known.to_string()).unwrap();
     let updated = run(&["plugin", "marketplace", "update", "market"]);
     assert_withheld(&hosted, &format!("{:?}", text(&updated)));
+}
+
+#[test]
+fn git_starts_without_provider_credentials() {
+    let workspace = Workspace::new();
+    let project = Workspace::new();
+    project.init_git();
+    std::fs::write(project.path("new.txt"), "content\n").unwrap();
+    let shims = workspace.path("shims");
+    std::fs::create_dir(&shims).unwrap();
+    let path = std::env::var("PATH").unwrap();
+    let capture = workspace.path("git.env");
+    let shim = shims.join("git");
+    std::fs::write(
+        &shim,
+        format!(
+            "#!/bin/sh\nenv >> '{}'\nPATH='{path}' exec git \"$@\"\n",
+            capture.display()
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&shim, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let server = FakeAnthropic::answering(&["The answer."]);
+    let mut child = noa_code_command(Some(&server), None)
+        .current_dir(&project.0)
+        .env("CLAUDE_CONFIG_DIR", workspace.path("config"))
+        .env("XDG_STATE_HOME", &workspace.0)
+        .env("PATH", format!("{}:{path}", shims.display()))
+        .env("NOA_FIXTURE_LABEL", "ordinary-label")
+        .env("OPENAI_API_KEY", "credential-fixture")
+        .args(["repl", "--plain", "--trust-project-instructions"])
+        .args(["--model", "haiku"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"question\n/diff\n")
+        .unwrap();
+    let output = child.wait_with_output().unwrap();
+    let (stdout, stderr) = text(&output);
+    assert!(stdout.contains("+content"), "{stdout}{stderr}");
+    assert_withheld(&capture, &stderr);
+    let environment = std::fs::read_to_string(capture).unwrap();
+    assert!(!environment.contains("ANTHROPIC_API_KEY="));
 }

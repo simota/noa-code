@@ -36,7 +36,7 @@ impl Launcher {
         {
             return Ok(Self::Iterm(id.to_owned()));
         }
-        let status = checked_output(Command::new("tmux").arg("-V"), "checking tmux").await;
+        let status = checked_output(tmux().arg("-V"), "checking tmux").await;
         match status {
             Err(error) if error.kind() == io::ErrorKind::NotFound => Err(io::Error::new(
                 io::ErrorKind::NotFound,
@@ -115,7 +115,7 @@ async fn open_tmux(checkout: &Path, command: &OsStr) -> io::Result<()> {
             }
         }
         checked_output(
-            Command::new("tmux")
+            tmux()
                 .current_dir(checkout)
                 .args(["switch-client", "-t", &target]),
             "switching to the tmux worktree session",
@@ -201,13 +201,15 @@ fn quote(shell: &mut Vec<u8>, argument: &OsStr) {
     shell.push(b'\'');
 }
 
+fn tmux() -> Command {
+    Command::from(noa_code_core::credential_free_command("tmux"))
+}
+
 async fn has_session(target: &str) -> io::Result<bool> {
-    Ok(
-        output(Command::new("tmux").args(["has-session", "-t", target]))
-            .await?
-            .status
-            .success(),
-    )
+    Ok(output(tmux().args(["has-session", "-t", target]))
+        .await?
+        .status
+        .success())
 }
 
 async fn output(command: &mut Command) -> io::Result<std::process::Output> {

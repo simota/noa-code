@@ -1,7 +1,7 @@
 use std::fs;
 use std::io::{self, IsTerminal};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use crate::settings::{DirectorySettings, InstructionSettings};
 
@@ -126,7 +126,7 @@ fn edit(path: &Path, workspace: &Path, rich: bool) -> io::Result<()> {
 fn open_folder(folder: &Path) -> io::Result<()> {
     fs::create_dir_all(folder)?;
     let absolute = folder.canonicalize()?;
-    let status = Command::new(super::OPEN_PROGRAM)
+    let status = noa_code_core::credential_free_command(super::OPEN_PROGRAM)
         .arg(&absolute)
         .stdin(Stdio::null())
         .status()?;

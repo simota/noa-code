@@ -4,7 +4,7 @@ use std::io::{self, ErrorKind, Read};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
+use std::process::{Output, Stdio};
 
 use noa_code_core::file_lock::{FileLock, INHERITED_LOCK_GRACE};
 use noa_code_core::read_path::open_canonical_regular_file;
@@ -248,7 +248,7 @@ pub(crate) fn repository_worktree(cwd: &Path) -> Option<&Path> {
 }
 
 fn git(cwd: &Path, args: &[&str]) -> io::Result<Output> {
-    Command::new("git")
+    noa_code_core::credential_free_command("git")
         .current_dir(cwd)
         .args(["--no-optional-locks", "-c", "core.fsmonitor=false"])
         .args(args)

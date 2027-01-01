@@ -1,7 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::{LazyLock, Mutex};
 
 use serde_json::{Value, json};
@@ -210,7 +209,7 @@ fn release_repo_was_shared(root: &Path, start_generation: u64) -> bool {
 }
 
 fn git_root(cwd: &Path) -> Option<PathBuf> {
-    let output = Command::new("git")
+    let output = noa_code_core::credential_free_command("git")
         .arg("-C")
         .arg(cwd)
         .args(["rev-parse", "--show-toplevel"])
@@ -225,7 +224,7 @@ fn git_root(cwd: &Path) -> Option<PathBuf> {
 }
 
 fn snapshot_repo(root: &Path) -> Result<BTreeMap<PathBuf, FileSnapshot>, ()> {
-    let output = Command::new("git")
+    let output = noa_code_core::credential_free_command("git")
         .arg("-C")
         .arg(root)
         .args([
@@ -305,7 +304,7 @@ fn read_text_capped(path: &Path) -> Option<String> {
 
 fn git_head_exists(root: &Path, rel: &Path) -> bool {
     let spec = format!("HEAD:{}", rel.to_string_lossy());
-    Command::new("git")
+    noa_code_core::credential_free_command("git")
         .arg("-C")
         .arg(root)
         .args(["cat-file", "-e", &spec])
@@ -315,7 +314,7 @@ fn git_head_exists(root: &Path, rel: &Path) -> bool {
 
 fn git_head_text(root: &Path, rel: &Path) -> Option<String> {
     let spec = format!("HEAD:{}", rel.to_string_lossy());
-    let output = Command::new("git")
+    let output = noa_code_core::credential_free_command("git")
         .arg("-C")
         .arg(root)
         .args(["show", &spec])
@@ -368,6 +367,8 @@ fn moves_working_tree(command: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::process::Command;
+
     use super::*;
 
     fn git(dir: &Path, args: &[&str]) {

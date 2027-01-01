@@ -324,13 +324,15 @@ impl Field<'_> {
 }
 
 pub(in crate::mcp) fn open_url(url: &str) {
-    match tokio::process::Command::new(crate::tui::OPEN_PROGRAM)
-        .arg(url)
-        .env_remove("MCP_CLIENT_SECRET")
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
+    match tokio::process::Command::from(noa_code_core::credential_free_command(
+        crate::tui::OPEN_PROGRAM,
+    ))
+    .arg(url)
+    .env_remove("MCP_CLIENT_SECRET")
+    .stdin(Stdio::null())
+    .stdout(Stdio::null())
+    .stderr(Stdio::null())
+    .spawn()
     {
         Ok(mut child) => {
             tokio::spawn(async move {

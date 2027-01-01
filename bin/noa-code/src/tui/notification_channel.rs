@@ -45,7 +45,7 @@ impl NotificationChannel {
         }
         let output = tokio::time::timeout(
             Duration::from_millis(300),
-            tokio::process::Command::new("tmux")
+            tokio::process::Command::from(noa_code_core::credential_free_command("tmux"))
                 .args([
                     "display-message",
                     "-p",

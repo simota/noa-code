@@ -1,7 +1,6 @@
 use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use clap::Args;
 use noa_code_agent::InstructionSources;
@@ -184,7 +183,7 @@ for await (const line of createInterface({ input: process.stdin })) {
 "#;
 
 fn git_config(cwd: &Path, key: &str) -> Option<String> {
-    let result = Command::new("git")
+    let result = noa_code_core::credential_free_command("git")
         .current_dir(cwd)
         .args(["config", "--get", key])
         .output()

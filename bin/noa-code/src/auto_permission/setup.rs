@@ -387,7 +387,7 @@ fn remote_name(text: &str) -> Option<String> {
 async fn remotes(directory: &Path) -> Vec<String> {
     let output = tokio::time::timeout(
         Duration::from_secs(2),
-        tokio::process::Command::new("git")
+        tokio::process::Command::from(noa_code_core::credential_free_command("git"))
             .args([
                 "config",
                 "--local",

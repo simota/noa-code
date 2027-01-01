@@ -12,7 +12,7 @@ pub(super) fn report(program: &str, manual: bool, tmux: bool) -> Option<String> 
     let locale = std::env::var("LC_TERMINAL").unwrap_or_default();
     let pane = std::env::var("TMUX_PANE").unwrap_or_default();
     let client = (tmux && !manual)
-        .then(|| tmux_client(&|| Command::new("tmux"), &pane))
+        .then(|| tmux_client(&|| noa_code_core::credential_free_command("tmux"), &pane))
         .flatten();
     is_iterm(program, &locale, client.as_deref()).then(|| {
         if manual {

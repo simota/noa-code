@@ -222,7 +222,7 @@ fn send(program: &str, args: &[&str], text: &str) -> bool {
         return false;
     }
     let deadline = Instant::now() + TIMEOUT;
-    let Ok(mut child) = Command::new(program)
+    let Ok(mut child) = noa_code_core::credential_free_command(program)
         .args(args)
         .stdin(reader)
         .stdout(Stdio::null())

@@ -3,7 +3,7 @@ use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
 pub(crate) fn git(cwd: &Path) -> Command {
-    let mut command = Command::new("git");
+    let mut command = noa_code_core::credential_free_command("git");
     command.current_dir(cwd).stdin(Stdio::null());
     for key in [
         "GIT_DIR",

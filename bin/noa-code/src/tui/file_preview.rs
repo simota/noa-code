@@ -183,6 +183,7 @@ pub(super) fn reveal_file(path: &Path) -> io::Result<()> {
 }
 
 fn launch(mut command: Command) -> io::Result<()> {
+    noa_code_core::withhold_provider_credentials(command.as_std_mut());
     let mut child = command
         .env_remove("MCP_CLIENT_SECRET")
         .stdin(Stdio::null())

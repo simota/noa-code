@@ -258,13 +258,17 @@ impl Pane {
         (team, member_id, name, cwd): (&Path, &str, &str, &Path),
     ) -> io::Result<Self> {
         Self::with_endpoint(program, team, member_id, name, || {
-            let mut command = Command::new(program);
+            let mut command = noa_code_core::credential_free_command(program);
             command.current_dir(cwd);
             let detached = target.is_none();
             let existing_session = detached
-                && run(Command::new(program).args(["has-session", "-t", &format!("={session}")]))?
-                    .status
-                    .success();
+                && run(noa_code_core::credential_free_command(program).args([
+                    "has-session",
+                    "-t",
+                    &format!("={session}"),
+                ]))?
+                .status
+                .success();
             if detached && !existing_session {
                 command.args(["new-session", "-d", "-s", session]);
             } else {
@@ -433,7 +437,11 @@ impl Drop for Pane {
         }
         match &self.target {
             Target::Tmux(_) => {
-                let _ = run(Command::new(&self.program).args(["kill-pane", "-t", &self.id]));
+                let _ = run(noa_code_core::credential_free_command(&self.program).args([
+                    "kill-pane",
+                    "-t",
+                    &self.id,
+                ]));
             }
             Target::Iterm2(_launcher) => {
                 let result = iterm_command(&self.program, "close", &self.id)
