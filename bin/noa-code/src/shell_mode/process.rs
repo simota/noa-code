@@ -255,20 +255,11 @@ impl Runner {
             .try_clone()?;
         let mut command = crate::process_wrapper::tokio_command(&std::env::current_exe()?)?;
         process.configure_worker_environment(&mut command);
+        noa_code_core::withhold_provider_credentials(command.as_std_mut());
         let child = command
             .arg("bash-process-worker")
             .arg(directory.path())
             .process_group(0)
-            .env_remove("ANTHROPIC_API_KEY")
-            .env_remove("CLAUDE_CODE_SESSION_ACCESS_TOKEN")
-            .env_remove("AWS_BEARER_TOKEN_BEDROCK")
-            .env_remove("ANTHROPIC_AWS_API_KEY")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN_FILE")
-            .env_remove("ANTHROPIC_FOUNDRY_API_KEY")
-            .env_remove("ANTHROPIC_FOUNDRY_AUTH_TOKEN")
-            .env_remove("OPENAI_API_KEY")
-            .env_remove("TYPESAFE_API_KEY")
             .stdin(Stdio::piped())
             .stdout(output)
             .stderr(diagnostics)

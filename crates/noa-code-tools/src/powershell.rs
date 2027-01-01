@@ -164,20 +164,13 @@ impl Tool for PowerShell {
             .unwrap_or(Duration::from_secs(BASH_DEFAULT_TIMEOUT_SECS));
         let max_output_chars = self.rules.bash_output_max_chars();
         let mut command = Command::new(&pwsh);
+        noa_code_core::withhold_provider_credentials(command.as_std_mut());
         command
             .args(["-NoProfile", "-NonInteractive", "-Command", &args.command])
             .current_dir(&cx.cwd)
             .process_group(0)
             .env("CLAUDECODE", "1")
             .env("CLAUDE_CODE_CHILD_SESSION", "1")
-            .env_remove("ANTHROPIC_API_KEY")
-            .env_remove("CLAUDE_CODE_SESSION_ACCESS_TOKEN")
-            .env_remove("AWS_BEARER_TOKEN_BEDROCK")
-            .env_remove("ANTHROPIC_AWS_API_KEY")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN_FILE")
-            .env_remove("OPENAI_API_KEY")
-            .env_remove("TYPESAFE_API_KEY")
             .env_remove("BASH_ENV")
             .env_remove("ENV")
             .env_remove(hooks::SHELL_ENV_FILE)

@@ -7,20 +7,6 @@ use tokio::sync::watch;
 
 const CAPTURE_TIMEOUT: Duration = Duration::from_secs(10);
 
-const HIDDEN_ENVIRONMENT: [&str; 11] = [
-    "ANTHROPIC_API_KEY",
-    "CLAUDE_CODE_SESSION_ACCESS_TOKEN",
-    "AWS_BEARER_TOKEN_BEDROCK",
-    "ANTHROPIC_AWS_API_KEY",
-    "ANTHROPIC_IDENTITY_TOKEN",
-    "ANTHROPIC_IDENTITY_TOKEN_FILE",
-    "OPENAI_API_KEY",
-    "TYPESAFE_API_KEY",
-    "BASH_ENV",
-    "ENV",
-    crate::hooks::SHELL_ENV_FILE,
-];
-
 const BASH_PROBE: &str = r#"exec 9>"$2" || exit
 . "$1" </dev/null >/dev/null 2>&1
 {
@@ -117,7 +103,8 @@ async fn capture(home: &Path, shell: SnapshotShell) -> Arc<[u8]> {
         crate::subprocess::apply_env_scrub(&mut command);
     }
     command.envs(shell.environment);
-    for name in HIDDEN_ENVIRONMENT {
+    noa_code_core::withhold_provider_credentials(command.as_std_mut());
+    for name in ["BASH_ENV", "ENV", crate::hooks::SHELL_ENV_FILE] {
         command.env_remove(name);
     }
     let child = command

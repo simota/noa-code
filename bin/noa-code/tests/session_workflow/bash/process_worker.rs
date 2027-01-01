@@ -19,6 +19,8 @@ fn bash_process_worker_runs_with_the_original_sandbox_and_environment() {
          test -z \"${ANTHROPIC_AWS_API_KEY:-}\" && \
          test -z \"${ANTHROPIC_IDENTITY_TOKEN:-}\" && \
          test -z \"${ANTHROPIC_IDENTITY_TOKEN_FILE:-}\" && \
+         test -z \"${ANTHROPIC_FOUNDRY_API_KEY:-}\" && \
+         test -z \"${ANTHROPIC_FOUNDRY_AUTH_TOKEN:-}\" && \
          printf '%s-%s' \"$NOA_FIXTURE_PREFIX\" \"$NOA_FIXTURE_SUFFIX\" | tee inside; \
          touch ../noa-sandbox-denied",
     );

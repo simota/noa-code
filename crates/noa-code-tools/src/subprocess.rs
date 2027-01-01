@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::sync::RwLock;
 
+use noa_code_core::PROVIDER_CREDENTIAL_ENV;
 use serde_json::Value;
 
 static SHELL_PREFIX_OVERRIDE: RwLock<Option<Option<String>>> = RwLock::new(None);
@@ -154,29 +155,20 @@ fn strip_url_userinfo(value: &str) -> Option<String> {
 }
 
 fn is_always_scrubbed_name(key: &str) -> bool {
-    matches!(
-        key,
-        "CLAUDE_CONFIG_DIR"
-            | "ANTHROPIC_API_KEY"
-            | "ANTHROPIC_AUTH_TOKEN"
-            | "ANTHROPIC_AWS_API_KEY"
-            | "ANTHROPIC_IDENTITY_TOKEN"
-            | "ANTHROPIC_IDENTITY_TOKEN_FILE"
-            | "ANTHROPIC_FOUNDRY_API_KEY"
-            | "ANTHROPIC_FOUNDRY_AUTH_TOKEN"
-            | "CLAUDE_CODE_SESSION_ACCESS_TOKEN"
-            | "CLAUDE_CODE_OAUTH_TOKEN"
-            | "CLAUDE_CODE_OAUTH_REFRESH_TOKEN"
-            | "AWS_ACCESS_KEY_ID"
-            | "AWS_SECRET_ACCESS_KEY"
-            | "AWS_SESSION_TOKEN"
-            | "AWS_SECURITY_TOKEN"
-            | "AWS_BEARER_TOKEN_BEDROCK"
-            | "OPENAI_API_KEY"
-            | "TYPESAFE_API_KEY"
-            | "GOOGLE_APPLICATION_CREDENTIALS"
-            | "AZURE_CLIENT_SECRET"
-    )
+    PROVIDER_CREDENTIAL_ENV.contains(&key)
+        || matches!(
+            key,
+            "CLAUDE_CONFIG_DIR"
+                | "ANTHROPIC_AUTH_TOKEN"
+                | "CLAUDE_CODE_OAUTH_TOKEN"
+                | "CLAUDE_CODE_OAUTH_REFRESH_TOKEN"
+                | "AWS_ACCESS_KEY_ID"
+                | "AWS_SECRET_ACCESS_KEY"
+                | "AWS_SESSION_TOKEN"
+                | "AWS_SECURITY_TOKEN"
+                | "GOOGLE_APPLICATION_CREDENTIALS"
+                | "AZURE_CLIENT_SECRET"
+        )
 }
 
 fn looks_like_credential_name(key: &str) -> bool {

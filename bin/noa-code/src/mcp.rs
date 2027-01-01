@@ -73,7 +73,7 @@ use connector::{RemoteKind, expanded_headers, remote_kind};
 #[cfg(test)]
 use definition::PluginServer;
 use definition::{ConnectionEndpoint, Declaration, Definition, ProjectBlock};
-use expansion::{covered_remote_variable, expand, expand_environment};
+use expansion::{expand, expand_environment, withheld_from_remote_servers};
 pub(crate) use explicit_servers::ExplicitServers;
 pub(crate) use instructions::project_instructions;
 pub(crate) use menu::SlashCommand;

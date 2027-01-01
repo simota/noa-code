@@ -13,6 +13,7 @@ mod message;
 mod model_client;
 mod model_error;
 pub mod network;
+mod provider_credentials;
 pub mod read_path;
 mod request;
 pub mod sse;
@@ -32,6 +33,7 @@ pub use message::{
 };
 pub use model_client::{LocalCompaction, ModelClient, ModelUpdate, TurnEffort};
 pub use model_error::ModelError;
+pub use provider_credentials::{PROVIDER_CREDENTIAL_ENV, withhold_provider_credentials};
 pub use request::{PromptCache, Request, Response, StopReason, ToolSearchCatalog};
 pub use temp_dir::{
     effective_internal_temp_root, internal_temp_dir, internal_temp_dir_for, sandbox_temp_dir_for,

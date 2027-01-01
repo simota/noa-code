@@ -119,20 +119,12 @@ impl Connection {
             "uri": root.as_str(),
             "name": folder.file_name().unwrap_or(folder.as_os_str()).to_string_lossy(),
         });
-        let mut child = Command::new(&config.command)
+        let mut server = Command::new(&config.command);
+        noa_code_core::withhold_provider_credentials(server.as_std_mut());
+        let mut child = server
             .current_dir(folder)
             .args(&config.args)
-            .env_remove("ANTHROPIC_API_KEY")
-            .env_remove("CLAUDE_CODE_SESSION_ACCESS_TOKEN")
-            .env_remove("AWS_BEARER_TOKEN_BEDROCK")
-            .env_remove("ANTHROPIC_AWS_API_KEY")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN_FILE")
-            .env_remove("ANTHROPIC_FOUNDRY_API_KEY")
-            .env_remove("ANTHROPIC_FOUNDRY_AUTH_TOKEN")
             .env_remove("CLAUDE_CODE_OAUTH_TOKEN")
-            .env_remove("OPENAI_API_KEY")
-            .env_remove("TYPESAFE_API_KEY")
             .env_remove("BASH_ENV")
             .env_remove("ENV")
             .envs(&config.env)

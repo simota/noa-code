@@ -51,6 +51,8 @@ pub(super) fn bash_process_fixture_observed(
         .env("ANTHROPIC_AWS_API_KEY", "aws-workspace-key-fixture")
         .env("ANTHROPIC_IDENTITY_TOKEN", "oidc-identity-fixture")
         .env("ANTHROPIC_IDENTITY_TOKEN_FILE", "oidc-path-fixture")
+        .env("ANTHROPIC_FOUNDRY_API_KEY", "foundry-key-fixture")
+        .env("ANTHROPIC_FOUNDRY_AUTH_TOKEN", "foundry-token-fixture")
         .args(["bash-process-worker", directory.to_str().unwrap()])
         .stdin(Stdio::piped())
         .stdout(std::fs::File::create(bash_fixture_output(state, id)).unwrap())

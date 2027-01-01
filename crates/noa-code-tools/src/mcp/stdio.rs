@@ -191,16 +191,9 @@ impl StdioTransport {
             if crate::subprocess::effective_subprocess_env_scrub() {
                 crate::subprocess::apply_env_scrub(&mut command);
             }
+            noa_code_core::withhold_provider_credentials(command.as_std_mut());
             command
                 .env_remove("CLAUDE_CODE_CHILD_SESSION")
-                .env_remove("ANTHROPIC_API_KEY")
-                .env_remove("CLAUDE_CODE_SESSION_ACCESS_TOKEN")
-                .env_remove("AWS_BEARER_TOKEN_BEDROCK")
-                .env_remove("ANTHROPIC_AWS_API_KEY")
-                .env_remove("ANTHROPIC_IDENTITY_TOKEN")
-                .env_remove("ANTHROPIC_IDENTITY_TOKEN_FILE")
-                .env_remove("OPENAI_API_KEY")
-                .env_remove("TYPESAFE_API_KEY")
                 .env_remove("BASH_ENV")
                 .env_remove("ENV");
         }
