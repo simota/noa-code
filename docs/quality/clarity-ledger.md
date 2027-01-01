@@ -26,6 +26,9 @@ Verdict: **not complete, stopped**. Every confirmed item that could be settled f
 | C14 | `bin/noa-code/src/review.rs` | `git show-ref --verify` was used to look for `CHERRY_PICK_HEAD` and `REVERT_HEAD`; Git 2.43 does not treat them as references there, so the answer was "no operation" | `/diff` and review read a half-finished cherry-pick or revert | `git rev-parse --verify --quiet`. D | `workspace_diff_waits_for_replays_to_end` failed on every run on Git 2.43 before the fix |
 | C15 | `attached_chat_send_now_submits_the_draft_after_existing_queued_input` | The test sent its interrupt without waiting for the hook whose start it asserts | The result depended on timing | The test waits for the hook first; its expectations are unchanged. P | Repeated runs, alone and in the full suite |
 | C16 (was H2) | `noa-code-core` `provider_credentials`; `api_key_helper.rs`, `custom_headers_helper.rs`, `mcp/headers.rs`, `plugins/hosted.rs`, `plugins/command.rs` | `ANTHROPIC_AUTH_TOKEN` and `CLAUDE_CODE_OAUTH_TOKEN` reached Bash and other child commands, and five kinds of helper command received every provider credential while `otelHeadersHelper` received none | A command the user did not mean to trust with model access could read it | The maintainer decided that no child or helper command receives them. Both names joined the shared list and the five helpers use it. S | `auth::helper_environment` (three tests) and the Bash worker test fail on the old code |
+| C17 | `end_conversation.rs`, `mcp/search.rs`, `setup_wizards/configure.rs` | The release in a Claude model name was parsed twice and the context suffix stripped in three places; `EndConversation` knew only `[1m]`, the others `[1M]` too | With the extended context disabled, a model named with `[1M]` lost `EndConversation` | `noa-code-core` `model_name`. D | `model_support_ignores_either_spelling_of_the_context_suffix` fails on the old code |
+| C18 | `launch_model.rs`, `launch/`, `first_routing.rs`, `mcp/prompts.rs`, `background_tasks/`, `plugins/manage*`, `plugins/installation.rs`, `settings/local.rs`, `telemetry/tool_events.rs`, `print_output/results.rs`, `tui/questionnaire.rs`, `js_sandbox/worker/globals.rs`, `conversation*`; `noa-code-agent` `model_fallback`, `TaskInput`, `SessionTiming`; `noa-code-tools` `bash/prepare.rs` | Among 122 near-duplicate pairs, 38 repeated a rule: the backend a saved session implies (six times), model choice for local commands, the current fallback model, the state of a background task, opening an existing plugin registry, whether managed settings let an installation apply, and similar | As C4 | One function for each rule. P | The full suite |
+| C19 | `plugin_monitors_follow_the_interactive_session_and_skill_triggers` | The test looked once for the killed monitor as soon as the session exited, before the system had reaped it | Failed in 9 of 60 runs under load before C17 and C18, and in 14 of 60 after | The test waits up to five seconds for the process to go; a monitor that stays still fails it. P | 120 runs under the same load |
 
 ## On hold: a decision is needed
 
@@ -51,16 +54,18 @@ Verdict: **not complete, stopped**. Every confirmed item that could be settled f
 | Entry points used only by tests (`with_idle_timeout`, `preload_skills`, `default_tools*` and similar) | The tests check behaviour that has no cheaper entry |
 | Building the terminal input in `launch/composer_setup.rs` and `launch/execution_model.rs` | A shared builder needs about fourteen inputs, named at both calls, which is as long as the calls it replaces |
 | Long matching field lists in `launch/` (`BaseTools`, `LaunchFlags`, `Conversation`, turn contexts) | One side builds the value and the other takes it apart; the compiler checks both |
-| The `local_model` call in `launch/print_commands.rs` | The decision is already in `local_model`; only the call and its error exit repeat |
 | Shell keyword lists in hook conditions and permission rules | The permission parser rejects `{` and `}` before the list is used, and `]]` cannot start a command in the hook parser, so both reject the same commands |
 | Minimum model versions for tool search and for ending a conversation | Different capabilities with different minimums |
 | `eq` in two hook configuration files; unsupported-platform messages in `shutdown.rs` | A few lines on unrelated types |
+| The other 84 near-duplicate pairs, apart from those with their own row | Parameter lists, struct fields and destructuring that the compiler checks; trait methods with a fixed signature; calls that pass the same arguments; menus and messages with different text; platform variants in `sandbox.rs`; word lists of different languages in `tui/syntax.rs` |
+| Task states in hook input and in `/tasks` | Hook input reports a task that waits for approval as `running`; `/tasks` says `awaiting approval`. The hook values are an outside contract, and no test or document shows the difference to be a mistake |
+| Error exits that record the background session state, in `launch/turns/sdk_input*` | The record is already one function; only the exit type differs |
 | Running `headersHelper` in four places | Credentials are now handled alike, but trust checks, process groups, variables and error text differ |
 | The managed policy helper still receives the environment unchanged | The administrator installs it, and the decision on C16 did not name it |
 
 ## Surveyed
 
-- Every production function of the workspace, by comparing bodies for exact duplicates and seven-line windows for near duplicates. Pairs of nine lines or more were judged; most shorter pairs were only listed.
+- Every production function of the workspace, by comparing bodies for exact duplicates and seven-line windows for near duplicates. All 122 pairs found were read and judged (C18 and "Kept").
 - Public functions of the library crates with no caller outside tests.
 - Environment variables read in more than one production file, comparing how each site interprets the value.
 - README statements about limits, defaults and timeouts (a sample of about twenty), paths in `docs/feature-map.md`, `.github/CODEOWNERS` and the Markdown links.
@@ -69,9 +74,8 @@ Verdict: **not complete, stopped**. Every confirmed item that could be settled f
 ## Not surveyed
 
 - Most function bodies, line by line, in particular `tui/`, `conversation/`, `background_sessions/` and `plugins/eval/`.
-- Near duplicates of seven or eight lines (about 80 pairs), for example in `plugins/cli.rs`, `mcp/prompts.rs`, `first_routing.rs` and `agent_profiles/delegator/run.rs`: suspected, not judged.
 - Error messages and `--help` text, saved session formats, and README statements outside the sample.
-- Redundancy between test cases.
+- Redundancy between test cases, and repetition shorter than seven lines or with renamed variables.
 
 Next: judge the shorter pairs above, then read the directories in the order listed.
 
