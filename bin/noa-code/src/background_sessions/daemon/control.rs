@@ -9,9 +9,10 @@ use super::instance::Instance;
 use super::logs::logs;
 use super::supervisor::{serve, stop_workers};
 use super::{
-    Arguments, CAN_VERIFY_PIDFD, Command, RESPONSE_TIMEOUT, STOP_TIMEOUT, host, service, startup,
-    unix_seconds,
+    Arguments, CAN_VERIFY_PIDFD, Command, KEEP_WORKERS, KEEP_WORKERS_REFUSED, RESPONSE_TIMEOUT,
+    STOP_TIMEOUT, host, service, startup, unix_seconds,
 };
+use crate::settings::DISABLE_BG_EXIT_HANDOFF_ENV;
 
 pub(crate) fn execute(arguments: &Arguments) -> io::Result<ExitCode> {
     let mut instance = Instance::locate()?;
@@ -132,7 +133,7 @@ fn stop(instance: &Instance, any: bool, keep_workers: bool) -> io::Result<()> {
     }
     let state = instance.record()?;
     let generation = generation(&state)?;
-    let request = json!({"generation":generation,"keepWorkers":keep_workers});
+    let request = json!({"generation":generation,KEEP_WORKERS:keep_workers});
     settings::replace_object(
         &instance.path("stop.json"),
         request.as_object().expect("supervisor stop request"),
@@ -142,7 +143,16 @@ fn stop(instance: &Instance, any: bool, keep_workers: bool) -> io::Result<()> {
     } else {
         STOP_TIMEOUT
     };
-    if !instance.waits_for_stop(timeout)? {
+    let mut stopped = instance.waits_for_stop(timeout)?;
+    let refused = keep_workers
+        && settings::read_object(&instance.path("stop.json"), &instance.directory)?
+            .get(KEEP_WORKERS_REFUSED)
+            == Some(&Value::Bool(true));
+    let keep_workers = keep_workers && !refused;
+    if refused && !stopped {
+        stopped = instance.waits_for_stop(STOP_TIMEOUT)?;
+    }
+    if !stopped {
         let pid = supervisor_pid(&state)?;
         let forced = force_stop(instance, &state, generation, pid);
         if let Err(error) = forced
@@ -166,6 +176,11 @@ fn stop(instance: &Instance, any: bool, keep_workers: bool) -> io::Result<()> {
         ));
     }
     println!("Supervisor stopped.");
+    if refused {
+        println!(
+            "Background workers were stopped too: the supervisor runs with {DISABLE_BG_EXIT_HANDOFF_ENV}, which overrides --keep-workers."
+        );
+    }
     Ok(())
 }
 

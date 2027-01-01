@@ -40,6 +40,9 @@ const START_TIMEOUT: Duration = Duration::from_secs(5);
 const STOP_TIMEOUT: Duration = Duration::from_secs(12);
 const RESPONSE_TIMEOUT: Duration = Duration::from_secs(2);
 
+const KEEP_WORKERS: &str = "keepWorkers";
+const KEEP_WORKERS_REFUSED: &str = "keepWorkersRefused";
+
 const CAN_VERIFY_PIDFD: bool = cfg!(all(
     target_os = "linux",
     target_pointer_width = "64",
@@ -136,7 +139,7 @@ pub(crate) fn run_host(generation: &str) -> io::Result<ExitCode> {
 }
 
 pub(super) fn keep_workers_on_stop(request: &Map<String, Value>, disable_handoff: bool) -> bool {
-    request.get("keepWorkers") == Some(&Value::Bool(true)) && !disable_handoff
+    request.get(KEEP_WORKERS) == Some(&Value::Bool(true)) && !disable_handoff
 }
 
 #[cfg(test)]
