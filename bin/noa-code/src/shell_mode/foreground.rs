@@ -280,15 +280,9 @@ fn record_command(
         state.history.1.clone().unwrap_or(StopReason::EndTurn)
     };
     state.journal.set_review_baseline(None);
-    state.journal.set_next_task(Some(TaskInput {
-        text: prompt.to_owned(),
-        findings: None,
-        handoff: None,
-        checkpoint: None,
-        message_uuid: None,
-        turn_effort: None,
-        invoked_skills: Vec::new(),
-    }));
+    state
+        .journal
+        .set_next_task(Some(TaskInput::from_text(prompt.to_owned())));
     state.journal.append(&message, Some(&stop))?;
     state.history.0.push(message);
     state.history.1 = Some(stop);

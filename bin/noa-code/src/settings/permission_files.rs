@@ -11,7 +11,8 @@ use noa_code_tools::{
 use serde_json::{Map, Value, json};
 
 use super::local::{
-    FILE, LocalSettings, SettingsFile, permission_state_directory, private_directory, read_object,
+    FILE, LocalSettings, SettingsFile, existing_state_directory, permission_state_directory,
+    read_object,
 };
 use super::workspace_trust::workspace_permission_entries;
 
@@ -302,13 +303,7 @@ impl PermissionFiles {
         settings: &Map<String, Value>,
         local: Option<&LocalSettings>,
     ) -> io::Result<Map<String, Value>> {
-        let Some(state) = self
-            .state
-            .as_deref()
-            .map(private_directory)
-            .transpose()?
-            .flatten()
-        else {
+        let Some(state) = existing_state_directory(self.state.as_deref())? else {
             return approved_values(Map::new(), local, settings);
         };
         let ledger = read_object(&state.join(APPROVAL_FILE), &state)?;

@@ -1,5 +1,5 @@
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, MutexGuard};
 
 use noa_code_agent::Interrupt;
 use noa_code_core::Message;
@@ -7,7 +7,7 @@ use noa_code_tools::ClaudePermissionMode;
 use serde_json::{Value, json};
 
 use super::mail::TeamMail;
-use super::teammates::{CarriedTeammate, TeamMode, Teammate};
+use super::teammates::{CarriedTeammate, TeamMode, Teammate, TeammatePlan};
 use super::{Job, Kind, LiveSubagent, MailState, Mailbox, Spawn, SubagentStop, agent_handoff};
 use crate::{team_panes, tui};
 
@@ -94,7 +94,7 @@ impl Job {
         };
         Some(CarriedTeammate {
             profile: teammate.profile.clone(),
-            plan: teammate.plan.lock().expect("teammate plan").clone(),
+            plan: teammate.plan().clone(),
             idle: self.is_idle(),
             mail: TeamMail {
                 messages: messages.clone(),
@@ -123,6 +123,28 @@ impl Job {
         }
     }
 
+    pub(super) fn teammate_plan(&self) -> MutexGuard<'_, TeammatePlan> {
+        self.teammate.as_ref().expect("teammate").plan()
+    }
+
+    pub(super) fn status(&self, awaiting_approval: bool) -> &'static str {
+        if self.interrupt.requested() || self.is_shutting_down() {
+            "stopping"
+        } else if self
+            .mcp
+            .as_ref()
+            .is_some_and(|task| task.question.is_deferred())
+        {
+            "awaiting input"
+        } else if awaiting_approval {
+            "awaiting approval"
+        } else if self.is_idle() {
+            "idle"
+        } else {
+            "running"
+        }
+    }
+
     pub(crate) fn is_idle(&self) -> bool {
         self.teammate
             .as_ref()
@@ -131,7 +153,7 @@ impl Job {
 
     pub(crate) fn mark_working(&self) {
         if let Some(teammate) = &self.teammate {
-            let mut plan = teammate.plan.lock().expect("teammate plan");
+            let mut plan = teammate.plan();
             if let Some(mode) = plan.next_mode.take() {
                 plan.mode = mode;
             }
@@ -143,24 +165,11 @@ impl Job {
         &self,
         lead: Option<ClaudePermissionMode>,
     ) -> ClaudePermissionMode {
-        self.teammate
-            .as_ref()
-            .expect("teammate")
-            .plan
-            .lock()
-            .expect("teammate plan")
-            .mode
-            .effective(lead)
+        self.teammate_plan().mode.effective(lead)
     }
 
     pub(crate) fn next_teammate_permission_mode(&self) -> ClaudePermissionMode {
-        let plan = self
-            .teammate
-            .as_ref()
-            .expect("teammate")
-            .plan
-            .lock()
-            .expect("teammate plan");
+        let plan = self.teammate_plan();
         plan.next_mode.unwrap_or(plan.mode).effective(None)
     }
 
@@ -171,13 +180,7 @@ impl Job {
         if !matches!(*mailbox, MailState::Accepting { .. }) || self.interrupt.requested() {
             return Err("This teammate is stopping or has stopped.");
         }
-        let mut plan = self
-            .teammate
-            .as_ref()
-            .expect("teammate")
-            .plan
-            .lock()
-            .expect("teammate plan");
+        let mut plan = self.teammate_plan();
         let next = match plan.next_mode.unwrap_or(plan.mode) {
             TeamMode::Manual => TeamMode::AcceptEdits,
             TeamMode::AcceptEdits => TeamMode::ReviewPlan,
@@ -264,14 +267,10 @@ impl Job {
             }
             MailState::Accepting { .. } if self.interrupt.requested() => "stopping",
             MailState::Accepting { .. }
-                if self.teammate.as_ref().is_some_and(|teammate| {
-                    teammate
-                        .plan
-                        .lock()
-                        .expect("teammate plan")
-                        .request
-                        .is_some()
-                }) =>
+                if self
+                    .teammate
+                    .as_ref()
+                    .is_some_and(|teammate| teammate.plan().request.is_some()) =>
             {
                 "awaiting plan review"
             }

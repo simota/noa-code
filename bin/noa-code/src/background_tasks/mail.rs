@@ -108,13 +108,7 @@ impl Job {
             inbox.mark_read(prompt.receipt.as_deref().into_iter());
         }
         if prompt.exit_plan {
-            let mut plan = self
-                .teammate
-                .as_ref()
-                .expect("teammate")
-                .plan
-                .lock()
-                .expect("teammate plan");
+            let mut plan = self.teammate_plan();
             plan.approval_queued = false;
             plan.mode = TeamMode::Manual;
         }

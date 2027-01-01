@@ -36,6 +36,18 @@ pub(crate) fn write_startup_failure_result<W: Write>(
     write_line(writer, &result)
 }
 
+fn synthetic_message(report: &str) -> Value {
+    json!({
+        "type": "message",
+        "role": "assistant",
+        "model": "<synthetic>",
+        "content": [{"type": "text", "text": report}],
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "usage": usage_json(&TokenUsage::default()),
+    })
+}
+
 impl<W: Write> Output<W> {
     pub(crate) fn finish(&mut self, stop: &StopReason, report: &str) -> io::Result<()> {
         self.finish_result(stop, report, stop_reason(stop), None, None, None)
@@ -87,15 +99,7 @@ impl<W: Write> Output<W> {
             "timestamp": utc_timestamp(SystemTime::now()),
             "local_command_source": format!("<local-command-stdout>{report}</local-command-stdout>"),
             "local_command_outcome": {"kind": "unavailable_headless"},
-            "message": {
-                "type": "message",
-                "role": "assistant",
-                "model": "<synthetic>",
-                "content": [{"type": "text", "text": report}],
-                "stop_reason": "end_turn",
-                "stop_sequence": null,
-                "usage": usage_json(&TokenUsage::default()),
-            },
+            "message": synthetic_message(report),
         }));
         self.finish_local(report, None)
     }
@@ -130,15 +134,7 @@ impl<W: Write> Output<W> {
             "local_command_source": format!("<local-command-stderr>{escaped}</local-command-stderr>"),
             "local_command_run": {"command": failure.name, "args": failure.arguments},
             "local_command_outcome": {"kind": "failed"},
-            "message": {
-                "type": "message",
-                "role": "assistant",
-                "model": "<synthetic>",
-                "content": [{"type": "text", "text": report}],
-                "stop_reason": "end_turn",
-                "stop_sequence": null,
-                "usage": usage_json(&TokenUsage::default()),
-            },
+            "message": synthetic_message(report),
         }));
         self.finish_local(report, None)
     }

@@ -37,19 +37,7 @@ impl Tasks {
                         )
                     },
                 );
-                let status = if job.interrupt.requested() || job.is_shutting_down() {
-                    "stopping"
-                } else if job
-                    .mcp
-                    .as_ref()
-                    .is_some_and(|task| task.question.is_deferred())
-                {
-                    "awaiting input"
-                } else if job.is_idle() {
-                    "idle"
-                } else {
-                    "running"
-                };
+                let status = job.status(false);
                 let mut entry = json!({
                     "id": job.id,
                     "type": match job.kind {

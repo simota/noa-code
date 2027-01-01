@@ -31,6 +31,10 @@ pub(super) fn permission_state_directory(state: Option<&Path>) -> io::Result<Pat
     private_directory(state)?.ok_or_else(|| io::Error::other("permission state is not private"))
 }
 
+pub(super) fn existing_state_directory(state: Option<&Path>) -> io::Result<Option<PathBuf>> {
+    state.map_or(Ok(None), private_directory)
+}
+
 impl LocalSettings {
     pub fn for_workspace(cwd: &Path) -> Self {
         Self {
@@ -73,13 +77,7 @@ impl LocalSettings {
     }
 
     pub fn external_imports_allowed(&self) -> io::Result<Option<bool>> {
-        let Some(state) = self
-            .state
-            .as_deref()
-            .map(private_directory)
-            .transpose()?
-            .flatten()
-        else {
+        let Some(state) = existing_state_directory(self.state.as_deref())? else {
             return Ok(None);
         };
         let approvals = read_object(&state.join("instruction-imports.json"), &state)?;

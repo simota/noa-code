@@ -12,6 +12,7 @@ use super::options::LaunchCli;
 use super::permission_setup::PermissionSetup;
 use super::session_opening::{SessionIdentity, SessionOpening, SessionOutput};
 use super::session_target::SessionTarget;
+use crate::launch_model::chosen_backend;
 use crate::model_diagnostics::{LogLevel, ModelDiagnostics};
 use crate::providers::Backend;
 use crate::run_exit::fail;
@@ -304,10 +305,7 @@ pub(super) async fn start_session_hooks(
         if let Some(agent) = &session_agent {
             input["agent_type"] = serde_json::json!(agent.name);
         }
-        let backend = provider.unwrap_or_else(|| match saved_config {
-            Some(config) if config.provider == "openai" => Backend::Openai,
-            _ => Backend::Anthropic,
-        });
+        let backend = chosen_backend(provider, saved_config);
         let chosen = command_model
             .as_deref()
             .or(model.as_deref())

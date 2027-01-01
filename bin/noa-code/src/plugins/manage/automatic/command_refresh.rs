@@ -97,10 +97,7 @@ impl<'a> Store<'a> {
                 .filter(|(_, record)| {
                     record.applies(store.cwd, store.sources)
                         && record.command_source.is_some()
-                        && (record.scope != Scope::Managed
-                            || record
-                                .managed_enabled(id, &policy, &markets)
-                                .unwrap_or_else(|| policy.plugin_state(id) == Some(true)))
+                        && record.managed_allows(id, &policy, &markets)
                 })
                 .collect();
             if applicable.is_empty() {

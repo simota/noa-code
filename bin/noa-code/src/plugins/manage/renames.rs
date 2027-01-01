@@ -56,18 +56,8 @@ impl Store<'_> {
         {
             return Ok(None);
         }
-        let root = match self.registry_root()?.canonicalize() {
-            Ok(root) if root.is_dir() => root,
-            Ok(_) => return Ok(None),
-            Err(error)
-                if matches!(
-                    error.kind(),
-                    io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
-                ) =>
-            {
-                return Ok(None);
-            }
-            Err(error) => return Err(format!("Cannot open the plugin registry: {error}")),
+        let Some(root) = self.existing_registry_root()?.filter(|root| root.is_dir()) else {
+            return Ok(None);
         };
         let markets = super::effective_marketplaces(&root, self.rules, policy)?;
         let mut documents = BTreeMap::new();
@@ -159,18 +149,8 @@ impl Store<'_> {
         startup: bool,
         report: &mut RenameReport,
     ) -> Result<(), String> {
-        let root = match self.registry_root()?.canonicalize() {
-            Ok(root) if root.is_dir() => root,
-            Ok(_) => return Ok(()),
-            Err(error)
-                if matches!(
-                    error.kind(),
-                    io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
-                ) =>
-            {
-                return Ok(());
-            }
-            Err(error) => return Err(format!("Cannot open the plugin registry: {error}")),
+        let Some(root) = self.existing_registry_root()?.filter(|root| root.is_dir()) else {
+            return Ok(());
         };
         let markets = self.catalog()?;
         if markets.is_empty() {

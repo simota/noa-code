@@ -14,13 +14,7 @@ impl Tasks {
         if !matches!(*mailbox, MailState::Accepting { .. }) || job.interrupt.requested() {
             return ToolOutput::error("This teammate is stopping.");
         }
-        let mut plan = job
-            .teammate
-            .as_ref()
-            .expect("teammate")
-            .plan
-            .lock()
-            .expect("teammate plan");
+        let mut plan = job.teammate_plan();
         let automatic = plan.mode == TeamMode::AutoApprovePlan;
         if !automatic {
             if plan.mode != TeamMode::ReviewPlan
@@ -122,13 +116,7 @@ impl Tasks {
         if job.interrupt.requested() {
             return ToolOutput::error("This teammate is stopping.");
         }
-        let mut plan = job
-            .teammate
-            .as_ref()
-            .expect("teammate")
-            .plan
-            .lock()
-            .expect("teammate plan");
+        let mut plan = job.teammate_plan();
         if plan.request.as_ref().is_none_or(|request| request.id != id) {
             return ToolOutput::error("No pending plan with that request ID for this teammate.");
         }

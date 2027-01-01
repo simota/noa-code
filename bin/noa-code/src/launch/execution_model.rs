@@ -14,7 +14,9 @@ use crate::background_tasks::Tasks;
 use crate::conversation::show_tasks;
 use crate::first_routing::{clear_before_routing, first_routing_task};
 use crate::goal_command::{GoalAction, apply_goal, local_goal};
-use crate::launch_model::{configure_initial_model, local_model, resolve_execution_model};
+use crate::launch_model::{
+    configure_initial_model, local_model, local_model_with_api, resolve_execution_model,
+};
 use crate::mcp::Connections;
 use crate::plugin_reload::PluginReload;
 use crate::print_input::Stream;
@@ -311,14 +313,7 @@ pub(super) async fn choose_execution_model(
                     Ok(Some(PromptTurn::Task(task))) => task,
                     Ok(Some(PromptTurn::Background)) => {
                         let (selection, api) =
-                            match local_model(None, provider, None, None, model_controls).and_then(
-                                |selection| {
-                                    selection
-                                        .backend
-                                        .api_for(Some(settings))
-                                        .map(|api| (selection, api))
-                                },
-                            ) {
+                            match local_model_with_api(provider, None, model_controls, settings) {
                                 Ok(prepared) => prepared,
                                 Err(error) => return Err(fail_run(terminal, &error)),
                             };
@@ -458,16 +453,11 @@ pub(super) async fn choose_execution_model(
                 if !respond {
                     continue;
                 }
-                let (selection, api) = match local_model(None, provider, None, None, model_controls)
-                    .and_then(|selection| {
-                        selection
-                            .backend
-                            .api_for(Some(settings))
-                            .map(|api| (selection, api))
-                    }) {
-                    Ok(prepared) => prepared,
-                    Err(error) => return Err(fail_run(terminal, &error)),
-                };
+                let (selection, api) =
+                    match local_model_with_api(provider, None, model_controls, settings) {
+                        Ok(prepared) => prepared,
+                        Err(error) => return Err(fail_run(terminal, &error)),
+                    };
                 break (selection, !no_compaction, api);
             }
             if slash_commands && let Some(argument) = tui::color_command(&first.text) {
@@ -566,19 +556,12 @@ pub(super) async fn choose_execution_model(
                     return Err(fail(&error.to_string()));
                 }
                 if command_model.is_some() {
-                    let (selection, api) = match local_model(
-                        None,
+                    let (selection, api) = match local_model_with_api(
                         provider,
-                        None,
                         command_model.as_deref(),
                         model_controls,
-                    )
-                    .and_then(|selection| {
-                        selection
-                            .backend
-                            .api_for(Some(settings))
-                            .map(|api| (selection, api))
-                    }) {
+                        settings,
+                    ) {
                         Ok(prepared) => prepared,
                         Err(error) => return Err(fail_run(terminal, &error)),
                     };
@@ -822,14 +805,7 @@ pub(super) async fn choose_execution_model(
                 };
                 if check.stop.is_some() {
                     let (selection, api) =
-                        match local_model(None, provider, None, None, model_controls).and_then(
-                            |selection| {
-                                selection
-                                    .backend
-                                    .api_for(Some(settings))
-                                    .map(|api| (selection, api))
-                            },
-                        ) {
+                        match local_model_with_api(provider, None, model_controls, settings) {
                             Ok(prepared) => prepared,
                             Err(error) => return Err(fail_run(terminal, &error)),
                         };

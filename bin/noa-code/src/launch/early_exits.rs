@@ -13,6 +13,7 @@ use super::session_target::SessionTarget;
 use crate::compaction_report::{
     COMPACTION_UNAVAILABLE, CompactionReport, finish_compaction, print_clear,
 };
+use crate::launch_model::chosen_backend;
 use crate::print_notices::{local_print_notice, write_local_notice, write_print_report};
 use crate::providers::{self, Backend};
 use crate::run_exit::{fail, finish_report};
@@ -162,10 +163,7 @@ pub(super) async fn handle_early_exits(
     if !streamed_input && automatic_resume.is_some() {
         after_initial_message = task.take();
     }
-    let startup_backend = provider.unwrap_or_else(|| match saved_config {
-        Some(config) if config.provider == "openai" => Backend::Openai,
-        _ => Backend::Anthropic,
-    });
+    let startup_backend = chosen_backend(provider, saved_config);
     if let Err(error) = providers::check_allowed_providers(startup_backend, settings) {
         return Err(fail(&error));
     }

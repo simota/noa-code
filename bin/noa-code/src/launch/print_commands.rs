@@ -189,6 +189,16 @@ where
                     || ide::command(text)
                     || model_controls::Command::parse(text).is_some()))
     {
+        let select = || {
+            local_model(
+                saved_config,
+                provider,
+                model.as_deref(),
+                command_model.as_deref(),
+                model_controls,
+            )
+            .map_err(|error| fail(&error))
+        };
         if !sdk_turn_init && let Some(output) = &mut structured_output {
             output.set_connection_info(startup_backend.sdk_connection_info(settings, None));
         }
@@ -196,16 +206,7 @@ where
             let output = structured_output.as_mut().expect("stream output");
             let (uuid, content) = input_event.take().expect("stream turn input");
             if sdk_turn_init {
-                let selection = match local_model(
-                    saved_config,
-                    provider,
-                    model.as_deref(),
-                    command_model.as_deref(),
-                    model_controls,
-                ) {
-                    Ok(selection) => selection,
-                    Err(error) => return Err(fail(&error)),
-                };
+                let selection = select()?;
                 prepare_sdk_init(
                     output,
                     (selection.backend, &selection.model),
@@ -280,16 +281,7 @@ where
                     recap::Input::from_history(&saved.messages, saved.context.compaction.as_ref())
                         .map(|request| (saved, request))
                 }) {
-                let selection = match local_model(
-                    saved_config,
-                    provider,
-                    model.as_deref(),
-                    command_model.as_deref(),
-                    model_controls,
-                ) {
-                    Ok(selection) => selection,
-                    Err(error) => return Err(fail(&error)),
-                };
+                let selection = select()?;
                 let mut config = saved.config.clone();
                 config.model = selection.model;
                 config.effort = selection.effort;
@@ -319,16 +311,7 @@ where
                         )
                     });
             if !sdk_turn_init && let Some(output) = &mut structured_output {
-                let selection = match local_model(
-                    saved_config,
-                    provider,
-                    model.as_deref(),
-                    command_model.as_deref(),
-                    model_controls,
-                ) {
-                    Ok(selection) => selection,
-                    Err(error) => return Err(fail(&error)),
-                };
+                let selection = select()?;
                 let model = settings.request_model(
                     selection.backend,
                     &selection.model,
@@ -357,16 +340,7 @@ where
                 account,
             )
         } else if let Some(argument) = tui::color_command(text) {
-            let selection = match local_model(
-                saved_config,
-                provider,
-                model.as_deref(),
-                command_model.as_deref(),
-                model_controls,
-            ) {
-                Ok(selection) => selection,
-                Err(error) => return Err(fail(&error)),
-            };
+            let selection = select()?;
             let report = match tui::choose_color(argument) {
                 Ok(Ok(color)) => {
                     let written = start.set_color(color, || {
@@ -493,16 +467,7 @@ where
             write_local_notice(structured_output.as_mut(), &report)
         } else if let Some(command) = mcp::SlashCommand::parse(text) {
             if !sdk_turn_init && let Some(output) = &mut structured_output {
-                let selection = match local_model(
-                    saved_config,
-                    provider,
-                    model.as_deref(),
-                    command_model.as_deref(),
-                    model_controls,
-                ) {
-                    Ok(selection) => selection,
-                    Err(error) => return Err(fail(&error)),
-                };
+                let selection = select()?;
                 let model = settings.request_model(selection.backend, &selection.model, false);
                 output.init(
                     cwd,
@@ -519,16 +484,7 @@ where
             }
             write_mcp_notice(structured_output.as_mut(), &command.report(mcp_connections))
         } else if let Some(command) = model_controls::Command::parse(text) {
-            let mut selection = match local_model(
-                saved_config,
-                provider,
-                model.as_deref(),
-                command_model.as_deref(),
-                model_controls,
-            ) {
-                Ok(selection) => selection,
-                Err(error) => return Err(fail(&error)),
-            };
+            let mut selection = select()?;
             if !sdk_turn_init && let Some(output) = &mut structured_output {
                 let model = settings.request_model(selection.backend, &selection.model, false);
                 output.init(
@@ -599,18 +555,10 @@ where
                 if auto_route && model.is_none() && command_model.is_none() && saved.is_none() {
                     "Auto (Jev)".into()
                 } else {
-                    match local_model(
-                        saved_config,
-                        provider,
-                        model.as_deref(),
-                        command_model.as_deref(),
-                        model_controls,
-                    ) {
-                        Ok(selection) => settings
-                            .request_model(selection.backend, &selection.model, false)
-                            .into_owned(),
-                        Err(error) => return Err(fail(&error)),
-                    }
+                    let selection = select()?;
+                    settings
+                        .request_model(selection.backend, &selection.model, false)
+                        .into_owned()
                 };
             let empty = SessionContext::default();
             let effective_system = directories.effective_system(system);

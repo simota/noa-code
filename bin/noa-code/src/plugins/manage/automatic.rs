@@ -3,8 +3,8 @@ use std::io;
 use serde_json::{Value, json};
 
 use super::{
-    Installation, MARKETPLACES, Scope, Store, WriteScope, git, marketplace_document,
-    marketplace_entry, plugin_id, update_settings_file,
+    Installation, MARKETPLACES, Store, WriteScope, git, marketplace_document, marketplace_entry,
+    plugin_id, update_settings_file,
 };
 use crate::settings::Settings;
 
@@ -244,10 +244,7 @@ impl<'a> Store<'a> {
                 .filter_map(|record| Some((record, Installation::parse(record)?)))
                 .filter(|(_, record)| {
                     record.applies(self.cwd, self.sources)
-                        && (record.scope != Scope::Managed
-                            || record
-                                .managed_enabled(&id, &policy, &markets)
-                                .unwrap_or_else(|| policy.plugin_state(&id) == Some(true)))
+                        && record.managed_allows(&id, &policy, &markets)
                 })
                 .collect();
             if applicable.is_empty() {

@@ -9,7 +9,7 @@ use crate::runtime::Terminal;
 use crate::sdk_hooks::EndReason;
 use crate::session_start::check_relocated_system_contexts;
 use crate::session_status::session_model_status;
-use crate::startup_input::{apply_session_start_feedback, session_start_input};
+use crate::startup_input::apply_session_start_feedback;
 use crate::{managed_sessions, runtime, sdk_hooks, sessions, tui, worktree};
 
 impl Conversation<'_, '_> {
@@ -41,17 +41,7 @@ impl Conversation<'_, '_> {
             }
             return;
         }
-        let mut input = session_start_input(
-            &self.directories.session_id().expect("hook session ID"),
-            &self.config.cwd,
-            &self.state.journal,
-            &self.runtime.permissions,
-            self.config,
-        );
-        if self.state.journal.path().is_none() {
-            input["transcript_path"] =
-                self.directories.start_input(&self.config.cwd)["transcript_path"].clone();
-        }
+        let input = self.hook_start_input(&self.directories.session_id().expect("hook session ID"));
         let feedback = sdk_hooks::start_session(
             self.directories,
             &self.config.cwd,

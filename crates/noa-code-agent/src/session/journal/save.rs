@@ -253,14 +253,8 @@ impl SessionJournal {
             }
             Storage::Memory(records) => records,
         };
-        let timing = self
-            .timing
-            .as_ref()
-            .map(SessionTiming::lock_and_record)
-            .transpose()?;
-        let elapsed_ms = timing
-            .as_ref()
-            .map_or(self.context.session_duration_ms, |(_, elapsed)| *elapsed);
+        let (checkpoint, elapsed_ms) =
+            SessionTiming::checkpoint(self.timing.as_ref(), self.context.session_duration_ms)?;
         let mut concurrent = self.usage.state.lock().expect("concurrent session usage");
         let mut prompt_history = self.prompt_history.lock().expect("prompt history");
         let mut workspace_history = self.workspace_history.lock().expect("workspace history");
@@ -286,7 +280,7 @@ impl SessionJournal {
         concurrent.file = Some(file.clone());
         prompt_history.file = Some(Arc::downgrade(&file.0));
         workspace_history.file = Some(Arc::downgrade(&file.0));
-        if let Some((mut checkpoint, elapsed_ms)) = timing {
+        if let Some(mut checkpoint) = checkpoint {
             checkpoint.file = Some((file.clone(), path.to_owned()));
             checkpoint.persisted_ms = elapsed_ms;
         }
@@ -308,14 +302,8 @@ impl SessionJournal {
                 "save the current session before branching",
             ));
         };
-        let timing = self
-            .timing
-            .as_ref()
-            .map(SessionTiming::lock_and_record)
-            .transpose()?;
-        let elapsed_ms = timing
-            .as_ref()
-            .map_or(self.context.session_duration_ms, |(_, elapsed)| *elapsed);
+        let (checkpoint, elapsed_ms) =
+            SessionTiming::checkpoint(self.timing.as_ref(), self.context.session_duration_ms)?;
         let mut concurrent = self.usage.state.lock().expect("concurrent session usage");
         let mut records = Vec::new();
         if let Some(name) = &branch {
@@ -333,7 +321,7 @@ impl SessionJournal {
             self.context.recorded_usage.append(&mut concurrent.records);
             self.context.advisor_pairing_rejected = false;
         }
-        if let Some((mut checkpoint, _)) = timing {
+        if let Some(mut checkpoint) = checkpoint {
             checkpoint.file = Some((file.clone(), path.to_owned()));
         }
         Ok(())

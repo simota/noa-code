@@ -499,17 +499,7 @@ async fn read_numbered(dialog: &mut Dialog) -> io::Result<Option<Value>> {
         if reply.is_empty() {
             continue;
         }
-        let choices: Option<BTreeSet<_>> = reply
-            .split(',')
-            .map(|number| {
-                number
-                    .trim()
-                    .parse::<usize>()
-                    .ok()?
-                    .checked_sub(1)
-                    .filter(|&index| index < labels.len())
-            })
-            .collect();
+        let choices = choice_numbers(reply, labels.len());
         if let Some(choices) = choices.filter(|selected| question.multiple() || selected.len() == 1)
         {
             answer.choices = choices;
@@ -518,6 +508,20 @@ async fn read_numbered(dialog: &mut Dialog) -> io::Result<Option<Value>> {
         }
     }
     Ok(Some(dialog.answer(false)))
+}
+
+pub(crate) fn choice_numbers(reply: &str, count: usize) -> Option<BTreeSet<usize>> {
+    reply
+        .split(',')
+        .map(|number| {
+            number
+                .trim()
+                .parse::<usize>()
+                .ok()?
+                .checked_sub(1)
+                .filter(|&index| index < count)
+        })
+        .collect()
 }
 
 struct Timer {

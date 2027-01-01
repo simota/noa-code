@@ -3,12 +3,30 @@ use std::path::Path;
 
 use noa_code_core::mcp_tool_server;
 
-use super::Telemetry;
 use super::clock::now_unix_nano;
 use super::otlp::{KeyValue, SpanData};
 use super::records::{HookSpanRecord, ToolDecisionRecord, ToolTelemetryRecord};
 use super::tool_details::build_tool_parameters;
 use super::truncate::{truncate_tool_input, truncate_utf16};
+use super::{Telemetry, TelemetryInner};
+
+impl TelemetryInner {
+    fn reported_tool_name<'a>(&self, name: &'a str) -> &'a str {
+        if mcp_tool_server(name).is_some() && !self.config.log_tool_details {
+            "mcp_tool"
+        } else {
+            name
+        }
+    }
+
+    fn last_request_id(&self) -> Option<String> {
+        self.active_trace
+            .read()
+            .expect("active trace")
+            .last_request_id
+            .clone()
+    }
+}
 
 impl Telemetry {
     pub(crate) fn record_tool_decision(&self, record: ToolDecisionRecord<'_>) {
@@ -17,17 +35,8 @@ impl Telemetry {
         };
         let is_mcp = mcp_tool_server(record.tool_name).is_some();
         let tool_source = if is_mcp { "mcp" } else { "builtin" };
-        let reported_name = if is_mcp && !inner.config.log_tool_details {
-            "mcp_tool"
-        } else {
-            record.tool_name
-        };
-        let request_id = inner
-            .active_trace
-            .read()
-            .expect("active trace")
-            .last_request_id
-            .clone();
+        let reported_name = inner.reported_tool_name(record.tool_name);
+        let request_id = inner.last_request_id();
         let mut attrs = vec![
             KeyValue::str("tool_name", reported_name),
             KeyValue::str("tool_use_id", record.tool_use_id),
@@ -70,17 +79,8 @@ impl Telemetry {
             return;
         };
         let is_mcp = mcp_tool_server(record.tool_name).is_some();
-        let reported_name = if is_mcp && !inner.config.log_tool_details {
-            "mcp_tool"
-        } else {
-            record.tool_name
-        };
-        let request_id = inner
-            .active_trace
-            .read()
-            .expect("active trace")
-            .last_request_id
-            .clone();
+        let reported_name = inner.reported_tool_name(record.tool_name);
+        let request_id = inner.last_request_id();
         let input_bytes = serde_json::to_string(record.input)
             .map(|s| s.len())
             .unwrap_or_default();

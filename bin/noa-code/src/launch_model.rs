@@ -1,7 +1,7 @@
 use noa_code_agent::{SavedSession, SessionConfig, TaskInput};
 use noa_code_core::StopReason;
 
-use crate::providers::{Backend, SelectedModel, requires_explicit_model};
+use crate::providers::{Api, Backend, SelectedModel, requires_explicit_model};
 use crate::{model_controls, model_switch_hooks, print_output, sessions, settings, tui};
 
 pub(crate) const HANDOFF_DEFAULT_TASK: &str =
@@ -172,6 +172,27 @@ pub(crate) fn resolve_execution_model(
     ))
 }
 
+pub(crate) fn chosen_backend(provider: Option<Backend>, saved: Option<&SessionConfig>) -> Backend {
+    provider.unwrap_or_else(|| {
+        if saved.is_some_and(|config| config.provider == "openai") {
+            Backend::Openai
+        } else {
+            Backend::Anthropic
+        }
+    })
+}
+
+pub(crate) fn local_model_with_api(
+    provider: Option<Backend>,
+    command_model: Option<&str>,
+    controls: &model_controls::Controls<'_>,
+    settings: &settings::Settings,
+) -> Result<(SelectedModel, Api), String> {
+    let selection = local_model(None, provider, None, command_model, controls)?;
+    let api = selection.backend.api_for(Some(settings))?;
+    Ok((selection, api))
+}
+
 pub(crate) fn local_model(
     saved: Option<&SessionConfig>,
     provider: Option<Backend>,
@@ -179,13 +200,7 @@ pub(crate) fn local_model(
     command_model: Option<&str>,
     controls: &model_controls::Controls<'_>,
 ) -> Result<SelectedModel, String> {
-    let provider = provider.unwrap_or_else(|| {
-        if saved.is_some_and(|config| config.provider == "openai") {
-            Backend::Openai
-        } else {
-            Backend::Anthropic
-        }
-    });
+    let provider = chosen_backend(provider, saved);
     let model = provider.model(
         command_model
             .or(model)
