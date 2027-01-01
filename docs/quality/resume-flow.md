@@ -90,7 +90,6 @@ We operated the final binary from tmux against the synthetic model (a real PTY; 
 ## Unverified items and remaining issues
 
 - Not verified in a real Noa pane, with the real Anthropic API or with a screen reader. There is no user evaluation data, and we did not measure whether choosing and resuming became faster.
-- `--continue` selects the most recently used conversation even when it is in use, and fails (the wording is improved, but the behaviour was not changed to choose the next most recent conversation).
 - Startup failures beginning with `noa-code:` still rely on the terminal's automatic wrapping and break in the middle of words. So do many notices inside the REPL (this time, only `/save` and `/resume` failures are wrapped).
 - The display right after resuming in fullscreen mode (`CLAUDE_CODE_NO_FLICKER=1`) was not verified.
 - The synthetic model now also responds to title generation (`scripts/quality/tui_mock_model.py`). The titles of the interrupted and 401 conversations are synthetic text, not titles from a real model.

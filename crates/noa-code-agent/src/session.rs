@@ -2,7 +2,7 @@ use std::fs::{File, OpenOptions};
 use std::io::{self, BufRead, BufReader, BufWriter, Read};
 use std::path::Path;
 
-use noa_code_core::file_lock::{FileLock, LockError};
+use noa_code_core::file_lock::{FileLock, INHERITED_LOCK_GRACE, LockError};
 use noa_code_core::{Block, Message, StopReason, TokenUsage};
 use serde_json::Value;
 
@@ -84,6 +84,20 @@ impl Session {
         match FileLock::try_shared(file) {
             Ok(file) => replayed(&file, false),
             Err(LockError::Held(file)) => replayed(&file, true),
+            Err(LockError::Failed(error)) => Err(error),
+        }
+    }
+
+    pub fn held_elsewhere(path: &Path, wait_out_inherited: bool) -> io::Result<bool> {
+        let file = private_file(path, OpenOptions::new().read(true))?;
+        let lock = if wait_out_inherited {
+            FileLock::shared_within(file, INHERITED_LOCK_GRACE)
+        } else {
+            FileLock::try_shared(file)
+        };
+        match lock {
+            Ok(_) => Ok(false),
+            Err(LockError::Held(_)) => Ok(true),
             Err(LockError::Failed(error)) => Err(error),
         }
     }

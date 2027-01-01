@@ -141,6 +141,13 @@ pub(super) fn prepare_composer(context: ComposerContext<'_>) -> Result<(), ExitC
             *composer = Some(next);
         }
     }
+    if let Some(notice) = cli.continue_notice.clone() {
+        if let Some(composer) = composer.as_mut().filter(|_| task.is_none()) {
+            composer.show_startup_notice(notice);
+        } else {
+            eprintln!("{notice}");
+        }
+    }
     if !use_routing && interactive_terminal && !print && cli.background_input.is_none() {
         show_company_announcement(settings, composer.as_mut().filter(|_| task.is_none()));
     }

@@ -172,8 +172,8 @@ pub(crate) fn run_background(
     }
     if cli.arguments.resume == Some(None) {
         let source =
-            managed_sessions::Store::from_environment()?.latest(&job.cwd()?, true, false)?;
-        let Some(managed_sessions::LatestSession::Saved(source)) = source else {
+            managed_sessions::Store::from_environment()?.latest(&job.cwd()?, true, false, false)?;
+        let Some(managed_sessions::LatestSession::Saved { path: source, .. }) = source else {
             return Err(io::Error::new(
                 io::ErrorKind::NotFound,
                 "No saved conversation to continue.",

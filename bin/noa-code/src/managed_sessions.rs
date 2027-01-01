@@ -39,7 +39,7 @@ pub(crate) enum Selection {
 }
 
 pub(crate) enum LatestSession {
-    Saved(PathBuf),
+    Saved { path: PathBuf, skipped: usize },
     RunningHandoff(String),
 }
 
@@ -157,6 +157,7 @@ impl Store {
         cwd: &Path,
         include_print: bool,
         report_running_handoff: bool,
+        skip_in_use: bool,
     ) -> io::Result<Option<LatestSession>> {
         let background = background_sessions::conversation_transcripts(self.state())?;
         let mut candidates = self.transcript_files(include_print)?;
@@ -167,7 +168,9 @@ impl Store {
             }
             _ => None,
         }));
-        Ok(recent_first(candidates).into_iter().find_map(|path| {
+        let mut newest_in_use = None;
+        let mut skipped = HashSet::new();
+        let free = recent_first(candidates).into_iter().find_map(|path| {
             let eligible = Session::belongs_to_workspace(&path, cwd).unwrap_or(false)
                 && (include_print
                     || Session::read_initial_prompt(&path).is_ok_and(|prompt| {
@@ -183,6 +186,10 @@ impl Store {
             };
             match state {
                 Some(BackgroundTranscriptState::RunningHandoff(id)) if report_running_handoff => {
+                    if !skipped.is_empty() {
+                        skipped.insert(path.canonicalize().ok()?);
+                        return None;
+                    }
                     Some(LatestSession::RunningHandoff(id.clone()))
                 }
                 Some(
@@ -190,10 +197,21 @@ impl Store {
                     | BackgroundTranscriptState::Unfinished,
                 ) => None,
                 Some(BackgroundTranscriptState::Finished) | None => {
-                    Some(LatestSession::Saved(path))
+                    if skip_in_use
+                        && Session::held_elsewhere(&path, skipped.is_empty()).unwrap_or(false)
+                    {
+                        skipped.insert(path.canonicalize().ok()?);
+                        newest_in_use.get_or_insert(path);
+                        return None;
+                    }
+                    Some(LatestSession::Saved {
+                        path,
+                        skipped: skipped.len(),
+                    })
                 }
             }
-        }))
+        });
+        Ok(free.or_else(|| newest_in_use.map(|path| LatestSession::Saved { path, skipped: 0 })))
     }
 
     fn state(&self) -> &Path {

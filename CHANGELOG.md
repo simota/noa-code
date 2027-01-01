@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- `noa-code -c` skips conversations that are open in another noa-code process, continues the next most recent one and says so.
 - The fullscreen renderer keeps the replies and tool results of a turn in the terminal, above each approval and after exit.
 - Interactive sessions print the command that resumes them on exit, and Ctrl+C on an empty prompt asks for a second press before exiting.
 - `/release-notes` shows this changelog, `/restart` (alias `/update`) restarts noa-code and resumes the session, and the hidden `/heapdump` writes a memory diagnostics file.
