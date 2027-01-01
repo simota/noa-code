@@ -45,7 +45,7 @@ mod workers;
 use attach::Frames;
 use reply_delivery::{encode_frame, prompt_frame};
 use transcripts::lookup;
-use workers::{request_stop, request_worker_exit, wait_for_stop};
+use workers::{request_stop, wait_for_stop};
 
 pub(crate) use agent_view::{
     AgentViewActivity, agent_view_hook_context, agent_view_rows, first_prompt_contains,
@@ -79,7 +79,7 @@ pub(crate) use removal::{RemovalTarget, lock_purge_data, purge_workspace, remove
 pub(crate) use reply_delivery::{ReplyOutcome, reply, reply_to_peek_question, resume_reply};
 pub(crate) use transcripts::{
     BackgroundTranscriptState, conversation_transcript, conversation_transcripts,
-    job_for_transcript, running_conversation, saved_session, session_transcript,
+    job_for_transcript, open_conversation, running_conversation, saved_session, session_transcript,
 };
 pub(crate) use workers::{
     bg_exit_handoff_disabled, host_executable, respawn, stop, supervise_worker,
@@ -176,8 +176,36 @@ fn open_private_job_file(path: &Path, directory: &Path) -> io::Result<File> {
     Ok(file)
 }
 
+pub(crate) fn jobs_directory(state: &Path) -> PathBuf {
+    state.join("background-sessions")
+}
+
+const RUN_PREFIX: &str = "run-";
+
+fn run_name(generation: &str) -> String {
+    format!("{RUN_PREFIX}{generation}")
+}
+
+pub(crate) fn run_generation(run: &Path) -> Option<&str> {
+    run.file_name()?.to_str()?.strip_prefix(RUN_PREFIX)
+}
+
+fn create_marker(path: &Path) -> io::Result<()> {
+    match new_file(path) {
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+        result => result.map(drop),
+    }
+}
+
+fn remove_marker(path: &Path) -> io::Result<()> {
+    match std::fs::remove_file(path) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+        result => result,
+    }
+}
+
 fn root() -> io::Result<PathBuf> {
-    let directory = managed_sessions::state_directory()?.join("background-sessions");
+    let directory = jobs_directory(&managed_sessions::state_directory()?);
     DirBuilder::new()
         .recursive(true)
         .mode(0o700)

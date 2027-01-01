@@ -149,7 +149,10 @@ fn poll_monitors(
     monitors.retain(|run, _| workers.iter().any(|job| &job.run == run));
     for job in workers {
         match job.is_shell() {
-            Ok(false) => monitors.entry(job.run.clone()).or_default().poll(job, now),
+            Ok(false) => monitors
+                .entry(job.run.clone())
+                .or_default()
+                .poll(job, now, log)?,
             Ok(true) => (),
             Err(error) if error.kind() == io::ErrorKind::NotFound => (),
             Err(error) => writeln!(

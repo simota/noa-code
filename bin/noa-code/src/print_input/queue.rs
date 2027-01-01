@@ -163,9 +163,7 @@ impl Stream {
                 .background_input
                 .as_deref()
                 .and_then(Path::parent)
-                .and_then(Path::file_name)
-                .and_then(std::ffi::OsStr::to_str)
-                .and_then(|name| name.strip_prefix("run-"))
+                .and_then(crate::background_sessions::run_generation)
                 .and_then(|run| parse_session_id(run).ok());
             let entries: Vec<_> = recalled
                 .iter()

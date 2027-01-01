@@ -11,9 +11,9 @@ use std::{fs, io};
 use noa_code_core::file_lock::{FileLock, LockError, held_exclusively};
 use serde_json::{Map, Value, json};
 
-use super::super::{Job, managed_sessions, settings};
+use super::super::{Job, managed_sessions, remove_marker, run_generation, settings};
 use super::control::{generation, unresponsive};
-use super::locks::{lock_held, open_lock, remove, stable_hash};
+use super::locks::{lock_held, open_lock, stable_hash};
 use super::logs::open_log;
 use super::{POLL, RESPONSE_TIMEOUT, START_TIMEOUT, gateway};
 
@@ -218,20 +218,16 @@ impl Instance {
             let Some((id, generation)) = name.to_str().and_then(|name| name.split_once('.')) else {
                 continue;
             };
-            let Some(job) = super::super::lookup(id)?.filter(|job| {
-                job.run
-                    .file_name()
-                    .and_then(|name| name.to_str())
-                    .and_then(|name| name.strip_prefix("run-"))
-                    == Some(generation)
-            }) else {
-                remove(&entry.path())?;
+            let Some(job) = super::super::lookup(id)?
+                .filter(|job| run_generation(&job.run) == Some(generation))
+            else {
+                remove_marker(&entry.path())?;
                 continue;
             };
             if lock_held(&job.path("supervisor"))? || lock_held(&job.path("lock"))? {
                 live.push(job);
             } else {
-                remove(&entry.path())?;
+                remove_marker(&entry.path())?;
             }
         }
         Ok(live)
@@ -243,7 +239,7 @@ impl Instance {
             let path = entry?.path();
             match File::open(&path) {
                 Ok(file) if held_exclusively(&file)? => connected = true,
-                Ok(_) => remove(&path)?,
+                Ok(_) => remove_marker(&path)?,
                 Err(error) if error.kind() == io::ErrorKind::NotFound => (),
                 Err(error) => return Err(error),
             }

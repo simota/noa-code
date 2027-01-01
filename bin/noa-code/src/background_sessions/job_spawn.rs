@@ -13,10 +13,11 @@ use serde_json::{Map, Value, json};
 
 use super::launching::{CarriedWork, WorkerHandoff};
 use super::reply_delivery::{check_open_conversation, encode_frame};
-use super::workers::{request_worker_exit, worker_command};
+use super::transcripts::open_conversation;
+use super::workers::worker_command;
 use super::{
-    CARRIED_SCHEDULES, Job, LAUNCH_RESTRICTIONS, POLL, WORKER_STARTUP, daemon, new_file, plugins,
-    replies,
+    CARRIED_SCHEDULES, Job, LAUNCH_RESTRICTIONS, POLL, WORKER_STARTUP, create_marker, daemon,
+    new_file, plugins, replies, run_name,
 };
 use crate::model_controls::FastModeHandoff;
 use crate::shell_mode::process as shell_process;
@@ -110,13 +111,7 @@ impl Job {
         mode: settings::LaunchMode,
         trusted_directory: Option<&Path>,
     ) -> io::Result<(Self, tui::transcript::Transcript)> {
-        let source = SessionResume::open(path).map_err(|error| {
-            if error.kind() == io::ErrorKind::WouldBlock {
-                io::Error::other("This conversation is already open.")
-            } else {
-                error
-            }
-        })?;
+        let source = open_conversation(path)?;
         let mode = self.wake_mode(source.snapshot(), mode, trusted_directory)?;
         let history = tui::transcript::Transcript::from_saved(source.snapshot());
         self.spawn_saved(source, mode, None)?;
@@ -229,7 +224,7 @@ impl Job {
                 *same_directory && endpoint.is_some(),
             );
         }
-        let directory = self.directory.join(format!("run-{generation}"));
+        let directory = self.directory.join(run_name(&generation));
         DirBuilder::new().mode(0o700).create(&directory)?;
         new_file(&directory.join("lock"))?;
         {
@@ -430,7 +425,7 @@ fn wait_for_worker_start(directory: &Path, child: &mut Child) -> io::Result<()> 
             ));
         }
         if Instant::now() >= deadline {
-            request_worker_exit(&directory.join("force-stop"))?;
+            create_marker(&directory.join("force-stop"))?;
             return Err(io::Error::other(
                 "Background worker did not report readiness.",
             ));

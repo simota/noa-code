@@ -136,14 +136,15 @@ impl Conversation<'_, '_> {
         self.side_thread.clear();
         self.subagent_followups.clear();
         terminal.file_read_state.clear();
-        *self.save_next = false;
+        terminal.clear_context_usage();
+        let automatic = std::mem::take(self.save_next);
         println!("The next prompt starts a fresh context with a summary of this conversation.");
         match path {
             Some(path) => println!(
                 "Later turns are logged to {}.",
                 tui::safe_text(&path.display().to_string())
             ),
-            None if previous => {
+            None if previous || automatic => {
                 println!("Later turns are not saved; use /save <path> to keep them.");
             }
             None => {}

@@ -11,8 +11,8 @@ use serde_json::Value;
 
 use super::child_tasks::{ChildTask, lock_child_tasks};
 use super::listing::resolve;
-use super::workers::{request_worker_exit, stop_run, wait_for_stop};
-use super::{FORCE_STOP_TIMEOUT, Job, POLL, open_private_job_file};
+use super::workers::{stop_run, wait_for_stop};
+use super::{FORCE_STOP_TIMEOUT, Job, POLL, create_marker, open_private_job_file, run_generation};
 use crate::managed_sessions;
 use crate::shutdown::BackgroundWorker;
 
@@ -54,7 +54,7 @@ impl WorkerTermination {
                         "The background supervisor changed after confirmation opened.",
                     ));
                 }
-                request_worker_exit(&job.path("force-stop"))?;
+                create_marker(&job.path("force-stop"))?;
                 let deadline = Instant::now() + FORCE_STOP_TIMEOUT;
                 while holds_supervisor_lease(job, lease)? {
                     if Instant::now() >= deadline {
@@ -146,12 +146,7 @@ impl RemovalTarget {
             .trim()
             .parse()
             .map_err(io::Error::other)?;
-        let generation = self
-            .job
-            .run
-            .file_name()
-            .and_then(|name| name.to_str())
-            .and_then(|name| name.strip_prefix("run-"))
+        let generation = run_generation(&self.job.run)
             .ok_or_else(|| io::Error::other("The background worker has no identified run."))?;
         BackgroundWorker::identify(pid, self.id(), generation, &self.job.path("lock"))
     }
@@ -278,7 +273,7 @@ fn lock_stopped_children(job: &Job) -> io::Result<Vec<FileLock>> {
     let mut child_leases = HashMap::new();
     for entry in fs::read_dir(&job.directory)? {
         let name = entry?.file_name();
-        if let Some(generation) = name.to_str().and_then(|name| name.strip_prefix("run-"))
+        if let Some(generation) = run_generation(Path::new(&name))
             && managed_sessions::parse_session_id(generation).is_ok()
         {
             let run = Job::run_directory(&job.directory, generation)?;

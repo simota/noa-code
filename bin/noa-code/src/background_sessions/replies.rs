@@ -5,7 +5,9 @@ use std::io::{self, BufRead, BufReader, Read, Write};
 use noa_code_agent::SessionSource;
 use serde_json::{Map, Value, json};
 
-use super::{Job, encode_frame, managed_sessions, open_private_job_file, prompt_frame, settings};
+use super::{
+    Job, encode_frame, managed_sessions, open_private_job_file, prompt_frame, run_name, settings,
+};
 
 const PENDING_REPLIES: &str = "pending-replies.json";
 const MAX_TEXT_BYTES: usize = 2 * 1024 * 1024;
@@ -204,7 +206,7 @@ fn remove_finished_replies(
     waiting: &mut HashSet<String>,
 ) -> io::Result<()> {
     let generation = managed_sessions::parse_session_id(generation).map_err(io::Error::other)?;
-    let run = job.directory.join(format!("run-{generation}"));
+    let run = job.directory.join(run_name(&generation));
     let Some(run) = settings::private_directory(&run)? else {
         return Ok(());
     };

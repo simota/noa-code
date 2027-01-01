@@ -199,7 +199,7 @@ impl Inventory {
             Vec::new()
         };
         let mut background = Vec::new();
-        for directory in targets(&state.join("background-sessions"))? {
+        for directory in targets(&crate::background_sessions::jobs_directory(&state))? {
             if !directory.metadata.is_dir() {
                 continue;
             }

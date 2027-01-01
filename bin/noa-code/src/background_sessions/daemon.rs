@@ -1,4 +1,3 @@
-use std::ffi::c_int;
 use std::io;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -40,12 +39,6 @@ const RECONNECT_WINDOW: Duration = Duration::from_secs(60);
 const START_TIMEOUT: Duration = Duration::from_secs(5);
 const STOP_TIMEOUT: Duration = Duration::from_secs(12);
 const RESPONSE_TIMEOUT: Duration = Duration::from_secs(2);
-
-#[cfg(target_os = "macos")]
-const O_NONBLOCK: c_int = 4;
-
-#[cfg(not(target_os = "macos"))]
-const O_NONBLOCK: c_int = 0o4000;
 
 const CAN_VERIFY_PIDFD: bool = cfg!(all(
     target_os = "linux",

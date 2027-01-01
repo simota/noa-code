@@ -8,8 +8,8 @@ use crate::prompt_loop::choose_session_thinking;
 use crate::providers::{Backend, requires_explicit_model};
 use crate::session_status::session_model_status;
 use crate::{
-    auto_permission, managed_sessions, model_controls, permission_controls, setup_wizards,
-    statusline_setup, tui, workspace_move,
+    auto_permission, model_controls, permission_controls, setup_wizards, statusline_setup, tui,
+    workspace_move,
 };
 
 impl Conversation<'_, '_> {
@@ -30,18 +30,7 @@ impl Conversation<'_, '_> {
             ));
         }
         if !self.state.journal.is_saved() {
-            let team_id = self.background.team_session_id();
-            self.state.save_managed(
-                &managed_sessions::Store::from_environment()?,
-                self.config,
-                team_id
-                    .as_deref()
-                    .or(self.first_session_id.as_deref())
-                    .or(self.directories.session_id().as_deref()),
-                false,
-            )?;
-            self.first_session_id.take();
-            *self.save_next = false;
+            self.save_initial_managed()?;
         }
         let transcript = self.state.journal.path().expect("saved session path");
         let directories = self.context_files.explicit_workspace_directories();
@@ -71,11 +60,7 @@ impl Conversation<'_, '_> {
         let rich = composer.is_some();
         self.config_controls
             .set_fullscreen(composer.as_deref().is_some_and(tui::Composer::fullscreen));
-        let environment = if rich {
-            model_controls::Environment::Rich
-        } else {
-            model_controls::Environment::Plain
-        };
+        let environment = model_controls::Environment::for_screen(rich);
         let current_model = self.config.model.clone();
         let auto_compact = self.config_controls.auto_compaction_enabled();
         let before_thinking = self.model_controls.thinking();
@@ -197,11 +182,7 @@ impl Conversation<'_, '_> {
         command: model_controls::Command<'_>,
         composer: Option<&mut tui::Composer>,
     ) -> io::Result<()> {
-        let environment = if composer.is_some() {
-            model_controls::Environment::Rich
-        } else {
-            model_controls::Environment::Plain
-        };
+        let environment = model_controls::Environment::for_screen(composer.is_some());
         let report = self
             .model_controls
             .apply_command(

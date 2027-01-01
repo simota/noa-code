@@ -1,10 +1,12 @@
 use super::support::append_torn_tail;
 use crate::support::cli::noa_code;
 use crate::support::cli::noa_code_with_result;
+use crate::support::cli::offline_command;
 use crate::support::cli::text;
 use crate::support::fake_anthropic::FakeAnthropic;
 use crate::support::replies::bash_batch;
 use crate::support::replies::reply;
+use crate::support::terminal::terminal_sequence;
 use crate::support::terminal::without_session_time;
 use crate::support::workspace::Workspace;
 use serde_json::Value;
@@ -198,6 +200,26 @@ fn export_immediately_after_handoff_shows_the_new_empty_conversation() {
         assert!(!transcript.contains(stale), "{transcript}");
     }
     assert_eq!(server.requests().len(), 1);
+}
+
+#[test]
+fn handoff_says_that_an_automatically_saved_session_stops_being_saved() {
+    let state = Workspace::new();
+    let workspace = Workspace::new();
+    let mut command = offline_command(&state, &workspace);
+    command.env("TERM", "xterm");
+    let output = terminal_sequence(
+        command,
+        &["--plain", "--trust-project-instructions"],
+        &[("noa-code> ", "/handoff\n"), ("noa-code> ", "/exit\n")],
+    );
+    let (stdout, stderr) = text(&output);
+    assert!(output.status.success(), "{stderr}");
+    assert!(
+        format!("{stdout}{stderr}")
+            .contains("Later turns are not saved; use /save <path> to keep them."),
+        "{stdout}{stderr}"
+    );
 }
 
 #[test]

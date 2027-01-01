@@ -35,29 +35,24 @@ impl Attachment {
     }
 
     pub(crate) fn model_picker(&self, choice: Option<tui::SettingChoice>) -> io::Result<String> {
-        if !self.job.active()? {
-            return Err(io::Error::other("This session has stopped."));
-        }
-        let id = managed_sessions::random_session_id()?;
         let mut request = json!({"subtype":MODEL_PICKER});
         if let Some(choice) = choice {
             request["choice"] = json!([choice.value, choice.save, choice.effort]);
         }
-        self.job
-            .send(&json!({"type":"control_request", "request_id":id, "request":request}))?;
-        Ok(id)
+        self.job.request(request)
     }
 
     pub(crate) fn session_status(&self) -> io::Result<String> {
-        self.session_report(json!({"subtype":SESSION_STATUS}))
+        self.job.request(json!({"subtype":SESSION_STATUS}))
     }
 
     pub(crate) fn context_usage(&self) -> io::Result<String> {
-        self.session_report(json!({"subtype":"get_context_usage","detail":"summary"}))
+        self.job
+            .request(json!({"subtype":"get_context_usage","detail":"summary"}))
     }
 
     pub(crate) fn kill_agents(&self) -> io::Result<String> {
-        self.session_report(json!({"subtype":KILL_AGENTS}))
+        self.job.request(json!({"subtype":KILL_AGENTS}))
     }
 
     pub(crate) fn resolve_file_link(&self, path: &Path) -> io::Result<String> {
@@ -72,10 +67,6 @@ impl Attachment {
             },
             replies: None,
         }
-    }
-
-    fn session_report(&self, request: Value) -> io::Result<String> {
-        self.job.request(request)
     }
 
     pub(crate) fn cancel_wakeup(&self) -> io::Result<String> {

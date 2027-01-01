@@ -4,7 +4,7 @@ use std::{fs, io};
 
 use noa_code_agent::{SavedSession, Session};
 
-use super::{CARRIED_SCHEDULES, Job};
+use super::{CARRIED_SCHEDULES, Job, jobs_directory};
 use crate::{managed_sessions, settings};
 
 pub(crate) fn saved_session(id: &str) -> io::Result<Option<SavedSession>> {
@@ -45,9 +45,7 @@ pub(crate) fn conversation_transcripts(
     state_directory: &Path,
 ) -> io::Result<HashMap<PathBuf, BackgroundTranscriptState>> {
     let mut transcripts = HashMap::new();
-    let Some(directory) =
-        settings::private_directory(&state_directory.join("background-sessions"))?
-    else {
+    let Some(directory) = settings::private_directory(&jobs_directory(state_directory))? else {
         return Ok(transcripts);
     };
     for entry in fs::read_dir(&directory)? {
@@ -88,7 +86,7 @@ pub(crate) fn conversation_transcripts(
 }
 
 pub(crate) fn conversation_transcript(state: &Path, id: &str) -> io::Result<Option<PathBuf>> {
-    let Some(directory) = settings::private_directory(&state.join("background-sessions"))? else {
+    let Some(directory) = settings::private_directory(&jobs_directory(state))? else {
         return Ok(None);
     };
     match Job::directory_in(&directory, id).and_then(Job::open_directory) {
@@ -96,6 +94,16 @@ pub(crate) fn conversation_transcript(state: &Path, id: &str) -> io::Result<Opti
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(error),
     }
+}
+
+pub(crate) fn open_conversation(path: &Path) -> io::Result<noa_code_agent::SessionResume> {
+    noa_code_agent::SessionResume::open(path).map_err(|error| {
+        if error.kind() == io::ErrorKind::WouldBlock {
+            io::Error::other("This conversation is already open.")
+        } else {
+            error
+        }
+    })
 }
 
 pub(super) fn lookup(id: &str) -> io::Result<Option<Job>> {
@@ -122,9 +130,8 @@ pub(super) fn find_transcript_job(
     transcript: &Path,
     matches_run: impl Fn(&Job) -> bool,
 ) -> io::Result<Option<Job>> {
-    let Some(directory) = settings::private_directory(
-        &managed_sessions::state_directory()?.join("background-sessions"),
-    )?
+    let Some(directory) =
+        settings::private_directory(&jobs_directory(&managed_sessions::state_directory()?))?
     else {
         return Ok(None);
     };

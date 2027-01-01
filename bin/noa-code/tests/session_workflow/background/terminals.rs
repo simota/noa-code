@@ -282,3 +282,79 @@ fn standalone_background_shell_uses_a_pty_and_survives_launch_terminal() {
     );
     assert!(!lookup.exists());
 }
+
+#[test]
+fn respawn_checks_the_saved_session_before_it_stops_the_running_worker() {
+    let state = Workspace::new();
+    let workspace = Workspace::new();
+    let id = "5cf9d6e1-3c2b-4f0e-9f62-a2c8a5cf6a11";
+    let command = || {
+        let mut command = offline_command(&state, &workspace);
+        command
+            .env("CLAUDE_CONFIG_DIR", &state.0)
+            .env("TERM", "xterm");
+        command
+    };
+    let launch = command()
+        .args([
+            "--bg",
+            "--trust-project-instructions",
+            "--session-id",
+            id,
+            "--name",
+            "Early session",
+        ])
+        .output()
+        .unwrap();
+    assert!(launch.status.success(), "{}", text(&launch).1);
+    let active = || -> Value {
+        let output = command().args(["agents", "--json"]).output().unwrap();
+        serde_json::from_slice(&output.stdout).unwrap()
+    };
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while active()[0]["status"] != "idle" {
+        assert!(Instant::now() < deadline, "{}", active());
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let before = active();
+    let storage = state.path(&format!("noa-code/sessions/{id}"));
+    std::fs::create_dir_all(&storage).unwrap();
+    std::os::unix::fs::symlink("missing-transcript", storage.join("print.jsonl")).unwrap();
+    let refused = command()
+        .args(["respawn", id, "--trust-project-instructions"])
+        .output()
+        .unwrap();
+    assert!(!refused.status.success(), "{}", text(&refused).0);
+    assert_eq!(active()[0]["pid"], before[0]["pid"]);
+
+    std::fs::create_dir(state.path("settings.json")).unwrap();
+    let attached = terminal_sequence(
+        command(),
+        &["attach", id],
+        &[("noa-code> ", "/quit\r"), ("New task › ", "\x1b")],
+    );
+    let screen = text(&attached).1;
+    assert!(attached.status.success(), "{screen}");
+    assert!(
+        screen.contains("Cannot load the session's settings; using defaults: "),
+        "{screen}"
+    );
+    std::fs::remove_dir(state.path("settings.json")).unwrap();
+    assert_eq!(active()[0]["pid"], before[0]["pid"]);
+
+    let stopped = terminal_sequence(
+        command(),
+        &["agents", "--trust-project-instructions"],
+        &[
+            ("New task › ", "\x1b[B"),
+            ("›   Idle", " "),
+            ("Reply › ", "/stop\r"),
+            ("Session stopped.", "\x1b"),
+            ("New task › ", "/exit\r"),
+        ],
+    );
+    let screen = text(&stopped).1;
+    assert!(stopped.status.success(), "{screen}");
+    assert!(!screen.contains("Reply sent."), "{screen}");
+    assert_eq!(active(), json!([]));
+}

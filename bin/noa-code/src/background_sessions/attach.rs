@@ -101,7 +101,10 @@ pub(crate) fn attach(
     if shell {
         return shell_job::attach(&job).map(|()| AttachOutcome::Detached(None));
     }
-    let settings = load_settings(&job.recorded_cwd()?).unwrap_or_default();
+    let settings = load_settings(&job.recorded_cwd()?).unwrap_or_else(|error| {
+        eprintln!("Cannot load the session's settings; using defaults: {error}");
+        settings::Settings::default()
+    });
     attach_conversation(job, attachment, verbose, history, &settings)
 }
 

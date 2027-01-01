@@ -3,9 +3,8 @@ use std::path::PathBuf;
 use std::time::Instant;
 use std::{fs, io};
 
-use super::super::{managed_sessions, new_file};
+use super::super::{managed_sessions, new_file, remove_marker};
 use super::instance::Instance;
-use super::locks::remove;
 use super::{MAINTENANCE_INTERVAL, RECONNECT_WINDOW};
 use noa_code_core::file_lock::FileLock;
 
@@ -31,7 +30,7 @@ pub(super) struct Registration(pub(super) PathBuf);
 
 impl Drop for Registration {
     fn drop(&mut self) {
-        let _ = remove(&self.0);
+        let _ = remove_marker(&self.0);
     }
 }
 
