@@ -279,3 +279,45 @@ fn rename_replaces_the_searchable_name_without_adding_a_model_message() {
     assert!(tasks[0].ends_with("first task"), "{tasks:?}");
     assert!(tasks[1].ends_with("follow-up"), "{tasks:?}");
 }
+
+#[test]
+fn clear_and_branch_save_the_first_conversation_under_the_hook_session_id() {
+    for command in ["/clear", "/branch copy"] {
+        let state = Workspace::new();
+        let config = Workspace::new();
+        let workspace = Workspace::new();
+        let hook_input = workspace.path("hook.json");
+        std::fs::write(
+            config.path("settings.json"),
+            json!({"hooks":{"UserPromptSubmit":[{"hooks":[{
+                "type":"command", "command":format!("cat > '{}'", hook_input.display())
+            }]}]}})
+            .to_string(),
+        )
+        .unwrap();
+        let server = FakeAnthropic::answering(&["The answer."]);
+        let mut child = noa_code_command(Some(&server), None)
+            .env("XDG_STATE_HOME", &state.0)
+            .env("CLAUDE_CONFIG_DIR", &config.0)
+            .current_dir(&workspace.0)
+            .args(["repl", "--plain", "--trust-project-instructions"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(format!("question\n{command}\n").as_bytes())
+            .unwrap();
+        let output = child.wait_with_output().unwrap();
+        assert!(output.status.success(), "{command}: {:?}", text(&output));
+        let input: Value =
+            serde_json::from_slice(&std::fs::read(&hook_input).expect("hook input")).unwrap();
+        let id = input["session_id"].as_str().unwrap();
+        let saved = state.path(&format!("noa-code/sessions/{id}/interactive.jsonl"));
+        assert!(saved.is_file(), "{command} {id}: {:?}", text(&output));
+    }
+}

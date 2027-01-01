@@ -140,6 +140,7 @@ impl ConversationState {
         config: &SessionConfig,
         name: &str,
         save_unsaved: bool,
+        first_id: Option<&str>,
         system_prompt_unrecorded: bool,
     ) -> io::Result<Option<PathBuf>> {
         let name = (!name.is_empty())
@@ -150,7 +151,7 @@ impl ConversationState {
             && !self.journal.is_saved()
             && !self.history.0.is_empty()
         {
-            self.save_managed(&Store::from_environment()?, config, None, false)?;
+            self.save_managed(&Store::from_environment()?, config, first_id, false)?;
         }
         if let Some(name) = name.as_deref()
             && self.journal.is_saved()
@@ -176,6 +177,7 @@ impl ConversationState {
         &mut self,
         config: &SessionConfig,
         name: &str,
+        first_id: Option<&str>,
     ) -> io::Result<(String, PathBuf)> {
         self.check_persistence()?;
         if self.history.0.is_empty() {
@@ -195,7 +197,7 @@ impl ConversationState {
         };
         let store = Store::from_environment()?;
         if !self.journal.is_saved() {
-            self.save_managed(&store, config, None, false)?;
+            self.save_managed(&store, config, first_id, false)?;
         }
         let original = self.journal.path().expect("saved session path").to_owned();
         let destination = store.reserve(None, false)?;

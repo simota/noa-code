@@ -146,15 +146,19 @@ impl Conversation<'_, '_> {
         Ok(respond)
     }
 
-    fn save_initial_managed(&mut self) -> io::Result<()> {
-        let id = self
-            .background
+    fn first_save_id(&self) -> Option<String> {
+        self.background
             .team_session_id()
-            .or_else(|| self.directories.session_id());
+            .or_else(|| self.directories.session_id())
+            .or_else(|| self.first_session_id.clone())
+    }
+
+    fn save_initial_managed(&mut self) -> io::Result<()> {
+        let id = self.first_save_id();
         self.state.save_managed(
             &managed_sessions::Store::from_environment()?,
             self.config,
-            id.as_deref().or(self.first_session_id.as_deref()),
+            id.as_deref(),
             false,
         )?;
         self.first_session_id.take();

@@ -65,7 +65,7 @@ fn clearing_a_saved_conversation_preserves_its_report_and_discards_pending_conte
     state.history = (vec![user, assistant], Some(StopReason::EndTurn));
     let prefix = std::fs::read(&path).unwrap();
 
-    let previous = state.clear(&config, "Archived", true, false).unwrap();
+    let previous = state.clear(&config, "Archived", true, None, false).unwrap();
     assert_eq!(previous.as_deref(), Some(path.as_path()));
     assert!(state.history.0.is_empty());
     assert!(state.history.1.is_none());

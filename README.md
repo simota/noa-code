@@ -319,7 +319,7 @@ During an interactive session, the following commands save and share the convers
 | `/save <path>` | Saves the conversation so far to a new session file and records later turns there as well. Even when started without `--session`, it saves stop reasons and completion reports from the first turn on. If saving fails, you can continue with the current conversation and recording destination. |
 | `/export <path>` | Writes the conversation so far as a Markdown transcript. |
 | `/diff` | Shows the changes from HEAD in the working directory, including untracked files. Sends no request to the model. |
-| `/handoff [path]` | From the next request on, switches to a new context that starts with a summary of this conversation. The session file being saved is not changed; if a path is specified, the conversation from then on is recorded there. |
+| `/handoff [path]` | From the next request on, switches to a new context that starts with a summary of this conversation. The session file being saved is not changed; if a path is specified, the conversation from then on is recorded there. Without a path, a conversation that was saved automatically goes on being saved, as a new session. |
 | `/review` | Passes the same changes as `/diff`, the latest request and the latest verification results to an independent reviewer and shows its findings. If there are findings, they are attached to the next request so the executor can use them directly for fixes. Ctrl+C interrupts it. |
 
 The reviewer for `/review` is selected with `--review-provider` and `--review-model` (OpenAI by default). These can be specified without `--review`. If started with `--review`, the same reviewer is used.

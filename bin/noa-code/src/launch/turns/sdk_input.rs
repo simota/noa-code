@@ -401,7 +401,7 @@ where
                 return Flow::NextTurn;
             }
         };
-        match state.clear(session_config, name, false, prompt.is_some()) {
+        match state.clear(session_config, name, false, None, prompt.is_some()) {
             Ok(Some(path)) => directories.set_transcript(path),
             Ok(None) => {}
             Err(error) => {

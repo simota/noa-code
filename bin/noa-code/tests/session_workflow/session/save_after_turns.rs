@@ -1,7 +1,7 @@
 use super::support::append_torn_tail;
 use crate::support::cli::noa_code;
+use crate::support::cli::noa_code_command;
 use crate::support::cli::noa_code_with_result;
-use crate::support::cli::offline_command;
 use crate::support::cli::text;
 use crate::support::fake_anthropic::FakeAnthropic;
 use crate::support::replies::bash_batch;
@@ -203,23 +203,47 @@ fn export_immediately_after_handoff_shows_the_new_empty_conversation() {
 }
 
 #[test]
-fn handoff_says_that_an_automatically_saved_session_stops_being_saved() {
+fn handoff_keeps_saving_an_automatically_saved_session_as_a_new_one() {
     let state = Workspace::new();
+    let config = Workspace::new();
     let workspace = Workspace::new();
-    let mut command = offline_command(&state, &workspace);
-    command.env("TERM", "xterm");
+    let server = FakeAnthropic::answering(&["First answer.", "Second answer."]);
+    let mut command = noa_code_command(Some(&server), None);
+    command
+        .env("XDG_STATE_HOME", &state.0)
+        .env("CLAUDE_CONFIG_DIR", &config.0)
+        .env("TERM", "xterm")
+        .current_dir(&workspace.0);
     let output = terminal_sequence(
         command,
-        &["--plain", "--trust-project-instructions"],
-        &[("noa-code> ", "/handoff\n"), ("noa-code> ", "/exit\n")],
+        &[
+            "--plain",
+            "--trust-project-instructions",
+            "--model",
+            "haiku",
+        ],
+        &[
+            ("noa-code> ", "first question\n"),
+            ("noa-code> ", "/handoff\n"),
+            ("noa-code> ", "second question\n"),
+            ("noa-code> ", "/exit\n"),
+        ],
     );
     let (stdout, stderr) = text(&output);
-    assert!(output.status.success(), "{stderr}");
+    assert!(output.status.success(), "{stdout}{stderr}");
     assert!(
         format!("{stdout}{stderr}")
-            .contains("Later turns are not saved; use /save <path> to keep them."),
+            .contains("Later turns are saved automatically as a new session."),
         "{stdout}{stderr}"
     );
+    let sessions = std::fs::read_dir(state.path("noa-code/sessions"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path().join("interactive.jsonl"))
+        .filter_map(|path| std::fs::read_to_string(path).ok())
+        .collect::<Vec<_>>();
+    assert_eq!(sessions.len(), 2, "{stdout}{stderr}");
+    let answered = |answer: &str| sessions.iter().filter(|log| log.contains(answer)).count();
+    assert_eq!(answered("Second answer."), 1);
 }
 
 #[test]

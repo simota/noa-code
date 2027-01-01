@@ -76,8 +76,19 @@ impl Conversation<'_, '_> {
                 return false;
             }
         };
-        match self.state.clear(self.config, name, true, prompt.is_some()) {
+        let unsaved = !self.state.journal.is_saved();
+        let first_id = self.first_save_id();
+        match self.state.clear(
+            self.config,
+            name,
+            true,
+            first_id.as_deref(),
+            prompt.is_some(),
+        ) {
             Ok(Some(path)) => {
+                if unsaved {
+                    self.first_session_id.take();
+                }
                 self.directories.set_transcript(path.clone());
                 *self.previous = Some(PreviousConversation {
                     web_search_limit: terminal.web_search_limit.clone(),
@@ -172,19 +183,15 @@ impl Conversation<'_, '_> {
         } else {
             saved.context.approved_plan.clone()
         };
+        let permission_mode = previous.permission_mode;
         let loaded = resume.activate()?;
         if !self.state.journal.is_saved() && !self.state.history.0.is_empty() {
-            self.state.save_managed(
-                &managed_sessions::Store::from_environment()?,
-                self.config,
-                self.background.team_session_id().as_deref(),
-                false,
-            )?;
+            self.save_initial_managed()?;
         }
         self.background.reset_conversation().await;
         self.runtime
             .permissions
-            .restore_session(previous.permission_mode, plan.as_deref())?;
+            .restore_session(permission_mode, plan.as_deref())?;
         if let Some(path) = self.state.journal.path() {
             self.directories.set_transcript(path.to_owned());
         }
@@ -282,8 +289,13 @@ impl Conversation<'_, '_> {
     }
 
     pub(crate) async fn branch(&mut self, name: &str, terminal: &mut Terminal) {
-        match self.state.branch(self.config, name) {
+        let unsaved = !self.state.journal.is_saved();
+        let first_id = self.first_save_id();
+        match self.state.branch(self.config, name, first_id.as_deref()) {
             Ok((id, original)) => {
+                if unsaved {
+                    self.first_session_id.take();
+                }
                 self.api.advisor_availability.reset_pairing();
                 *self.save_next = false;
                 self.side_thread.clear();
