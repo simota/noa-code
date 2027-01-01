@@ -1,4 +1,5 @@
-use std::path::Path;
+use std::ffi::{OsStr, OsString};
+use std::path::{Path, PathBuf};
 
 use noa_code_core::StopReason;
 use serde_json::Value;
@@ -6,7 +7,52 @@ use serde_json::Value;
 use crate::plugin_reload::PluginReload;
 use crate::{mcp, plugins, settings, tui};
 
+struct StoreInputs {
+    cwd: PathBuf,
+    config: Option<PathBuf>,
+    sources: noa_code_agent::InstructionSources,
+    explicit: Option<OsString>,
+    managed: settings::managed::PluginPolicy,
+    rules: noa_code_tools::PermissionRules,
+}
+
+impl StoreInputs {
+    fn settings(&self) -> Result<settings::Settings, String> {
+        let explicit = self
+            .explicit
+            .as_deref()
+            .map(settings::read_override)
+            .transpose()?;
+        let policy = self
+            .managed
+            .reload()
+            .map_err(|error| format!("Cannot read managed settings: {error}"))?;
+        settings::Settings::load_with_policy(
+            &self.cwd,
+            self.config.as_deref(),
+            self.sources,
+            explicit,
+            policy,
+        )
+    }
+
+    fn store(&self) -> plugins::Store<'_> {
+        plugins::Store::new(&self.cwd, self.config.as_deref(), self.sources, &self.rules)
+    }
+}
+
 impl PluginReload<'_> {
+    fn store_inputs(&self) -> StoreInputs {
+        StoreInputs {
+            cwd: self.cwd.to_owned(),
+            config: self.config.map(Path::to_owned),
+            sources: self.sources,
+            explicit: self.explicit.map(OsStr::to_owned),
+            managed: self.managed_plugins.clone(),
+            rules: self.rules.clone(),
+        }
+    }
+
     pub(crate) fn sdk_settings(&self) -> settings::sdk::Sources<'_> {
         settings::sdk::Sources {
             cwd: self.cwd,
@@ -55,12 +101,7 @@ impl PluginReload<'_> {
         if self.mode.bare || self.mode.safe || self.mode.restricted {
             return;
         }
-        let cwd = self.cwd.to_owned();
-        let config = self.config.map(Path::to_owned);
-        let managed_plugins = self.managed_plugins.clone();
-        let explicit = self.explicit.map(std::ffi::OsStr::to_owned);
-        let rules = self.rules.clone();
-        let sources = self.sources;
+        let inputs = self.store_inputs();
         let trust_workspace = self.trust_workspace;
         let slash_commands = self.slash_commands;
         let background = self.background.clone();
@@ -69,21 +110,9 @@ impl PluginReload<'_> {
             let _progress = progress;
             tokio::time::sleep(delay).await;
             let result = async {
-                let explicit = explicit
-                    .as_deref()
-                    .map(settings::read_override)
-                    .transpose()?;
-                let policy = managed_plugins
-                    .reload()
-                    .map_err(|error| format!("Cannot read managed settings: {error}"))?;
-                let settings = settings::Settings::load_with_policy(
-                    &cwd,
-                    config.as_deref(),
-                    sources,
-                    explicit,
-                    policy,
-                )?;
-                plugins::Store::new(&cwd, config.as_deref(), sources, &rules)
+                let settings = inputs.settings()?;
+                inputs
+                    .store()
                     .auto_update_plugins(&settings, trust_workspace)
                     .await
             }
@@ -118,33 +147,16 @@ impl PluginReload<'_> {
         if self.mode.bare || self.mode.safe || self.mode.restricted {
             return;
         }
-        let cwd = self.cwd.to_owned();
-        let config = self.config.map(Path::to_owned);
-        let managed_plugins = self.managed_plugins.clone();
-        let explicit = self.explicit.map(std::ffi::OsStr::to_owned);
-        let rules = self.rules.clone();
-        let sources = self.sources;
+        let inputs = self.store_inputs();
         let trust_workspace = self.trust_workspace;
         let background = self.background.clone();
         let progress = background.begin_plugin_update();
         jobs.spawn(async move {
             let _progress = progress;
             let result = async {
-                let explicit = explicit
-                    .as_deref()
-                    .map(settings::read_override)
-                    .transpose()?;
-                let policy = managed_plugins
-                    .reload()
-                    .map_err(|error| format!("Cannot read managed settings: {error}"))?;
-                let settings = settings::Settings::load_with_policy(
-                    &cwd,
-                    config.as_deref(),
-                    sources,
-                    explicit,
-                    policy,
-                )?;
-                plugins::Store::new(&cwd, config.as_deref(), sources, &rules)
+                let settings = inputs.settings()?;
+                inputs
+                    .store()
                     .refresh_command_plugins(&settings, trust_workspace, false)
                     .await
             }
