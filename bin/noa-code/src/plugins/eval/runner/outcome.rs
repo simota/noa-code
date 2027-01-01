@@ -83,6 +83,7 @@ pub(super) enum RunError {
     Authentication,
     Api(String),
     Gradable(String),
+    CostCeiling,
     Other(String),
 }
 
@@ -90,6 +91,7 @@ impl RunError {
     pub(super) fn message(&self) -> &str {
         match self {
             Self::Authentication => "Eval model authentication failed",
+            Self::CostCeiling => "Cost ceiling reached before answering an agent mock",
             Self::Api(message) | Self::Gradable(message) | Self::Other(message) => message,
         }
     }

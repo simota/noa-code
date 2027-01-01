@@ -223,7 +223,7 @@ pub(super) async fn run(
                 partial = Some(PartialReason::AuthFailed);
                 interrupt.request();
             }
-            if result.skipped_paid {
+            if result.skipped_paid || matches!(result.error, Some(RunError::CostCeiling)) {
                 partial.get_or_insert(PartialReason::CostCeiling);
             }
             completed.push((ordinal, index, with, result));

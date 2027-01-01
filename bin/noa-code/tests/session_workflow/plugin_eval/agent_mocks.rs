@@ -2,6 +2,7 @@ use crate::support::cli::noa_code_command;
 use crate::support::cli::text;
 use crate::support::fake_anthropic::FakeAnthropic;
 use crate::support::replies::reply;
+use crate::support::replies::reply_with_usage;
 use crate::support::replies::tool_batch;
 use crate::support::workspace::Workspace;
 use serde_json::{Value, json};
@@ -521,4 +522,64 @@ fn plugin_eval_single_case_grades_files_written_only_inside_its_workspace() {
             .iter()
             .any(|result| result["tool_use_id"] == "outside_file" && result["is_error"] == true)
     );
+}
+
+#[test]
+fn plugin_eval_cost_ceiling_stops_agent_mock_answers() {
+    let workspace = Workspace::new();
+    for (path, contents) in [
+        (".claude-plugin/plugin.json", r#"{"name":"shop"}"#),
+        (
+            "evals/check/prompt.md",
+            "---\nruns: 1\nmax_turns: 4\n---\nCheck the inventory.",
+        ),
+        (
+            "evals/check/graders/done.md",
+            "---\ntype: regex\npattern: done\n---\n",
+        ),
+        (
+            "evals/mocks/inventory/lookup.md",
+            "---\ntype: agent\n---\nSimulate the stockroom.",
+        ),
+    ] {
+        let path = workspace.path(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, contents).unwrap();
+    }
+    let server = FakeAnthropic::serving(vec![
+        tool_batch([("one", "mcp__inventory__lookup", json!({"sku":"blue"}))]),
+        reply_with_usage(
+            r#"{"output":"Blue shirt"}"#,
+            "end_turn",
+            json!({"input_tokens": 2000, "output_tokens": 100}),
+        ),
+        tool_batch([("two", "mcp__inventory__lookup", json!({"sku":"red"}))]),
+    ]);
+    let output = noa_code_command(Some(&server), None)
+        .current_dir(&workspace.0)
+        .args([
+            "plugin",
+            "eval",
+            ".",
+            "--trust-plugin",
+            "--ablation",
+            "none",
+            "--judge-model",
+            "haiku",
+            "--max-cost-usd",
+            "0.00000001",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2), "{:?}", text(&output));
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["partialReason"], "cost_ceiling");
+    let run = &report["cases"][0]["arms"]["with"][0];
+    assert_eq!(
+        run["error"],
+        "Cost ceiling reached before answering an agent mock"
+    );
+    assert_eq!(run["score"], 0.0);
+    assert_eq!(server.requests().len(), 3);
 }

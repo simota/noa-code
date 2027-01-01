@@ -3,6 +3,7 @@ use std::fs;
 use std::io::{self, BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use noa_code_core::Image;
@@ -49,6 +50,7 @@ impl Runner<'_> {
             frame_start: 0,
         };
         let mut recordings = Vec::new();
+        let cost_ceiling = &AtomicBool::new(false);
         let input = async move { stdin.write_all(&input).await };
         let monitor = async {
             let abort = async {
@@ -62,6 +64,10 @@ impl Runner<'_> {
                     Some(mocks) => {
                         mocks
                             .serve(4 * invocation.turns, &mut recordings, |prompt| async move {
+                                if self.budget.hit() {
+                                    cost_ceiling.store(true, Ordering::Relaxed);
+                                    return Err(RunError::CostCeiling.message().to_owned());
+                                }
                                 self.judge(invocation.work, Prompt::Text(&prompt), accounting)
                                     .await
                             })
@@ -127,6 +133,9 @@ impl Runner<'_> {
         self.record_usage(&rows, terminal, accounting, &role, invocation.trace_path)?;
         let (status, stopped) = finished?;
         let aborted = match (stopped, invocation.mocks) {
+            (Some(Err(_)), _) if cost_ceiling.load(Ordering::Relaxed) => {
+                return Err(RunError::CostCeiling);
+            }
             (Some(reason), _) => Some(reason?),
             (None, Some(mocks)) => mocks.abort()?,
             (None, None) => None,
