@@ -1,4 +1,5 @@
 use noa_code_core::Block;
+use noa_code_core::markup::{escape_attribute, unescape};
 use unicode_width::UnicodeWidthStr;
 
 use super::{DELIVERY_FAILURE_PREFIX, MESSAGE_PREFIX};
@@ -7,30 +8,16 @@ use crate::tui::{clip_with_ellipsis, safe_text};
 pub(super) fn peer_context(sender: &str, address: &str, text: &str) -> Block {
     Block::ModelContext(format!(
         "<cross-session-message sender=\"{}\" address=\"{}\">\n{}\n</cross-session-message>",
-        escape(sender),
-        escape(address),
-        escape(text)
+        escape_attribute(sender),
+        escape_attribute(address),
+        escape_attribute(text)
     ))
-}
-
-pub(super) fn escape(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
 }
 
 fn parts(context: &str) -> Option<(&str, &str)> {
     let (sender, rest) = context.strip_prefix(MESSAGE_PREFIX)?.split_once('"')?;
     let (_, body) = rest.split_once(">\n")?;
     Some((sender, body.strip_suffix("\n</cross-session-message>")?))
-}
-
-fn unescape(text: &str) -> String {
-    text.replace("&quot;", "\"")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&amp;", "&")
 }
 
 pub(crate) fn message(context: &str) -> Option<(String, String)> {

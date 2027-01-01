@@ -1,4 +1,5 @@
 use noa_code_agent::TaskInput;
+use noa_code_core::markup::unescape;
 use noa_code_core::{Block, Message, Role, StopReason};
 
 use super::command;
@@ -29,18 +30,6 @@ pub(crate) fn recorded_command(message: &Message) -> Option<&str> {
 
 pub(crate) fn awaiting_response((messages, stop): &History) -> bool {
     *stop == Some(StopReason::Continue) && messages.last().and_then(recorded_command).is_some()
-}
-
-pub(super) fn escape(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-}
-
-pub(crate) fn unescape(text: &str) -> String {
-    text.replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&amp;", "&")
 }
 
 pub(crate) fn output_blocks(text: &str) -> Option<(&str, &str)> {

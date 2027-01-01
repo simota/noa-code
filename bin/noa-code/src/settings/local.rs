@@ -269,15 +269,8 @@ fn git(cwd: &Path, args: &[&str]) -> io::Result<Output> {
         .output()
 }
 
-pub(crate) fn effective_uid() -> u32 {
-    unsafe extern "C" {
-        fn geteuid() -> u32;
-    }
-    unsafe { geteuid() }
-}
-
 pub(super) fn owned(metadata: &fs::Metadata) -> bool {
-    metadata.uid() == effective_uid()
+    metadata.uid() == noa_code_core::effective_uid()
 }
 
 pub(crate) fn private_directory(path: &Path) -> io::Result<Option<PathBuf>> {

@@ -1,10 +1,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 
+use noa_code_core::markup::escape_text;
 use noa_code_core::{TOOL_RESULT_MAX_CHARS, ToolDisposition, ToolOutput};
 use serde_json::{Value, json};
 
-use super::mail::escape_context;
 use super::mcp_work::mcp_task_resource_links;
 use super::{Event, Finished, Job, Kind, MailState, Notification, NotificationKind, Tasks};
 use crate::mcp::tasks as mcp_tasks;
@@ -62,7 +62,7 @@ impl Tasks {
         } else {
             output.content.clone()
         };
-        let content = escape_context(&content);
+        let content = escape_text(&content);
         let (kind, wake_model) = notification_kind(&job, &output);
         let text = if let Some(file) = job
             .mcp

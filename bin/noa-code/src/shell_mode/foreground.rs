@@ -14,13 +14,13 @@ use noa_code_tools::{Bash, ReadState, with_read_state};
 use serde_json::json;
 
 use super::directory::ForegroundDirectory;
-use super::transcript::escape;
 use super::{BackgroundKey, Capture, Display, process};
 use crate::background_tasks::Tasks;
 use crate::runtime::TurnInterrupt;
 use crate::sdk_hooks::MainShell;
 use crate::sessions::ConversationState;
 use crate::tui;
+use noa_code_core::markup::escape_text;
 
 pub(crate) async fn run(
     command: &str,
@@ -266,11 +266,11 @@ fn record_command(
     let message = Message {
         role: Role::User,
         blocks: vec![
-            Block::Text(format!("<bash-input>{}</bash-input>", escape(command))),
+            Block::Text(format!("<bash-input>{}</bash-input>", escape_text(command))),
             Block::Text(format!(
                 "<bash-stdout>{}</bash-stdout><bash-stderr>{}</bash-stderr>",
-                escape(stdout),
-                escape(stderr),
+                escape_text(stdout),
+                escape_text(stderr),
             )),
         ],
     };

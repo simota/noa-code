@@ -22,7 +22,7 @@ pub(super) struct Socket {
 
 impl Socket {
     pub(super) fn bind(session: &Arc<Session>) -> io::Result<Self> {
-        let uid = settings::effective_uid();
+        let uid = noa_code_core::effective_uid();
         let fallback = Path::new(SYSTEM_TEMPORARY_DIRECTORY).join(format!("noa-code-socks-{uid}"));
         let (directory, listener) = bind_inbox_socket(
             &noa_code_core::internal_temp_dir(),

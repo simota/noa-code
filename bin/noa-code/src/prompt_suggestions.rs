@@ -2,7 +2,7 @@ use std::future::Future;
 use std::io;
 use std::path::Path;
 use std::process::Stdio;
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{Duration, Instant};
 
 use crossterm::event::{Event, KeyCode, KeyEventKind, KeyModifiers};
 use futures_util::FutureExt;
@@ -145,9 +145,7 @@ pub(crate) fn within_rate_limits(
     let Some(limits) = limits.map(RateLimitTracker::snapshot) else {
         return true;
     };
-    let now = SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_secs());
+    let now = crate::wall_clock::unix_seconds();
     [limits.five_hour, limits.seven_day, limits.spend_limit]
         .into_iter()
         .flatten()

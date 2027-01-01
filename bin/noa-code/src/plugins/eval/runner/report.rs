@@ -187,11 +187,7 @@ pub(super) fn write_report(path: &Path, text: &str) -> Result<(), String> {
 }
 
 pub(super) fn html(document: &Value) -> String {
-    let escape = |text: &str| {
-        text.replace('&', "&amp;")
-            .replace('<', "&lt;")
-            .replace('>', "&gt;")
-    };
+    let escape = noa_code_core::markup::escape_text;
     let scores = |score: &Value| {
         score
             .as_f64()

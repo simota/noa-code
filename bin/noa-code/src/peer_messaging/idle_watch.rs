@@ -8,7 +8,7 @@ use super::inbox::{
     DroppedHolds, idle_request_expired, idle_requests, idle_requests_need_attention, live,
     queue_message, queued, update_inbox, validate_message,
 };
-use super::message_text::{escape, one_line_status, peer_context};
+use super::message_text::{one_line_status, peer_context};
 use super::peers::Peer;
 use super::{
     DELIVERY_FAILURE_PREFIX, DeliveryPolicy, IDLE_WATCH_OUTCOMES, INBOX, INBOX_LOCK, Inbound,
@@ -61,7 +61,7 @@ impl Session {
                 context.extend(failures.iter().map(|failure| {
                     Block::ModelContext(format!(
                         "{DELIVERY_FAILURE_PREFIX}\n{}\nDo not resend these messages immediately. Include any still-relevant information in one later message.\n</peer-delivery-failure>",
-                        escape(failure),
+                        noa_code_core::markup::escape_attribute(failure),
                     ))
                 }));
                 notices.extend(failures.into_iter().map(PeerNotice::Display));

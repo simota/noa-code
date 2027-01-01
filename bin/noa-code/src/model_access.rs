@@ -1,5 +1,4 @@
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use noa_code_agent::{AccessFallback, is_model_access_refusal};
 use noa_code_anthropic::{CacheTtl, ThinkingConfig, ThinkingMode};
@@ -61,7 +60,7 @@ impl Plan {
             .is_some_and(|value| enabled_switch(&value)))
         .then(memory_path)
         .flatten();
-        let mut memory = Memory::load(path, now());
+        let mut memory = Memory::load(path, crate::wall_clock::unix_seconds());
         let chosen = choose(&self.models, &scope, &mut memory, async |model: &str| {
             probe(api, model).await
         })
@@ -163,12 +162,6 @@ fn memory_path() -> Option<PathBuf> {
     crate::managed_sessions::state_directory()
         .ok()
         .map(|state| state.join("model-access.json"))
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.as_secs())
 }
 
 struct Refusal {
@@ -331,7 +324,7 @@ mod tests {
         let directory = std::env::temp_dir().join(format!(
             "noa-code-model-access-{}-{}",
             std::process::id(),
-            now()
+            crate::wall_clock::unix_seconds()
         ));
         let path = directory.join("state/noa-code/model-access.json");
         let start = 1_000_000;

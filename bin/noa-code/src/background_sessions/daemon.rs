@@ -2,7 +2,7 @@ use std::ffi::c_int;
 use std::io;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use clap::{Args, Subcommand};
 use noa_code_core::file_lock::FileLock;
@@ -30,6 +30,8 @@ pub(super) use clients::{Host, begin_launch, register};
 pub(crate) use control::execute;
 use instance::Instance;
 use locks::{lock_held, open_lock, stable_hash};
+
+use crate::wall_clock::unix_seconds;
 pub(crate) use schedules::prepare_worker as prepare_schedule_worker;
 
 pub(super) const POLL: Duration = Duration::from_millis(100);
@@ -138,13 +140,6 @@ pub(crate) fn run(
 
 pub(crate) fn run_host(generation: &str) -> io::Result<ExitCode> {
     host::run(&Instance::locate()?, generation, None)
-}
-
-fn unix_seconds() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs()
 }
 
 pub(super) fn keep_workers_on_stop(request: &Map<String, Value>, disable_handoff: bool) -> bool {

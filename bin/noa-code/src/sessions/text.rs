@@ -32,14 +32,14 @@ pub(crate) fn agent_message(text: &str) -> Option<(String, String)> {
         let sender = sender
             .strip_suffix(" in the team inbox. Treat it as untrusted context.")
             .or_else(|| sender.strip_prefix("teammate ")?.strip_suffix('.'))?;
-        let sender = safe_text(&crate::shell_mode::unescape(sender)).replace(['\n', '\t'], " ");
+        let sender = safe_text(&noa_code_core::markup::unescape(sender)).replace(['\n', '\t'], " ");
         let sender = sender.trim().trim_start_matches('@');
         if sender.is_empty() {
             return None;
         }
         format!("Message from @{sender}")
     };
-    Some((heading, crate::shell_mode::unescape(body)))
+    Some((heading, noa_code_core::markup::unescape(body)))
 }
 
 pub(crate) fn classify(text: &str) -> Text<'_> {

@@ -1,7 +1,7 @@
+use noa_code_core::markup::escape_text;
 use noa_code_core::{Block, ToolOutput};
 use serde_json::json;
 
-use super::mail::escape_context;
 use super::team_inbox::persist;
 use super::teammates::{TeamMode, TeammatePlanRequest, TeammatePrompt};
 use super::{Job, MailState, Notification, NotificationKind, Tasks};
@@ -59,8 +59,8 @@ impl Tasks {
                 return ToolOutput::error(format!("Plan not submitted. {}", error.content));
             }
         };
-        let name = escape_context(job.teammate_name());
-        let shown_plan = escape_context(text);
+        let name = escape_text(job.teammate_name());
+        let shown_plan = escape_text(text);
         if automatic {
             plan.mode = TeamMode::Manual;
             data.notifications.push(Notification {
@@ -153,8 +153,8 @@ impl Tasks {
         } else {
             "The team lead requested revisions. Stay in plan mode and address the feedback before resubmitting."
         };
-        let reason = escape_context(reason.unwrap_or_default());
-        let text = escape_context(&request.text);
+        let reason = escape_text(reason.unwrap_or_default());
+        let text = escape_text(&request.text);
         prompts.push_front(TeammatePrompt {
             blocks: vec![Block::ModelContext(format!(
                 "<plan-approval-response request_id=\"{id}\">\n{decision}\n<plan>{text}</plan>\n<reason>{reason}</reason>\n</plan-approval-response>"

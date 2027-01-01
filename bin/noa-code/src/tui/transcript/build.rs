@@ -162,7 +162,7 @@ impl Transcript {
             self.push(
                 Kind::ShellPrompt,
                 "You",
-                &format!("! {}", crate::shell_mode::unescape(command)),
+                &format!("! {}", noa_code_core::markup::unescape(command)),
             );
         }
         if message.role == Role::Assistant {
@@ -186,7 +186,7 @@ impl Transcript {
                 && let Block::Text(text) = block
                 && let Some((stdout, stderr)) = crate::shell_mode::output_blocks(text)
             {
-                let output = crate::shell_mode::unescape(&format!("{stdout}{stderr}"));
+                let output = noa_code_core::markup::unescape(&format!("{stdout}{stderr}"));
                 self.push(Kind::Attachment, "Shell output", &output);
                 if shell.is_some() {
                     self.register_disclosure(before, self.sections.len() - 1);

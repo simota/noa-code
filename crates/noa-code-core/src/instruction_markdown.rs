@@ -130,7 +130,7 @@ fn compact_sections(text: &str) -> String {
     sections.join("\n\n")
 }
 
-fn unindented(line: &str) -> Option<&str> {
+pub fn unindented(line: &str) -> Option<&str> {
     let trimmed = line.trim_start_matches(' ');
     (line.len() - trimmed.len() <= 3).then_some(trimmed)
 }

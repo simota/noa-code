@@ -1,5 +1,4 @@
 use std::future::Future;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use reqwest::header::{CONTENT_TYPE, HeaderMap, HeaderValue};
 use reqwest::{Method, Url};
@@ -184,7 +183,7 @@ pub(super) fn update_tokens(result: Value, prior_refresh: Option<&str>) -> Resul
         .or(prior_refresh);
     let expiry = result["expires_in"]
         .as_u64()
-        .map(|seconds| now().saturating_add(seconds));
+        .map(|seconds| crate::wall_clock::unix_seconds().saturating_add(seconds));
     Ok(json!({"access_token":access,"refresh_token":refresh,"expires_at":expiry}))
 }
 
@@ -197,11 +196,4 @@ pub(super) fn bearer(token: &str) -> Result<HeaderValue, &'static str> {
         .map_err(|_| "Invalid MCP OAuth Bearer token")?;
     header.set_sensitive(true);
     Ok(header)
-}
-
-pub(super) fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs()
 }

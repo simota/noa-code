@@ -9,7 +9,7 @@ use std::os::unix::ffi::OsStringExt;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::{Arc, Weak};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use noa_code_anthropic::{ApiKeyFuture, ApiKeySource};
 use noa_code_core::ModelError;
@@ -18,6 +18,8 @@ use serde_json::{Value, json};
 use tokio::io::AsyncReadExt;
 use tokio::sync::Mutex;
 use tokio::time::Instant;
+
+use crate::wall_clock::unix_seconds;
 
 pub(crate) const TTL_ENV: &str = "CLAUDE_CODE_API_KEY_HELPER_TTL_MS";
 pub(crate) const DEFAULT_TTL_MS: u64 = 300_000;
@@ -360,13 +362,6 @@ pub(crate) fn auth_output() -> Stdio {
 
 fn helper_error(detail: &str) -> ModelError {
     ModelError::Protocol(format!("apiKeyHelper: {detail}"))
-}
-
-fn unix_seconds() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs()
 }
 
 pub(crate) fn jwt_expiration(token: &str) -> Option<u64> {

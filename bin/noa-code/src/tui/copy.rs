@@ -330,29 +330,8 @@ fn save(cwd: &Path, text: &str, rich: bool) -> io::Result<()> {
 }
 
 pub(super) fn send_osc52(out: &mut impl Write, text: &str) -> io::Result<()> {
-    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut encoded = Vec::with_capacity(text.len().div_ceil(3) * 4);
-    for bytes in text.as_bytes().chunks(3) {
-        let a = bytes[0];
-        let b = bytes.get(1).copied().unwrap_or(0);
-        let c = bytes.get(2).copied().unwrap_or(0);
-        encoded.extend([
-            ALPHABET[usize::from(a >> 2)],
-            ALPHABET[usize::from((a & 3) << 4 | b >> 4)],
-            if bytes.len() >= 2 {
-                ALPHABET[usize::from((b & 15) << 2 | c >> 6)]
-            } else {
-                b'='
-            },
-            if bytes.len() == 3 {
-                ALPHABET[usize::from(c & 63)]
-            } else {
-                b'='
-            },
-        ]);
-    }
     out.write_all(b"\x1b]52;c;")?;
-    out.write_all(&encoded)?;
+    out.write_all(noa_code_core::encode_base64(text.as_bytes()).as_bytes())?;
     out.write_all(b"\x07")
 }
 

@@ -1,12 +1,8 @@
 use super::Cron;
 use super::cron;
-use std::time::SystemTime;
 
 pub(super) fn epoch_now() -> i64 {
-    SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs() as i64
+    crate::wall_clock::unix_seconds() as i64
 }
 
 pub(super) fn recurring_next(cron: &Cron, id: &str, due: i64, now: i64) -> Option<i64> {

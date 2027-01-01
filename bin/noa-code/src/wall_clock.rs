@@ -5,6 +5,13 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 pub(crate) mod zone;
 
+pub(crate) fn unix_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs()
+}
+
 // Darwin and Linux expose different locale constants in their POSIX headers.
 // https://github.com/rust-lang/libc/blob/0.2.191/src/unix/bsd/apple/mod.rs
 // https://github.com/rust-lang/libc/tree/0.2.191/src/unix/linux_like

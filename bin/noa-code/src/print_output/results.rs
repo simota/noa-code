@@ -123,10 +123,7 @@ impl<W: Write> Output<W> {
     ) -> io::Result<()> {
         self.replay_input()?;
         let report = &failure.report;
-        let escaped = report
-            .replace('&', "&amp;")
-            .replace('<', "&lt;")
-            .replace('>', "&gt;");
+        let escaped = noa_code_core::markup::escape_text(report);
         self.event(json!({
             "type": "assistant",
             "parent_tool_use_id": null,

@@ -1,12 +1,14 @@
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use noa_code_anthropic::{HeaderFuture, HeaderSource};
 use noa_code_core::ModelError;
 use serde_json::Value;
 use tokio::sync::Mutex;
 use tokio::time::Instant;
+
+use crate::wall_clock::unix_seconds;
 
 pub(crate) const SETTING: &str = "customHeadersHelper";
 pub(crate) const TTL_ENV: &str = "CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS";
@@ -171,13 +173,6 @@ fn parse_headers(output: &str) -> Result<Vec<(String, String)>, ModelError> {
 
 fn helper_error(detail: &str) -> ModelError {
     ModelError::Protocol(format!("customHeadersHelper: {detail}"))
-}
-
-fn unix_seconds() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs()
 }
 
 #[cfg(test)]
