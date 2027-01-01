@@ -72,17 +72,17 @@ impl AgentTurn<'_> {
                 return Ok(None);
             }
             let mut summary_indices = Vec::new();
-            let projected = compaction.as_ref().map_or_else(
-                || Cow::Borrowed(messages.as_slice()),
-                |compaction| {
-                    compaction.project_with_summaries(
-                        messages,
-                        0..messages.len(),
-                        Some(&self.agent.cx.cwd),
-                        Some(&mut summary_indices),
-                    )
-                },
-            );
+            let projected =
+                compaction
+                    .as_ref()
+                    .map_or(Cow::Borrowed(messages.as_slice()), |compaction| {
+                        compaction.project_with_summaries(
+                            messages,
+                            0..messages.len(),
+                            Some(&self.agent.cx.cwd),
+                            Some(&mut summary_indices),
+                        )
+                    });
             observer
                 .prepare_system_prompt(log.as_mut().map(|log| &mut **log as &mut dyn MessageLog))?;
             if let Some(context) = self.agent.missing_dynamic_context(&projected) {

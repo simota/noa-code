@@ -23,8 +23,8 @@ impl AgentTurn<'_> {
         final_text: &mut String,
     ) -> Result<ControlFlow<Outcome, (TurnStep, Option<Value>)>, ModelError> {
         let agent = self.agent;
-        let tool_context = run.compaction.as_ref().map_or_else(
-            || std::borrow::Cow::Borrowed(run.messages.as_slice()),
+        let tool_context = run.compaction.as_ref().map_or(
+            std::borrow::Cow::Borrowed(run.messages.as_slice()),
             |compaction| compaction.project(&run.messages, None),
         );
         let parent = if run.observer.capture_fork_parent() {
