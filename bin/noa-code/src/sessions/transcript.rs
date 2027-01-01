@@ -97,7 +97,7 @@ fn write_block<'a>(
         && let Some((stdout, stderr)) = crate::shell_mode::output_blocks(text)
     {
         out.push_str("### Shell output\n\n");
-        let output = crate::shell_mode::unescape(&format!("{stdout}{stderr}"));
+        let output = noa_code_core::markup::unescape(&format!("{stdout}{stderr}"));
         code_block(out, &shorten(&safe_text(&output)));
         return;
     }

@@ -194,18 +194,10 @@ impl Client {
 impl Worker {
     pub(super) async fn spawn(settings: &Settings) -> Result<Self, ModelError> {
         let executable = std::env::current_exe().map_err(transport)?;
-        let mut child = crate::process_wrapper::tokio_command(&executable)
-            .map_err(transport)?
+        let mut command = crate::process_wrapper::tokio_command(&executable).map_err(transport)?;
+        noa_code_core::withhold_provider_credentials(command.as_std_mut());
+        let mut child = command
             .arg("team-model-worker")
-            .env_remove("ANTHROPIC_API_KEY")
-            .env_remove("CLAUDE_CODE_SESSION_ACCESS_TOKEN")
-            .env_remove("AWS_BEARER_TOKEN_BEDROCK")
-            .env_remove("ANTHROPIC_AWS_API_KEY")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN_FILE")
-            .env_remove("ANTHROPIC_FOUNDRY_API_KEY")
-            .env_remove("ANTHROPIC_FOUNDRY_AUTH_TOKEN")
-            .env_remove("OPENAI_API_KEY")
             .env_remove(crate::providers::ANTHROPIC_EXTRA_BODY)
             .env_remove(crate::providers::ANTHROPIC_BETAS)
             .env_remove(crate::providers::ANTHROPIC_CUSTOM_HEADERS)

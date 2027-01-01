@@ -208,7 +208,7 @@ pub fn confirm(
         let mut reply = String::new();
         (crate::tui::read_terminal_line(&io::stdin(), &mut reply)? != 0).then_some(reply)
     };
-    if reply.as_deref().map(str::trim) != Some("yes") {
+    if !reply.as_deref().is_some_and(tui::typed_yes) {
         println!("Directory change cancelled.");
         return Ok(None);
     }

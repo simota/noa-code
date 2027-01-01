@@ -183,7 +183,7 @@ impl PluginReload<'_> {
                 }
             };
             if let Err(error) = result {
-                failure = Some(tui::safe_text(&error).replace(['\n', '\t'], " "));
+                failure = Some(tui::safe_line(&error));
             }
         }
     }

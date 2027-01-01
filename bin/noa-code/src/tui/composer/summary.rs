@@ -1,5 +1,6 @@
 use super::{Composer, SessionSummary};
 use crate::tui::input_mode::prompt_size;
+use crate::tui::prose::{CodeBlocks, CodeLine};
 use crate::tui::text::{clip_with_ellipsis, label, safe_text};
 use crate::tui::{render, surface};
 use crossterm::style::Color;
@@ -28,7 +29,7 @@ impl Composer {
                 writeln!(
                     fields,
                     "Saving     {}",
-                    if summary.is_saved {
+                    if summary.path.is_some() {
                         "Recording to file"
                     } else {
                         "In memory"
@@ -222,7 +223,7 @@ fn last_exchange(
     width: usize,
     (task, reply): &(String, Option<String>),
 ) -> io::Result<()> {
-    let color = render::color_enabled();
+    let color = crate::tui::colors_enabled();
     let task = task.split_whitespace().collect::<Vec<_>>().join(" ");
     let rows = render::labelled("You", Color::Blue, &safe_text(&task), width);
     write_rows(out, rows, RESUMED_TASK_ROWS, color)?;
@@ -254,16 +255,10 @@ fn last_exchange(
 }
 
 fn reply_excerpt(reply: &str) -> String {
-    let mut fenced = false;
+    let mut blocks = CodeBlocks::default();
     reply
         .lines()
-        .filter(|line| {
-            if line.trim_start().starts_with("```") {
-                fenced = !fenced;
-                return false;
-            }
-            !fenced
-        })
+        .filter(|line| matches!(blocks.next(line), CodeLine::Text))
         .map(|line| {
             let line = line.trim().trim_start_matches(['#', '>', '|']).trim_start();
             let line = ["- ", "* ", "+ ", "• "]

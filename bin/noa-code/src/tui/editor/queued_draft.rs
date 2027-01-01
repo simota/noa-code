@@ -11,7 +11,37 @@ use serde_json::{Value, json};
 
 use crate::background_sessions;
 
-use super::{CollapsedPaste, Editor, ImageChip};
+use super::{CollapsedPaste, Editor, ImageChip, MAX_DRAFT_IMAGE_BYTES};
+
+pub(crate) const RECALL_LIMIT_NOTICE: &str =
+    "Clipboard images are too large for one prompt. The rest stays queued.";
+
+pub(crate) struct RecallLimit {
+    used: usize,
+    reached: bool,
+}
+
+impl RecallLimit {
+    pub(crate) fn new(used: usize) -> Self {
+        Self {
+            used,
+            reached: false,
+        }
+    }
+
+    pub(crate) fn admits(&mut self, draft: Option<&QueuedDraft>) -> bool {
+        let added = draft.map_or(0, QueuedDraft::image_bytes);
+        self.reached |= added != 0 && self.used.saturating_add(added) > MAX_DRAFT_IMAGE_BYTES;
+        if !self.reached {
+            self.used += added;
+        }
+        !self.reached
+    }
+
+    pub(crate) fn reached(&self) -> bool {
+        self.reached
+    }
+}
 
 #[derive(Clone)]
 pub(crate) struct QueuedDraft {
@@ -94,6 +124,10 @@ impl QueuedDraft {
             .iter()
             .take(prefix.chars().count())
             .any(|pasted| *pasted)
+    }
+
+    fn image_bytes(&self) -> usize {
+        Editor::image_bytes_of(self.images.iter())
     }
 
     pub(super) fn editable_chars(&self) -> Vec<char> {

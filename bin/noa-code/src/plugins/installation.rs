@@ -96,6 +96,18 @@ impl Installation {
         }
     }
 
+    pub(super) fn managed_allows(
+        &self,
+        id: &str,
+        policy: &crate::settings::managed::PluginPolicy,
+        marketplaces: &Map<String, Value>,
+    ) -> bool {
+        self.scope != Scope::Managed
+            || self
+                .managed_enabled(id, policy, marketplaces)
+                .unwrap_or_else(|| policy.plugin_state(id) == Some(true))
+    }
+
     pub(super) fn managed_enabled(
         &self,
         id: &str,

@@ -12,8 +12,8 @@ use super::background::TaskStop;
 use super::round_trip::InputRequests;
 use super::{
     CallFailure, ElicitationNotifications, PENDING_SERVER_REQUEST_LIMIT, RequestOrigin, RpcError,
-    RunningTool, Server, ServerTask, TaskMode, WireRequest, env_millis, stopped_tool_call, timeout,
-    tool_idle_timeout, wait_for_deadline,
+    RunningTool, Server, ServerTask, TaskMode, WireRequest, env_millis, startup_timeout,
+    stopped_tool_call, tool_idle_timeout, wait_for_deadline,
 };
 
 pub(super) const CAPABILITY: &str = "io.modelcontextprotocol/tasks";
@@ -347,7 +347,7 @@ impl Tracker<'_> {
     ) -> io::Result<Result<Value, RpcError>> {
         let mut request = WireRequest::new(method, params, None);
         request.tasks = true;
-        let limit = Instant::now() + timeout("MCP_TIMEOUT", 30_000);
+        let limit = Instant::now() + startup_timeout();
         request.task_deadline = Some(deadline.map_or(limit, |deadline| deadline.min(limit)));
         self.server.request_once(&request, None, None, origin).await
     }

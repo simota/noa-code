@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 use super::listing::jobs;
 use super::transcripts::lookup;
-use super::{AgentViewResult, Job, links, pull_requests};
+use super::{AgentViewResult, Job, jobs_directory, links, pull_requests};
 use crate::{managed_sessions, settings};
 
 pub(crate) fn record_agent_view_result(
@@ -98,7 +98,7 @@ pub(crate) struct PullRequestSession {
 pub(crate) fn pull_request_sessions(
     filter: &links::PullRequestFilter,
 ) -> io::Result<std::collections::BTreeMap<PathBuf, PullRequestSession>> {
-    let directory = managed_sessions::state_directory()?.join("background-sessions");
+    let directory = jobs_directory(&managed_sessions::state_directory()?);
     let mut sessions = std::collections::BTreeMap::new();
     let jobs = match fs::read_dir(directory) {
         Ok(jobs) => jobs,

@@ -21,7 +21,7 @@ pub(super) fn matching_resource_mentions(
     if resources.is_empty()
         || mode == PromptMode::Reply
         || !editor.at_end()
-        || editor.text().first() == Some(&'!')
+        || editor.is_shell_draft()
     {
         return Vec::new();
     }
@@ -93,7 +93,7 @@ pub(super) fn matching_file_mentions(
     mode: PromptMode,
     workspace: EditorWorkspace<'_>,
 ) -> Vec<String> {
-    if mode == PromptMode::Reply || !editor.at_end() || editor.text().first() == Some(&'!') {
+    if mode == PromptMode::Reply || !editor.at_end() || editor.is_shell_draft() {
         return Vec::new();
     }
     let Some(permissions) = workspace.permissions else {
@@ -103,40 +103,33 @@ pub(super) fn matching_file_mentions(
     let Some((prefix, query)) = noa_code_tools::file_mentions::completion_query(&draft) else {
         return Vec::new();
     };
-    if let Some(paths) = workspace
+    let paths = workspace
         .file_suggestion
         .and_then(|command| command.suggest_now(workspace.cwd, &query))
-    {
-        return paths
-            .into_iter()
-            .map(|path| {
-                format!(
-                    "{prefix}{}",
-                    noa_code_tools::file_mentions::format_completion(&path)
-                )
-            })
-            .collect();
-    }
-    noa_code_tools::file_mentions::completion_paths(
-        workspace.cwd,
-        &query,
-        permissions,
-        workspace.launch_roots,
-        workspace.respect_gitignore,
-    )
-    .into_iter()
-    .map(|path| {
-        format!(
-            "{prefix}{}",
-            noa_code_tools::file_mentions::format_completion(&path)
-        )
-    })
-    .collect()
+        .unwrap_or_else(|| {
+            noa_code_tools::file_mentions::completion_paths(
+                workspace.cwd,
+                &query,
+                permissions,
+                workspace.launch_roots,
+                workspace.respect_gitignore,
+            )
+        });
+    paths
+        .into_iter()
+        .map(|path| {
+            format!(
+                "{prefix}{}",
+                noa_code_tools::file_mentions::format_completion(&path)
+            )
+        })
+        .collect()
 }
 
 pub(super) fn matching_emoji(editor: &Editor, mode: PromptMode) -> Vec<String> {
     if mode == PromptMode::Reply
         || !editor.at_end()
+        || editor.is_shell_draft()
         || !terminal_options::options().emoji_completion
     {
         return Vec::new();

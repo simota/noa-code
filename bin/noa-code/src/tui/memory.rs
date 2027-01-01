@@ -1,7 +1,7 @@
 use std::fs;
 use std::io::{self, IsTerminal};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use crate::settings::{DirectorySettings, InstructionSettings};
 
@@ -125,19 +125,17 @@ fn edit(path: &Path, workspace: &Path, rich: bool) -> io::Result<()> {
 
 fn open_folder(folder: &Path) -> io::Result<()> {
     fs::create_dir_all(folder)?;
-    let program = if cfg!(target_os = "macos") {
-        "open"
-    } else {
-        "xdg-open"
-    };
     let absolute = folder.canonicalize()?;
-    let status = Command::new(program)
+    let status = noa_code_core::credential_free_command(super::OPEN_PROGRAM)
         .arg(&absolute)
         .stdin(Stdio::null())
         .status()?;
     if status.success() {
         Ok(())
     } else {
-        Err(io::Error::other(format!("{program} exited with {status}.")))
+        Err(io::Error::other(format!(
+            "{} exited with {status}.",
+            super::OPEN_PROGRAM
+        )))
     }
 }

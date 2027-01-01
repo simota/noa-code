@@ -104,10 +104,7 @@ impl Terminal {
             if let Some(output) = &mut self.structured_output {
                 output.peer_message(&sender, &body);
             } else {
-                let title = format!(
-                    "Message from {}",
-                    tui::safe_text(&sender).replace(['\n', '\t'], " ")
-                );
+                let title = format!("Message from {}", tui::safe_line(&sender));
                 let body = tui::safe_text(&body);
                 let verbose = self.verbose_output.enabled();
                 let text = if verbose {

@@ -117,10 +117,6 @@ impl CommandHook {
         self.once.as_ref()
     }
 
-    pub fn with_plugin(self, root: &Path, project: &Path) -> Self {
-        self.with_plugin_options(root, project, Arc::default())
-    }
-
     pub fn with_plugin_options(
         mut self,
         root: &Path,

@@ -4,10 +4,9 @@ use std::process::ExitCode;
 use noa_code_agent::SessionConfig;
 
 use super::arguments::LaunchOptions;
-use crate::launch_model::configure_initial_model;
+use crate::launch_model::{chosen_backend, configure_initial_model};
 use crate::plugin_reload::PluginReload;
 use crate::print_notices::reload_skills_notice;
-use crate::providers::Backend;
 use crate::run_exit::fail;
 use crate::session_start::SessionStart;
 use crate::settings::DirectorySettings;
@@ -135,10 +134,7 @@ pub(super) async fn run_startup_commands(
         let shown_model = model
             .as_deref()
             .or_else(|| saved_config.map(|config| config.model.as_str()));
-        let shown_provider = provider.unwrap_or_else(|| match saved_config {
-            Some(config) if config.provider == "openai" => Backend::Openai,
-            _ => Backend::Anthropic,
-        });
+        let shown_provider = chosen_backend(provider, saved_config);
         let thinking_lock = model_controls.thinking_lock(shown_provider, shown_model);
         let has_history = start
             .continuing_snapshot()
@@ -222,13 +218,7 @@ pub(super) async fn run_startup_commands(
             .filter(|task| !task.has_attachments())
             .and_then(|task| statusline_setup::command(&task.text))
     {
-        let backend = provider.unwrap_or_else(|| {
-            if saved_config.is_some_and(|config| config.provider == "openai") {
-                Backend::Openai
-            } else {
-                Backend::Anthropic
-            }
-        });
+        let backend = chosen_backend(provider, saved_config);
         let requested = model
             .as_deref()
             .or_else(|| saved_config.map(|config| config.model.as_str()));
@@ -259,13 +249,7 @@ pub(super) async fn run_startup_commands(
         let history = start
             .continuing_snapshot()
             .map_or(&[][..], |snapshot| snapshot.messages.as_slice());
-        let selected = provider.unwrap_or_else(|| {
-            if saved_config.is_some_and(|config| config.provider == "openai") {
-                Backend::Openai
-            } else {
-                Backend::Anthropic
-            }
-        });
+        let selected = chosen_backend(provider, saved_config);
         let requested = model
             .as_deref()
             .or_else(|| saved_config.map(|config| config.model.as_str()));

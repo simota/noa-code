@@ -243,7 +243,7 @@ fn plugin_menu_with_details(
         println!("  {}. {option}", index + 1);
     }
     loop {
-        eprint!("Choose a plugin menu number (Enter cancels): ");
+        eprint!("Choose a menu number (Enter cancels): ");
         io::stderr().flush()?;
         let Some(reply) = terminal_reply(&io::stdin(), false)? else {
             return Ok(None);

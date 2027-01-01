@@ -169,7 +169,7 @@ pub(super) fn read_menu(
     options: &[(&str, bool)],
     numbered: bool,
     selected: usize,
-    can_stop_teammate: bool,
+    can_stop: bool,
     shortcuts: MenuBindings,
 ) -> io::Result<Option<MenuAction>> {
     if screen_reader::enabled() {
@@ -182,7 +182,7 @@ pub(super) fn read_menu(
             .map(|(label, _)| label.replace(MENU_DETAIL, " · "))
             .collect();
         screen_reader::print_menu_entries(labels.iter().map(String::as_str), None);
-        let shortcut = can_stop_teammate.then_some(screen_reader::MenuShortcut::Stop);
+        let shortcut = can_stop.then_some(screen_reader::MenuShortcut::Stop);
         let Some((index, stop)) = screen_reader::numbered_choice(options.len(), shortcut)? else {
             return Ok(None);
         };
@@ -217,7 +217,7 @@ pub(super) fn read_menu(
         options,
         numbered,
         selected,
-        can_stop_teammate,
+        can_stop,
         shortcuts,
     )
 }

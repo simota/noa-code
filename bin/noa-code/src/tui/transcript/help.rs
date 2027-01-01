@@ -14,7 +14,8 @@ use super::super::keybindings::{ChatInput, SelectKey, TabKey};
 use super::super::prompt_hints::Shortcut;
 use super::super::text::fit_hint;
 use super::super::{
-    COMMANDS, clip_with_ellipsis, command_help, command_names, label, safe_text, shortcut_groups,
+    COMMANDS, clip_with_ellipsis, command_help, command_names, label, safe_line, safe_text,
+    shortcut_groups,
 };
 use super::{Action, wrap_words};
 
@@ -571,7 +572,7 @@ fn entry_rows(
     let marker = if focused { "› " } else { "  " };
     let name_color = if focused { Color::Cyan } else { Color::White };
     let name = safe_text(&entry.name);
-    let description = safe_text(&entry.description).replace(['\n', '\r', '\t'], " ");
+    let description = safe_line(&entry.description);
     let column = column.max(name.width());
     let stacked = stacked || width < column + 28;
     let indent = if stacked { 4 } else { column + 4 };

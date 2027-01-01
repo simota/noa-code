@@ -47,14 +47,9 @@ pub(super) fn pick_saved_session(
         }
         let name = entry
             .saved
-            .name
-            .clone()
-            .or_else(|| {
-                sessions::user_tasks(&entry.saved.messages, &entry.saved.task_inputs)
-                    .into_iter()
-                    .next()
-            })
-            .unwrap_or_else(|| id[..8].to_owned());
+            .display_name()
+            .or_else(|| sessions::first_user_task(&entry.saved.messages, &entry.saved.task_inputs))
+            .unwrap_or(&id[..8]);
         let name = clip_with_ellipsis(&name.split_whitespace().collect::<Vec<_>>().join(" "), 60);
         let label = format!("{name}  ·  {}", sessions::age(entry.modified, now));
         ids.insert(id);
@@ -90,13 +85,7 @@ pub(super) fn resume_past_session(
     path: &Path,
     trust: bool,
 ) -> io::Result<String> {
-    let source = noa_code_agent::SessionResume::open(&path.canonicalize()?).map_err(|error| {
-        if error.kind() == io::ErrorKind::WouldBlock {
-            io::Error::other("This conversation is already open.")
-        } else {
-            error
-        }
-    })?;
+    let source = jobs::open_conversation(&path.canonicalize()?)?;
     let saved = source.snapshot();
     if !resumable_here(cwd, repository, saved) {
         return Err(io::Error::other(

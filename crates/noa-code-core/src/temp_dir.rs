@@ -48,7 +48,7 @@ fn private_claude_dir(root: &Path) -> PathBuf {
     dir
 }
 
-fn effective_uid() -> u32 {
+pub fn effective_uid() -> u32 {
     unsafe extern "C" {
         fn geteuid() -> u32;
     }

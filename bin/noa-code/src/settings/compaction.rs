@@ -168,12 +168,7 @@ impl Settings {
 
     pub(crate) fn compaction_disabled(&self) -> bool {
         self.compaction_environment(DISABLE_COMPACT)
-            .is_some_and(|value| {
-                matches!(
-                    value.trim().to_ascii_lowercase().as_str(),
-                    "1" | "true" | "yes" | "on"
-                )
-            })
+            .is_some_and(|value| super::enabled_switch(&value))
     }
 
     pub fn auto_compaction_preference(&self) -> (bool, bool) {

@@ -12,8 +12,8 @@ use serde_json::{Map, Value, json};
 use super::super::{Job, idle, request_stop, settings};
 use super::instance::Instance;
 use super::{
-    MAINTENANCE_INTERVAL, POLL, RECONNECT_WINDOW, STOP_TIMEOUT, configuration, gateway, host,
-    keep_workers_on_stop, unix_seconds,
+    KEEP_WORKERS, KEEP_WORKERS_REFUSED, MAINTENANCE_INTERVAL, POLL, RECONNECT_WINDOW, STOP_TIMEOUT,
+    configuration, gateway, host, keep_workers_on_stop, unix_seconds,
 };
 
 pub(super) fn serve(
@@ -59,6 +59,11 @@ pub(super) fn serve(
                 keep_workers_on_stop(&request, super::super::bg_exit_handoff_disabled());
             let deadline = Instant::now() + STOP_TIMEOUT - Duration::from_secs(1);
             if !keep_workers {
+                if request.get(KEEP_WORKERS) == Some(&Value::Bool(true)) {
+                    let mut answer = request.clone();
+                    answer.insert(KEEP_WORKERS_REFUSED.into(), Value::Bool(true));
+                    settings::replace_object(&instance.path("stop.json"), &answer)?;
+                }
                 request_worker_stops(instance)?;
             }
             configuration.schedules.stop(keep_workers, &mut log)?;
@@ -149,7 +154,10 @@ fn poll_monitors(
     monitors.retain(|run, _| workers.iter().any(|job| &job.run == run));
     for job in workers {
         match job.is_shell() {
-            Ok(false) => monitors.entry(job.run.clone()).or_default().poll(job, now),
+            Ok(false) => monitors
+                .entry(job.run.clone())
+                .or_default()
+                .poll(job, now, log)?,
             Ok(true) => (),
             Err(error) if error.kind() == io::ErrorKind::NotFound => (),
             Err(error) => writeln!(

@@ -424,14 +424,7 @@ impl Scope {
 }
 
 fn path_instruction(path: &Path, body: &str) -> String {
-    let label = path
-        .to_string_lossy()
-        .replace('&', "&amp;")
-        .replace('"', "&quot;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('\n', "&#10;")
-        .replace('\r', "&#13;");
+    let label = noa_code_core::markup::escape_path_attribute(path);
     format!("\n\n<path_instructions file=\"{label}\">\n{body}\n</path_instructions>")
 }
 

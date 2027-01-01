@@ -1,4 +1,4 @@
-use super::text::{colors_enabled, label, safe_text};
+use super::text::{colors_enabled, label, safe_line, safe_text};
 use super::{diff_panel, render};
 use crossterm::style::Color;
 use crossterm::terminal;
@@ -53,7 +53,7 @@ pub(super) fn write_edit_diff(
     (colored, rejected): (bool, bool),
     line_end: &str,
 ) -> io::Result<()> {
-    let path = safe_text(&path.to_string_lossy()).replace(['\n', '\t'], " ");
+    let path = safe_line(&path.to_string_lossy());
     if rejected {
         write!(out, "Edit rejected for {path}{line_end}")?;
     } else {

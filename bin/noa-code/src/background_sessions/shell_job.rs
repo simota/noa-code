@@ -13,6 +13,7 @@ use serde_json::json;
 use super::{Frames, Job};
 
 use crate::pty::{POLLIN, POLLOUT, PollFd, Size, TIOCSWINSZ, checked, ioctl, open_pty, poll};
+use crate::tui::{safe_text, strip_terminal_escapes};
 
 const SIGKILL: c_int = 9;
 const EIO: c_int = 5;
@@ -54,19 +55,10 @@ impl Host {
             ..Size::default()
         })?;
         let mut command = Command::new("bash");
+        noa_code_core::withhold_provider_credentials(&mut command);
         command
             .args(["-c", script])
             .current_dir(job.cwd()?)
-            .env_remove("ANTHROPIC_API_KEY")
-            .env_remove("CLAUDE_CODE_SESSION_ACCESS_TOKEN")
-            .env_remove("AWS_BEARER_TOKEN_BEDROCK")
-            .env_remove("ANTHROPIC_AWS_API_KEY")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN_FILE")
-            .env_remove("ANTHROPIC_FOUNDRY_API_KEY")
-            .env_remove("ANTHROPIC_FOUNDRY_AUTH_TOKEN")
-            .env_remove("OPENAI_API_KEY")
-            .env_remove("TYPESAFE_API_KEY")
             .env_remove("BASH_ENV")
             .env_remove("ENV")
             .stdin(slave.try_clone()?)
@@ -222,32 +214,7 @@ pub(super) fn preview(job: &Job) -> io::Result<String> {
 }
 
 fn plain_terminal_text(text: &str) -> String {
-    let mut characters = text.chars();
-    let mut plain = String::new();
-    while let Some(character) = characters.next() {
-        match character {
-            '\x1b' => match characters.next() {
-                Some('[') => {
-                    while characters
-                        .next()
-                        .is_some_and(|ch| !('@'..='~').contains(&ch))
-                    {}
-                }
-                Some(']' | 'P' | '^' | '_') => {
-                    while let Some(ch) = characters.next() {
-                        if ch == '\x07' || ch == '\x1b' && characters.next() == Some('\\') {
-                            break;
-                        }
-                    }
-                }
-                _ => (),
-            },
-            '\n' | '\t' => plain.push(character),
-            _ if !character.is_control() => plain.push(character),
-            _ => (),
-        }
-    }
-    plain
+    safe_text(&strip_terminal_escapes(text))
 }
 
 struct Screen;

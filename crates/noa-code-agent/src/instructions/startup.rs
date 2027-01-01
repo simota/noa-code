@@ -159,14 +159,7 @@ impl<'a> StartupInstructions<'a> {
                 "\n</imported_instructions>",
             )
         };
-        let name = name
-            .to_string_lossy()
-            .replace('&', "&amp;")
-            .replace('"', "&quot;")
-            .replace('<', "&lt;")
-            .replace('>', "&gt;")
-            .replace('\n', "&#10;")
-            .replace('\r', "&#13;");
+        let name = noa_code_core::markup::escape_path_attribute(name);
         self.prompt.push_str(&format!("{prefix}{name}\">\n"));
         let start = self.prompt.len();
         self.prompt.push_str(&markdown.body);

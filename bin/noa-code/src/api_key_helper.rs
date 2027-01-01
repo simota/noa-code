@@ -9,7 +9,7 @@ use std::os::unix::ffi::OsStringExt;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::{Arc, Weak};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use noa_code_anthropic::{ApiKeyFuture, ApiKeySource};
 use noa_code_core::ModelError;
@@ -18,6 +18,8 @@ use serde_json::{Value, json};
 use tokio::io::AsyncReadExt;
 use tokio::sync::Mutex;
 use tokio::time::Instant;
+
+use crate::wall_clock::unix_seconds;
 
 pub(crate) const TTL_ENV: &str = "CLAUDE_CODE_API_KEY_HELPER_TTL_MS";
 pub(crate) const DEFAULT_TTL_MS: u64 = 300_000;
@@ -174,20 +176,12 @@ impl ApiKeyHelper {
 
     async fn refresh_gcp_and_execute(&self, command: &str) -> Result<LoadedKey, ModelError> {
         let error = |detail: &str| ModelError::Protocol(format!("gcpAuthRefresh: {detail}"));
-        let mut child = tokio::process::Command::new("/bin/sh")
+        let mut refresh = tokio::process::Command::new("/bin/sh");
+        noa_code_core::withhold_provider_credentials(refresh.as_std_mut());
+        let mut child = refresh
             .args(["-c", command])
             .current_dir(&self.cwd)
             .process_group(0)
-            .env_remove("ANTHROPIC_API_KEY")
-            .env_remove("CLAUDE_CODE_SESSION_ACCESS_TOKEN")
-            .env_remove("AWS_BEARER_TOKEN_BEDROCK")
-            .env_remove("ANTHROPIC_AWS_API_KEY")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN")
-            .env_remove("ANTHROPIC_IDENTITY_TOKEN_FILE")
-            .env_remove("ANTHROPIC_FOUNDRY_API_KEY")
-            .env_remove("ANTHROPIC_FOUNDRY_AUTH_TOKEN")
-            .env_remove("OPENAI_API_KEY")
-            .env_remove("TYPESAFE_API_KEY")
             .stdin(Stdio::null())
             .stdout(auth_output())
             .stderr(auth_output())
@@ -249,12 +243,11 @@ impl ApiKeyHelper {
         mut command: tokio::process::Command,
     ) -> Result<String, ModelError> {
         let read = async {
+            noa_code_core::withhold_provider_credentials(command.as_std_mut());
             command
                 .stdin(Stdio::null())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::null())
-                .env_remove("ANTHROPIC_IDENTITY_TOKEN")
-                .env_remove("ANTHROPIC_IDENTITY_TOKEN_FILE")
                 .kill_on_drop(true);
             if matches!(self.command, Command::FoundryEntra) {
                 for key in [
@@ -368,13 +361,6 @@ pub(crate) fn auth_output() -> Stdio {
 
 fn helper_error(detail: &str) -> ModelError {
     ModelError::Protocol(format!("apiKeyHelper: {detail}"))
-}
-
-fn unix_seconds() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs()
 }
 
 pub(crate) fn jwt_expiration(token: &str) -> Option<u64> {

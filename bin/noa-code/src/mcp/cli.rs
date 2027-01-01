@@ -494,7 +494,7 @@ pub(super) fn prompt_project_choice(target: &str, rich: bool) -> ProjectDecision
         let mut reporter = Reporter::from_env();
         reporter.report(AgentState::Permission("MCP project server from .mcp.json"));
         let newline = if rich { "\r\n" } else { "\n" };
-        let target = crate::tui::safe_text(target).replace(['\r', '\n', '\t'], " ");
+        let target = crate::tui::safe_line(target);
         eprint!("Allow MCP project server {target}?{newline}");
         eprint!(
             "Use yes for this session, always to remember approval, or no to remember rejection.{newline}"
@@ -507,7 +507,7 @@ pub(super) fn prompt_project_choice(target: &str, rich: bool) -> ProjectDecision
         let answer = crate::terminal_reply(&stdin, rich);
         reporter.report(AgentState::Working("Starting MCP servers"));
         match answer.ok().flatten().as_deref().map(str::trim) {
-            Some("yes" | "y") => ProjectDecision::AllowOnce,
+            Some(reply) if crate::tui::typed_yes(reply) => ProjectDecision::AllowOnce,
             Some("always") => ProjectDecision::Remember(true),
             Some("no" | "n") => ProjectDecision::Remember(false),
             _ => ProjectDecision::Skip,

@@ -36,8 +36,9 @@ pub(crate) fn choose_color(argument: &str) -> io::Result<Result<Option<&'static 
             .map(|(color, _)| Some(*color))
             .ok_or_else(|| {
                 format!(
-                    "\"{}\" isn't an available color. Options: red, blue, green, yellow, purple, orange, pink, cyan, default",
-                    safe_text(argument.as_str())
+                    "\"{}\" isn't an available color. Options: {}, default",
+                    safe_text(argument.as_str()),
+                    SESSION_COLORS.map(|(color, _)| color).join(", ")
                 )
             }),
     })

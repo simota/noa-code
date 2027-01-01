@@ -105,7 +105,7 @@ impl View {
             None => self.task_panel = None,
         }
         if let Some(notice) = snapshot.notice.take() {
-            self.notice = safe_text(&notice).replace(['\n', '\r'], " ");
+            self.notice = safe_line(&notice);
         }
         if !snapshot.open || self.side_dismissed {
             self.side_panel = None;

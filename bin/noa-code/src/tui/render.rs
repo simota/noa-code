@@ -3,6 +3,7 @@ use std::ops::Range;
 use std::path::Path;
 use std::sync::Arc;
 
+use super::prose::{CodeBlocks, CodeLine};
 use crossterm::style::{Attribute, Color, SetAttribute, SetForegroundColor};
 use unicode_width::UnicodeWidthChar;
 
@@ -250,7 +251,7 @@ pub(crate) fn linked(row: &[Cell], color: bool, links: &[(Range<usize>, String)]
     let mut current = Style::PLAIN;
     for (index, &(ch, style)) in row.iter().enumerate() {
         if let Some((_, url)) = links.iter().find(|(span, _)| span.start == index) {
-            let _ = write!(out, "\x1b]8;;{url}\x1b\\");
+            super::issue_links::open_link(&mut out, url);
         }
         if color && style != current {
             apply(&mut out, style);
@@ -258,7 +259,7 @@ pub(crate) fn linked(row: &[Cell], color: bool, links: &[(Range<usize>, String)]
         }
         out.push(ch);
         if links.iter().any(|(span, _)| span.end == index + 1) {
-            out.push_str("\x1b]8;;\x1b\\");
+            out.push_str(super::issue_links::END_LINK);
         }
     }
     if current != Style::PLAIN {
@@ -282,12 +283,8 @@ fn apply(out: &mut String, style: Style) {
         let _ = write!(out, "{}", SetAttribute(Attribute::Underlined));
     }
     if let Some(color) = style.color {
-        let _ = write!(out, "{}", SetForegroundColor(color));
+        let _ = write!(out, "{}", SetForegroundColor(super::theme::color(color)));
     }
-}
-
-pub(crate) fn color_enabled() -> bool {
-    std::env::var_os("NO_COLOR").is_none()
 }
 
 pub(crate) fn columns() -> usize {
@@ -318,14 +315,13 @@ fn width_of(text: &str) -> usize {
 }
 
 pub(crate) fn paragraph(text: &str, width: usize) -> Vec<String> {
-    let color = color_enabled();
     text.split('\n')
         .flat_map(|line| {
             let indent = hanging_indent(line);
             let pad = vec![(' ', Style::PLAIN); indent];
             wrap(&cells(line, Style::PLAIN), width, &[], &pad)
         })
-        .map(|row| styled(&row, color))
+        .map(|row| plain(&row))
         .collect()
 }
 
@@ -358,7 +354,7 @@ fn list_marker(body: &str) -> Option<&str> {
 
 #[derive(Default, Clone, PartialEq)]
 pub(crate) struct Markdown {
-    fence: Option<String>,
+    code: CodeBlocks,
     strike: bool,
     reply: Option<ReplyPosition>,
     table: TableLayout,
@@ -380,7 +376,7 @@ impl Markdown {
     }
 
     pub(crate) fn in_code(&self) -> bool {
-        self.fence.is_some()
+        self.code.is_open()
     }
 
     pub(crate) fn measure_table(&mut self, lines: &[&str], width: usize) {
@@ -453,11 +449,10 @@ impl Markdown {
     fn body_rows(&mut self, raw: &str, width: usize, color: bool) -> Vec<Vec<Cell>> {
         let lead = raw.chars().take_while(|ch| *ch == ' ').count();
         let body = raw[lead..].trim_end();
-        if let Some(fence) = &self.fence {
-            if body.starts_with(fence.as_str())
-                && body.trim_start_matches(fence.as_str()).trim().is_empty()
-            {
-                self.fence = None;
+        match self.code.next(raw) {
+            CodeLine::Text => {}
+            CodeLine::Code => return vec![cells(raw.trim_end(), Style::color(CODE))],
+            CodeLine::Open(_) | CodeLine::Close => {
                 return vec![cells(
                     raw.trim_end(),
                     Style {
@@ -466,22 +461,6 @@ impl Markdown {
                     },
                 )];
             }
-            return vec![cells(raw.trim_end(), Style::color(CODE))];
-        }
-        if body.starts_with("```") || body.starts_with("~~~") {
-            let marker = &body[..3];
-            let run = body
-                .chars()
-                .take_while(|ch| *ch == marker.chars().next().unwrap_or('`'))
-                .count();
-            self.fence = Some(body[..run].to_owned());
-            return vec![cells(
-                raw.trim_end(),
-                Style {
-                    dim: true,
-                    ..Style::PLAIN
-                },
-            )];
         }
         if !color {
             let quote = usize::from(body.starts_with("> ")) * 2;

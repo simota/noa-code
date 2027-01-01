@@ -47,7 +47,10 @@ impl Stroke {
         if text.split_whitespace().count() != 1 {
             return None;
         }
-        let text = text.trim().to_lowercase();
+        let text = text.trim();
+        let mut letters = text.chars();
+        let shifted = letters.next().is_some_and(char::is_uppercase) && letters.next().is_none();
+        let text = text.to_lowercase();
         let (modifiers, key) = if text == "+" {
             ("", "+")
         } else if let Some(modifiers) = text.strip_suffix("++") {
@@ -55,7 +58,11 @@ impl Stroke {
         } else {
             text.rsplit_once('+').unwrap_or(("", &text))
         };
-        let mut flags = KeyModifiers::NONE;
+        let mut flags = if shifted {
+            KeyModifiers::SHIFT
+        } else {
+            KeyModifiers::NONE
+        };
         for modifier in modifiers.split_terminator('+') {
             flags.insert(match modifier {
                 "ctrl" | "control" => KeyModifiers::CONTROL,

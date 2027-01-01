@@ -22,6 +22,24 @@ use crate::{
     statusline_setup, tui, usage_view,
 };
 
+const NEED_TASK: &str = "Send a task to select a model before using this command.";
+
+fn recap_notice(state: &sessions::ConversationState) -> &'static str {
+    if state.history.0.is_empty() {
+        recap::EMPTY
+    } else {
+        NEED_TASK
+    }
+}
+
+fn side_question_notice(question: &str) -> &'static str {
+    if question.is_empty() {
+        side_questions::USAGE
+    } else {
+        NEED_TASK
+    }
+}
+
 pub(crate) async fn first_routing_task(
     terminal: &mut Terminal,
     composer: Option<&mut tui::Composer>,
@@ -31,7 +49,6 @@ pub(crate) async fn first_routing_task(
     directories: &DirectorySettings,
     (system, model_controls): (&str, &model_controls::Controls<'_>),
 ) -> io::Result<Option<PromptTurn>> {
-    const NEED_TASK: &str = "Send a task to select a model before using this command.";
     let Some(composer) = composer else {
         loop {
             if let Some(task) =
@@ -165,14 +182,7 @@ pub(crate) async fn first_routing_task(
                 continue;
             }
             if recap::command(&task) {
-                println!(
-                    "{}",
-                    if state.history.0.is_empty() {
-                        recap::EMPTY
-                    } else {
-                        NEED_TASK
-                    }
-                );
+                println!("{}", recap_notice(state));
                 continue;
             }
             if let Some(argument) = tui::copy_command(&task) {
@@ -184,14 +194,7 @@ pub(crate) async fn first_routing_task(
                 continue;
             }
             if let Some(question) = tui::side_question(&task) {
-                println!(
-                    "{}",
-                    if question.is_empty() {
-                        side_questions::USAGE
-                    } else {
-                        NEED_TASK
-                    }
-                );
+                println!("{}", side_question_notice(question));
                 continue;
             }
             if let ("/tui", argument) = tui::split_command(&task) {
@@ -322,25 +325,11 @@ pub(crate) async fn first_routing_task(
                 if terminal.slash_commands
                     && let Some(question) = tui::side_question(&task.text)
                 {
-                    println!(
-                        "{}",
-                        if question.is_empty() {
-                            side_questions::USAGE
-                        } else {
-                            NEED_TASK
-                        }
-                    );
+                    println!("{}", side_question_notice(question));
                     continue;
                 }
                 if terminal.slash_commands && recap::command(&task.text) {
-                    println!(
-                        "{}",
-                        if state.history.0.is_empty() {
-                            recap::EMPTY
-                        } else {
-                            NEED_TASK
-                        }
-                    );
+                    println!("{}", recap_notice(state));
                     continue;
                 }
                 if terminal.slash_commands && tui::compact_command(&task.text).is_some() {

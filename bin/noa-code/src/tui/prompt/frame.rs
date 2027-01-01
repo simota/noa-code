@@ -456,7 +456,12 @@ impl Prompt {
         let mut boxed = false;
         if top_rule {
             let heading = self.input_heading(mode, editor);
-            let (badge, ink) = agent_badge(mode, status.and_then(|s| s.state.history.1.as_ref()));
+            let (badge, ink) = agent_badge(
+                mode,
+                status
+                    .filter(|status| status.teammate.is_none())
+                    .and_then(|status| status.state.history.1.as_ref()),
+            );
             if let Some(space) = line_width.checked_sub(badge.width() + 5) {
                 boxed = true;
                 let heading = clip_with_ellipsis(&heading, space);
@@ -864,11 +869,19 @@ fn inline_history(
     size: (usize, usize),
 ) -> Vec<transcript::TranscriptRow> {
     let mut scroll = transcript::FullscreenScroll::default();
-    if let Some(footer) = working
-        && let Some(transcript) = footer.transcript
-    {
+    let verbose = working.map_or_else(
+        || status.is_some_and(|status| status.verbose),
+        |footer| footer.verbose,
+    );
+    let teammate = working.and_then(|footer| footer.teammate).or_else(|| {
+        status
+            .and_then(|status| status.teammate)
+            .and_then(crate::background_tasks::Job::teammate_transcript)
+    });
+    let live = teammate.or_else(|| working.and_then(|footer| footer.transcript));
+    if let Some(transcript) = live {
         transcript
-            .fullscreen_rows(size, footer.verbose, true, &mut scroll)
+            .fullscreen_rows(size, verbose, true, &mut scroll)
             .rows
     } else if let Some(status) = status {
         transcript::Transcript::from_state(status.state)
@@ -943,5 +956,77 @@ mod tests {
         held.emit(&mut terminal).unwrap();
         assert_eq!(terminal.writes.len(), 1);
         assert_eq!(terminal.flushes, 2);
+    }
+
+    #[tokio::test]
+    async fn redrawn_history_shows_the_selected_teammate_instead_of_the_lead() {
+        use crate::background_tasks::{Spawn, Tasks};
+        use crate::tui::status::StatusLine;
+        use noa_code_core::{Block, Message, Role};
+
+        let message = |text: &str| Message {
+            role: Role::Assistant,
+            blocks: vec![Block::Text(text.into())],
+        };
+        let tasks = Tasks::default();
+        let id = crate::managed_sessions::random_session_id().unwrap();
+        let output = tasks.launch_teammate(
+            Spawn {
+                id: id.clone(),
+                description: "reviewer".into(),
+                name: Some("reviewer".into()),
+                agent_type: "reviewer".into(),
+                ancestors: vec![],
+                depth: 1,
+                limit: Some(2),
+                transcript: None,
+                skill: None,
+            },
+            None,
+            |job| {
+                Box::pin(async move {
+                    job.interrupt.until(std::future::pending::<()>()).await;
+                    noa_code_core::ToolOutput::ok("Stopped.")
+                })
+            },
+        );
+        assert!(!output.is_error, "{}", output.content);
+        let job = tasks.matching(&id, &[]).pop().unwrap();
+        job.teammate_transcript()
+            .unwrap()
+            .message(&message("Teammate words"));
+        let mut state = crate::sessions::ConversationState::new(None);
+        state.history.0.push(message("Lead words"));
+        let shown = |teammate| {
+            let status = StatusLine {
+                teammate,
+                state: &state,
+                verbose: false,
+                model: "fixture",
+                fast_cooldown: None,
+                ultrathink: false,
+                permissions: "workspace-write",
+                workspace: "fixture",
+                skill: None,
+                usage: None,
+                goal_started_at: None,
+                command: None,
+                branch: None,
+                pr_url_template: None,
+                max_prose_width: None,
+                time_format: &crate::wall_clock::TimeFormat::Auto,
+                footer_links: None,
+            };
+            super::inline_history(None, Some(&status), (60, 20))
+                .iter()
+                .map(|row| row.text.as_str())
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let lead = shown(None);
+        assert!(lead.contains("Lead words") && !lead.contains("Teammate words"));
+        let teammate = shown(Some(&job));
+        assert!(teammate.contains("Teammate words") && !teammate.contains("Lead words"));
+        tasks.stop(&job.id).unwrap();
     }
 }

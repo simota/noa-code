@@ -25,7 +25,7 @@ use discovery::{Discovery, discover, endpoint};
 use network::Network;
 use pkce::{challenge_for, random};
 use store::PendingScope;
-use tokens::{bearer, now, refresh, revoke, update_tokens};
+use tokens::{bearer, refresh, revoke, update_tokens};
 
 const MAX_BODY: usize = 256 * 1024;
 const MAX_CHALLENGE_VALUE: usize = 4096;

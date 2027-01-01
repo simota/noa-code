@@ -1,5 +1,3 @@
-use std::io;
-
 use serde_json::{Map, Value};
 
 use super::{
@@ -134,17 +132,8 @@ impl<'a> Store<'a> {
         self,
         name: &str,
     ) -> Result<Option<details::Source>, String> {
-        let root = match self.registry_root()?.canonicalize() {
-            Ok(root) => root,
-            Err(error)
-                if matches!(
-                    error.kind(),
-                    io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
-                ) =>
-            {
-                return Ok(None);
-            }
-            Err(error) => return Err(format!("Cannot open the plugin registry: {error}")),
+        let Some(root) = self.existing_registry_root()? else {
+            return Ok(None);
         };
         let installed = self.installations()?;
         let Some((id, _, install)) = self.find_installation_optional(&installed, name, None)?

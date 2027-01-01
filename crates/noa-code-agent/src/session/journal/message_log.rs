@@ -49,15 +49,7 @@ impl MessageLog for SessionJournal {
     }
 
     fn append_queued_input(&mut self, message: &Message, text: String) -> io::Result<()> {
-        self.set_next_task(Some(TaskInput {
-            text,
-            findings: None,
-            handoff: None,
-            checkpoint: None,
-            message_uuid: None,
-            turn_effort: None,
-            invoked_skills: Vec::new(),
-        }));
+        self.set_next_task(Some(TaskInput::from_text(text)));
         self.append(message, None)
     }
 

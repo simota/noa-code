@@ -17,7 +17,8 @@ use super::prompts::PromptDefinition;
 use super::{
     AuthenticationAction, AuthenticationError, Connection, Connector, ElicitationHandler,
     InventoryVersions, MODERN_PROTOCOL, McpTool, Prompt, ReconnectMode, RecoveryStatus, RpcError,
-    SkillPublicationObserver, WorkspaceRoots, resources, skills, timeout, transient_disconnect,
+    SkillPublicationObserver, WorkspaceRoots, resources, skills, startup_timeout,
+    transient_disconnect,
 };
 use crate::{Approval, PermissionMode, PermissionRules};
 
@@ -406,7 +407,7 @@ impl Server {
         let Some(connection) = current.as_mut() else {
             return Ok(());
         };
-        let refreshed = tokio::time::timeout(timeout("MCP_TIMEOUT", 30_000), async {
+        let refreshed = tokio::time::timeout(startup_timeout(), async {
             let changed = match kind {
                 ListKind::Tools => self.replace_tools(
                     connection

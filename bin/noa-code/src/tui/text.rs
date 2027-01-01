@@ -5,11 +5,33 @@ use std::io::{self, IsTerminal, Write};
 use std::path::Path;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
+pub(crate) const OPEN_PROGRAM: &str = if cfg!(target_os = "macos") {
+    "open"
+} else {
+    "xdg-open"
+};
+
+pub(super) fn env_is_set(name: &str) -> bool {
+    std::env::var_os(name).is_some_and(|value| !value.is_empty())
+}
+
+pub(crate) fn in_tmux() -> bool {
+    env_is_set("TMUX")
+}
+
+pub(super) fn tmux_passthrough(sequence: &str) -> String {
+    format!("\x1bPtmux;{}\x1b\\", sequence.replace('\x1b', "\x1b\x1b"))
+}
+
+pub(super) fn dumb_terminal() -> bool {
+    std::env::var_os("TERM").is_some_and(|term| term == "dumb")
+}
+
 pub(crate) fn available() -> bool {
     io::stdin().is_terminal()
         && io::stdout().is_terminal()
         && io::stderr().is_terminal()
-        && std::env::var_os("TERM").is_none_or(|term| term != "dumb")
+        && !dumb_terminal()
 }
 
 pub(crate) fn strip_terminal_escapes(text: &str) -> String {
@@ -97,6 +119,52 @@ pub(crate) fn safe_text(text: &str) -> String {
         .collect()
 }
 
+pub(crate) fn safe_line(text: &str) -> String {
+    safe_text(text).replace(['\n', '\t'], " ")
+}
+
+pub(crate) fn typed_yes(reply: &str) -> bool {
+    let reply = reply.trim();
+    reply.eq_ignore_ascii_case("y") || reply.eq_ignore_ascii_case("yes")
+}
+
+pub(crate) fn typed_no(reply: &str) -> bool {
+    let reply = reply.trim();
+    reply.eq_ignore_ascii_case("n") || reply.eq_ignore_ascii_case("no")
+}
+
+#[test]
+fn only_y_and_yes_in_any_case_approve() {
+    for reply in ["y", "Y", "yes", "YES", " Yes\n"] {
+        assert!(typed_yes(reply), "{reply:?}");
+    }
+    for reply in [
+        "",
+        "n",
+        "no",
+        "ye",
+        "yep",
+        "yes please",
+        "auto",
+        "true",
+        "1",
+    ] {
+        assert!(!typed_yes(reply), "{reply:?}");
+    }
+}
+
+pub(crate) fn one_line(text: &str) -> String {
+    safe_text(text)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+#[test]
+fn one_line_text_has_no_gap_where_a_control_character_was() {
+    assert_eq!(one_line(" a \u{7} b\n\tc "), "a b c");
+}
+
 #[test]
 fn key_hints_keep_the_first_and_last_actions_when_space_runs_out() {
     let hint = "Enter selects · Tab next · n notes · Esc cancels";
@@ -151,7 +219,7 @@ pub(super) fn label_in_color(output: &mut impl Write, text: &str, color: Color) 
     styled_label(output, text, color, None)
 }
 
-pub(super) fn colors_enabled() -> bool {
+pub(crate) fn colors_enabled() -> bool {
     !screen_reader::enabled() && std::env::var_os("NO_COLOR").is_none()
 }
 

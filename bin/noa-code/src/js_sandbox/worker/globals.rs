@@ -14,7 +14,7 @@ fn bridge_error(error: io::Error) -> JsError {
         .into()
 }
 
-fn host_call_native(_this: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
+fn bridge_arguments(args: &[JsValue], context: &mut Context) -> JsResult<(String, Value)> {
     let op = args
         .get_or_undefined(0)
         .to_string(context)?
@@ -23,6 +23,11 @@ fn host_call_native(_this: &JsValue, args: &[JsValue], context: &mut Context) ->
         .get_or_undefined(1)
         .to_json(context)?
         .unwrap_or(Value::Null);
+    Ok((op, payload))
+}
+
+fn host_call_native(_this: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
+    let (op, payload) = bridge_arguments(args, context)?;
     let (promise, resolvers) = JsPromise::new_pending(context);
     let id = ENGINE.with(|slot| {
         let mut guard = slot.borrow_mut();
@@ -41,14 +46,7 @@ fn host_notify_native(
     args: &[JsValue],
     context: &mut Context,
 ) -> JsResult<JsValue> {
-    let op = args
-        .get_or_undefined(0)
-        .to_string(context)?
-        .to_std_string_escaped();
-    let payload = args
-        .get_or_undefined(1)
-        .to_json(context)?
-        .unwrap_or(Value::Null);
+    let (op, payload) = bridge_arguments(args, context)?;
     queue_for_parent(json!({ "notify": op, "payload": payload })).map_err(bridge_error)?;
     Ok(JsValue::undefined())
 }

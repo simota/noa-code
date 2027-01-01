@@ -96,7 +96,7 @@ impl Launch {
             io::stderr().flush()?;
             let mut choice = String::new();
             crate::tui::read_terminal_line(&io::stdin(), &mut choice)?;
-            if !matches!(choice.trim().to_ascii_lowercase().as_str(), "y" | "yes") {
+            if !crate::tui::typed_yes(&choice) {
                 return Ok(());
             }
         }

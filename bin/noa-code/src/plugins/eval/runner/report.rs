@@ -2,10 +2,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
 use std::os::unix::fs::MetadataExt;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use serde_json::{Value, json};
+
+use crate::plugins::validate::resolve;
 
 use super::super::cases::Case;
 use super::super::{Arguments, checked_subdirectory};
@@ -122,18 +124,6 @@ pub(super) fn report(
     document
 }
 
-pub(super) fn output_path(cwd: &Path, path: &Path) -> PathBuf {
-    let mut destination = PathBuf::new();
-    for part in cwd.join(path).components() {
-        if part == Component::ParentDir {
-            destination.pop();
-        } else {
-            destination.push(part);
-        }
-    }
-    destination
-}
-
 pub(super) fn results_directory(root: &Path, relative: &Path) -> Result<PathBuf, String> {
     let relative = relative.join("results");
     let base = loop {
@@ -159,7 +149,7 @@ pub(super) fn results_directory(root: &Path, relative: &Path) -> Result<PathBuf,
     }
 }
 
-pub(super) fn write_report(path: &Path, text: &str) -> Result<(), String> {
+pub(in crate::plugins::eval) fn write_report(path: &Path, text: &str) -> Result<(), String> {
     let describing = || format!("Cannot write {}", path.display());
     let parent = path
         .parent()
@@ -187,11 +177,7 @@ pub(super) fn write_report(path: &Path, text: &str) -> Result<(), String> {
 }
 
 pub(super) fn html(document: &Value) -> String {
-    let escape = |text: &str| {
-        text.replace('&', "&amp;")
-            .replace('<', "&lt;")
-            .replace('>', "&gt;")
-    };
+    let escape = noa_code_core::markup::escape_text;
     let scores = |score: &Value| {
         score
             .as_f64()
@@ -284,7 +270,7 @@ pub(super) fn emit_document(
             println!("{encoded}");
             false
         }
-        Some(Some(path)) => match write_report(&output_path(cwd, path), encoded) {
+        Some(Some(path)) => match write_report(&resolve(cwd, path), encoded) {
             Ok(()) => {
                 println!("Wrote {}", crate::tui::safe_text(&path.to_string_lossy()));
                 false
@@ -307,7 +293,10 @@ pub(super) fn emit_document(
                         "Evaluation stopped after an authentication failure. Results are partial."
                     );
                 }
-                _ => {}
+                Some(PartialReason::CostCeiling) => {
+                    println!("Evaluation stopped at the cost ceiling. Results are partial.");
+                }
+                None => {}
             }
             for case in document["cases"].as_array().expect("case reports") {
                 let name = crate::tui::safe_text(case["name"].as_str().unwrap_or_default());
@@ -339,7 +328,7 @@ pub(super) fn emit_document(
 }
 
 pub(super) fn write_html_report(cwd: &Path, path: &Path, document: &Value) {
-    match write_report(&output_path(cwd, path), &html(document)) {
+    match write_report(&resolve(cwd, path), &html(document)) {
         Ok(()) => eprintln!("Report: {}", crate::tui::safe_text(&path.to_string_lossy())),
         Err(error) => eprintln!(
             "Couldn't write the report to {}: {}",

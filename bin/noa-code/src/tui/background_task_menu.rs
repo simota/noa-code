@@ -1,6 +1,6 @@
 use super::dialog::read_dialog;
 use super::menu::{MenuAction, MenuBindings, read_menu, select_menu_item, select_menu_item_at};
-use super::text::safe_text;
+use super::text::{safe_line, safe_text};
 use super::transcript;
 use crate::background_tasks;
 use crate::wall_clock::TimeFormat;
@@ -180,10 +180,7 @@ async fn open_subagent_task(
         }
         transcript::AgentViewExit::FollowUp => {}
     }
-    println!(
-        "Follow-up for {}",
-        safe_text(&task.label).replace(['\n', '\t'], " ")
-    );
+    println!("Follow-up for {}", safe_line(&task.label));
     Ok(read_dialog()?
         .filter(|text| !text.trim().is_empty())
         .map(|text| BackgroundTaskChoice::FollowUp {

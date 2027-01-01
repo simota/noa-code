@@ -6,6 +6,7 @@ use std::sync::Arc;
 use noa_code_agent::{Observer, SessionConfig};
 use noa_code_tools::Approval;
 
+use super::selection;
 use crate::agent_profiles::MainAgentTools;
 use crate::background_tasks::Tasks;
 use crate::conversation::record_background_context;
@@ -20,13 +21,12 @@ use crate::providers::Api;
 use crate::providers::Backend;
 use crate::run_exit::{fail, finish_background_budget};
 use crate::runtime::{Runtime, Terminal};
-use crate::session_status::attached_session_status;
 use crate::sessions::ConversationState;
 use crate::settings::DirectorySettings;
 use crate::startup_input::background_rename;
 use crate::{
-    background_sessions, background_tasks, config_controls, context_view, goal, ide, import_config,
-    mcp, model_controls, peer_messaging, print_input, print_output, providers, scheduled_tasks,
+    background_sessions, background_tasks, config_controls, goal, ide, import_config, mcp,
+    model_controls, peer_messaging, print_input, print_output, providers, scheduled_tasks,
     settings, side_questions, tui, usage_view,
 };
 
@@ -130,11 +130,8 @@ where
             ))));
         }
         let recorder = state.journal.model_recorder();
+        let before = model_controls.selection_snapshot(session_config);
         let (model, effort) = (&mut session_config.model, &mut session_config.effort);
-        let before = model.clone();
-        let before_effort = effort.clone();
-        let before_thinking = model_controls.thinking();
-        let before_fast = model_controls.fast_preference();
         let previous_stop = state.history.1.clone();
         let can_fire = scheduled_tasks::can_fire(state.history.1.as_ref());
         let goal_wakeup = cli.background_input.as_deref().zip(
@@ -181,64 +178,24 @@ where
                     cancelled.map_err(|error| format!("Cannot cancel the pending wakeup: {error}")),
                 );
             }
-            if slash_commands && request["subtype"] == background_sessions::MODEL_PICKER {
-                let choice = async {
-                    let request = model_controls::ModelPickerRequest::parse(request)?;
-                    model_controls
-                        .attached_picker(request, (provider, model, effort), &recorder)
-                        .await
-                }
-                .await;
-                if choice.is_ok() {
-                    refresh_side_model(model, effort);
-                }
-                return print_input::SessionResponse::ModelPicker(choice);
+            let answer = selection::IdleRequests {
+                agent: &runtime.agent,
+                api,
+                background_input: cli.background_input.as_deref(),
+                history: &state.history.0,
+                journal: &state.journal,
+                model_controls,
+                peers: mcp_connections.peers.as_deref(),
+                provider,
+                slash_commands,
+                terminal,
             }
-            if slash_commands
-                && let Some(response) = attached_session_status(
-                    request,
-                    (provider, model),
-                    model_controls,
-                    Some(api),
-                    cli.background_input.as_deref(),
-                    mcp_connections.peers.as_deref(),
-                )
-            {
-                return response;
-            }
-            if print_input::settings_request_needs_model(request) {
-                return print_input::SessionResponse::AppliedModel(Some(
-                    model_controls.sdk_applied_model(provider, model, effort),
-                ));
-            }
-            if request["subtype"] == "set_max_thinking_tokens" {
-                let result = model_controls.select_sdk_thinking(request);
-                if result == Ok(true) {
-                    refresh_side_model(model, effort);
-                }
-                return print_input::SessionResponse::Ack(result.map(|_| ()));
-            }
-            if request["subtype"] == "get_context_usage" {
-                let data = context_view::Snapshot::from_history(
-                    &runtime.agent.system_prompt(),
-                    context_view::available_specs(&runtime.agent.tools)
-                        .chain(context_view::available_specs(&terminal.mcp_tools())),
-                    &state.history.0,
-                    state.journal.context(),
-                );
-                return data.query(
-                    request,
-                    model_controls.context_window(provider, model),
-                    (provider, Some(api), model_controls.thinking()),
-                );
-            }
-            let result = model_controls
-                .select_sdk_model((provider, model, effort), request, Some(api), &recorder)
-                .await;
-            if result.is_ok() {
+            .answer(request, (model, effort), &recorder)
+            .await;
+            if answer.selection_accepted {
                 refresh_side_model(model, effort);
             }
-            print_input::SessionResponse::Model(result)
+            answer.response
         });
         let exit_after_stop_delay = settings.exit_after_stop_delay();
         let idle_deadline = exit_after_stop_delay.map(|delay| tokio::time::Instant::now() + delay);
@@ -260,18 +217,15 @@ where
                     }
                 }))
                 .await;
-        if session_config.model != before
-            || session_config.effort != before_effort
-            || model_controls.fast_preference() != before_fast
-            || provider == Backend::Anthropic && model_controls.thinking() != before_thinking
-        {
-            model_controls.use_session_model((provider, api), runtime, session_config);
-            terminal
-                .structured_output
-                .as_mut()
-                .expect("stream output")
-                .set_model(&settings.request_model(provider, &session_config.model, false));
-        }
+        selection::apply_changed_selection(
+            &before,
+            (provider, api),
+            model_controls,
+            runtime,
+            session_config,
+            settings,
+            terminal,
+        );
         if let Some(agent) = stream.main_agent()
             && agent != session_config.agent
         {

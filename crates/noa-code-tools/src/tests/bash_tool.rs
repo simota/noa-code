@@ -2,6 +2,7 @@ use super::*;
 use crate::bash::BashExecution;
 #[cfg(target_os = "linux")]
 use crate::bash::check_pkill_self;
+use crate::bash::keep_tail;
 
 #[test]
 fn git_attribution_follows_the_git_instructions() {

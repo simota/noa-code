@@ -1,4 +1,4 @@
-use std::io::{self, IsTerminal, Write};
+use std::io::{self, IsTerminal};
 use std::path::Path;
 
 use crate::sessions;
@@ -46,14 +46,7 @@ pub(crate) fn run(
         };
         match choice {
             Some(0) => {
-                let stdout = io::stdout();
-                let mut out: Box<dyn Write> = if stdout.is_terminal() {
-                    Box::new(stdout.lock())
-                } else {
-                    Box::new(io::stderr().lock())
-                };
-                let destination = super::copy::send_to_clipboard(&mut out, &text())?;
-                out.flush()?;
+                let destination = super::copy::to_clipboard(&text())?;
                 return Ok(Some(format!("Transcript sent to {destination}.")));
             }
             Some(1) => {

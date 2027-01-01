@@ -216,6 +216,7 @@ pub(super) fn read_editor(
         if matches!(mode, PromptMode::Task | PromptMode::TaskWithoutCommands) {
             terminal.edit_hint = chat.edit_hint();
         }
+        terminal.bottom_hint = chat.scroll_bottom_hint();
         terminal.completion_hint = chat.completion_hint();
         terminal.menu_keys = chat.menu_keys();
         let suggestions = match &completions.mid_commands {
@@ -491,7 +492,7 @@ pub(super) fn read_editor(
                 VimKey::Pass(key) => event = Event::Key(key),
                 VimKey::Search => {
                     if let Some(workspace) = workspace {
-                        editor.search_history(workspace.cwd, terminal.fullscreen());
+                        editor.search_history(workspace.cwd, terminal.fullscreen(), &chat);
                     }
                     chat.chord.cancel();
                     continue;
@@ -605,7 +606,7 @@ pub(super) fn read_editor(
                     match binding {
                         keybindings::ChatKey::HistorySearch => {
                             if let Some(workspace) = workspace {
-                                editor.search_history(workspace.cwd, terminal.fullscreen());
+                                editor.search_history(workspace.cwd, terminal.fullscreen(), &chat);
                                 escape_at = None;
                             }
                             continue;
@@ -743,7 +744,7 @@ pub(super) fn read_editor(
                 {
                     return Ok(Some(input));
                 }
-                if enter_completion && completions.local_count > 0 {
+                if enter_completion && completions.accepts_mention() {
                     let index = completions.selected.unwrap_or(0);
                     let choice = &completions.matches[index];
                     let accepted = if index < completions.local_count {

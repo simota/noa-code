@@ -202,10 +202,7 @@ pub(super) async fn load_workspace_settings(
     settings.flag_betas = std::mem::take(&mut arguments.flag_betas);
     settings.flag_advisor_model = arguments.advisor.take();
     let stream_json_startup = print && format == print_output::Format::StreamJson;
-    let emit_startup_failures = stream_json_startup
-        && (settings.startup_failure_results()
-            || std::env::var_os("CLAUDE_CODE_STARTUP_FAILURE_RESULTS")
-                .is_some_and(|value| value == "1"));
+    let emit_startup_failures = stream_json_startup && settings.startup_failure_results();
     if let Err(error) = settings
         .version_policy()
         .check_startup(&updates::SemVer::current())

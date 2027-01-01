@@ -15,19 +15,23 @@ use unicode_width::UnicodeWidthChar;
 
 use super::keybindings::{ChatInput, ChatKey};
 use super::{
-    Action, Editor, Event, InputMode, KeyCode, KeyEventKind, KeyModifiers, QueuedDraft, Task,
-    VimKey, active_interrupt, event, exit_confirmation, prompt_size, safe_text, screen_reader,
-    working,
+    Action, Editor, Event, InputMode, KeyCode, KeyEventKind, KeyModifiers, QueuedDraft,
+    RECALL_LIMIT_NOTICE, RecallLimit, Task, VimKey, active_interrupt, event, exit_confirmation,
+    prompt_size, safe_text, screen_reader, working,
 };
 use super::{editor, history_search};
 use crate::sessions::ConversationState;
 
-fn echo_plain_reply(ch: char) {
+fn shown(ch: &char) -> &[char] {
     match ch {
-        '\t' => eprint!("    "),
-        '\n' => eprint!("\\n"),
-        _ => eprint!("{ch}"),
+        '\t' => &[' '; 4],
+        '\n' => &['\\', 'n'],
+        _ => std::slice::from_ref(ch),
     }
+}
+
+fn echo_plain_reply(ch: char) {
+    eprint!("{}", shown(&ch).iter().collect::<String>());
 }
 
 #[derive(Default)]
@@ -119,12 +123,8 @@ impl Input {
         let prefix = &prefix[..prefix.len().min(width.saturating_sub(3))];
         let mut visible = Vec::new();
         let mut cursor = 0;
-        for (index, &ch) in self.editor.text().iter().enumerate() {
-            let chars = match ch {
-                '\t' => &[' '; 4][..],
-                '\n' => &['\\', 'n'][..],
-                _ => std::slice::from_ref(&ch),
-            };
+        for (index, ch) in self.editor.text().iter().enumerate() {
+            let chars = shown(ch);
             visible.extend_from_slice(chars);
             if index < self.editor.cursor() {
                 cursor += chars.len();
@@ -189,11 +189,8 @@ impl Input {
             }
             let width: usize = removed
                 .iter()
-                .map(|ch| match ch {
-                    '\t' => 4,
-                    '\n' => 2,
-                    _ => ch.width().unwrap_or(0),
-                })
+                .flat_map(shown)
+                .map(|ch| ch.width().unwrap_or(0))
                 .sum();
             eprint!("{}", "\x08 \x08".repeat(width));
             for &ch in text {
@@ -282,8 +279,7 @@ impl Composer {
     pub(crate) fn available() -> bool {
         io::stdin().is_terminal()
             && io::stderr().is_terminal()
-            && std::env::var_os("TERM")
-                .is_none_or(|term| term != "dumb" || screen_reader::enabled())
+            && (!crate::tui::text::dumb_terminal() || screen_reader::enabled())
     }
 
     pub(crate) fn is_empty(&self) -> bool {
@@ -527,34 +523,46 @@ impl Composer {
         }
     }
 
-    fn recall_queue(&mut self) -> bool {
+    fn recall_queue(&mut self) -> Option<&'static str> {
         if self.queued.is_empty() {
-            return false;
+            return None;
         }
         let recall_shell = self.is_empty() && self.queued.len() == 1;
+        let mut limit = RecallLimit::new(self.input.editor.image_bytes());
         let (recalled, remaining) = std::mem::take(&mut self.queued)
             .into_iter()
             .partition::<VecDeque<_>, _>(|draft| {
-                recall_shell
+                (recall_shell
                     || draft.has_images()
-                    || crate::shell_mode::command(&draft.text).is_none()
+                    || crate::shell_mode::command(&draft.text).is_none())
+                    && limit.admits(Some(draft))
             });
         self.queued = remaining;
         if recalled.is_empty() {
-            return false;
+            return limit.reached().then_some(RECALL_LIMIT_NOTICE);
         }
         self.input.editor.recall_queued(recalled.into());
-        true
+        Some(if limit.reached() {
+            RECALL_LIMIT_NOTICE
+        } else {
+            "Queued input returned to the draft."
+        })
     }
 
     fn recall(&mut self, previous: bool, echo: bool) -> io::Result<()> {
         let layout = self.input.editor.layout(usize::MAX);
-        if previous && layout.cursor_row == 0 && self.recall_queue() {
+        if previous
+            && layout.cursor_row == 0
+            && let Some(notice) = self.recall_queue()
+        {
             if echo {
+                if notice == RECALL_LIMIT_NOTICE {
+                    eprint!("\r\n{notice}");
+                }
                 eprint!("\r\n");
                 self.input.echo_draft(Self::prefix())?;
             } else {
-                eprintln!("\nQueued input returned to the draft.");
+                eprintln!("\n{notice}");
             }
         } else if self.input.editor.vertical(previous, &layout) {
             if echo {
@@ -609,7 +617,7 @@ impl Composer {
             }
             VimKey::Search => {
                 if let Some(cwd) = &self.history_cwd {
-                    self.input.editor.search_history(cwd, false);
+                    self.input.editor.search_history(cwd, false, &self.chat);
                     self.echo_search();
                 }
             }
@@ -656,7 +664,7 @@ impl Composer {
         match binding {
             ChatKey::HistorySearch => {
                 if let Some(cwd) = &self.history_cwd {
-                    self.input.editor.search_history(cwd, false);
+                    self.input.editor.search_history(cwd, false, &self.chat);
                     self.echo_search();
                 }
             }

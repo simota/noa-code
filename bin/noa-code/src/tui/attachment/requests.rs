@@ -1,4 +1,5 @@
 use super::*;
+use crate::tui::RECALL_LIMIT_NOTICE;
 
 impl View {
     pub(super) fn request_model_picker(
@@ -66,6 +67,11 @@ impl View {
             return;
         };
         let editor = self.chat_draft.as_mut().unwrap_or(&mut self.draft);
+        let limited = response["response"]["imageLimitReached"] == true;
+        if limited && entries.is_empty() {
+            self.notice = RECALL_LIMIT_NOTICE.to_owned();
+            return;
+        }
         if entries.is_empty() {
             editor.recall(true);
             self.notice.clear();
@@ -99,6 +105,8 @@ impl View {
         }
         self.notice = if failed {
             "One or more queued images could not be restored."
+        } else if limited {
+            RECALL_LIMIT_NOTICE
         } else {
             "Queued input returned to the draft."
         }

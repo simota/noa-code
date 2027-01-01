@@ -438,15 +438,7 @@ mod tests {
             };
             let mut journal = Session::create(dest.path(), config).unwrap().into_journal();
             let text = format!("! {command}");
-            journal.set_next_task(Some(TaskInput {
-                text: text.clone(),
-                findings: None,
-                handoff: None,
-                checkpoint: None,
-                message_uuid: None,
-                turn_effort: None,
-                invoked_skills: Vec::new(),
-            }));
+            journal.set_next_task(Some(TaskInput::from_text(text.clone())));
             let blocks = if direct {
                 vec![
                     Block::Text(format!(

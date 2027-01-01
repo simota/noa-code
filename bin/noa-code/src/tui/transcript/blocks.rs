@@ -62,7 +62,7 @@ impl Transcript {
             "read" | "write" | "edit" | "bash" | "grep" | "glob" | AskUserQuestion::NAME
         ) && let Some(target) = crate::tui::render::tool_target(input)
         {
-            let target = crate::tui::safe_text(&target).replace(['\n', '\t'], " ");
+            let target = crate::tui::safe_line(&target);
             self.sections[index].compact_tool = Some(CompactTool {
                 label: name.to_owned(),
                 target,

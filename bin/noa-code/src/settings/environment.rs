@@ -18,11 +18,14 @@ use super::{
     RESPECT_GITIGNORE, SYNC_PLUGIN_INSTALL, SYNC_PLUGIN_INSTALL_TIMEOUT, Settings,
 };
 
+const DISABLE_NONESSENTIAL_TRAFFIC: &str = "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC";
+
+fn disables_nonessential_traffic(value: Option<String>) -> bool {
+    value.is_some_and(|value| !value.is_empty())
+}
+
 pub(crate) fn enabled_switch(value: &str) -> bool {
-    let value = value.trim();
-    ["1", "true", "yes", "on"]
-        .iter()
-        .any(|enabled| value.eq_ignore_ascii_case(enabled))
+    noa_code_core::env::switch(value) == Some(true)
 }
 
 pub(crate) fn provider_managed_by_host() -> bool {
@@ -105,6 +108,21 @@ impl Settings {
                 .ok()
                 .flatten()
         })
+    }
+
+    pub(crate) fn nonessential_traffic_disabled(&self) -> bool {
+        disables_nonessential_traffic(self.model_environment(DISABLE_NONESSENTIAL_TRAFFIC))
+    }
+
+    pub(crate) fn nonessential_traffic_monitor(&self) -> impl FnMut() -> bool + Send + use<> {
+        let initial = self.model_environment(DISABLE_NONESSENTIAL_TRAFFIC);
+        let mut reader = self.model_environment_reader(DISABLE_NONESSENTIAL_TRAFFIC);
+        move || {
+            disables_nonessential_traffic(match &mut reader {
+                Some(read) => read().or_else(|| process_environment(DISABLE_NONESSENTIAL_TRAFFIC)),
+                None => initial.clone(),
+            })
+        }
     }
 
     pub(crate) fn configured_extra_body(&self) -> Option<&str> {

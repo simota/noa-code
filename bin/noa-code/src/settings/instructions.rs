@@ -450,7 +450,7 @@ fn confirm_external_imports(paths: &BTreeSet<PathBuf>, rich: bool) -> io::Result
         eprint!("Type yes to allow or press Enter to disable: ");
         io::stderr().flush()?;
         crate::terminal_reply(&stdin, rich)
-            .map(|answer| answer.map(|answer| answer.trim() == "yes"))
+            .map(|answer| answer.map(|answer| tui::typed_yes(&answer)))
     };
     if rich { tui::with_dialog(ask) } else { ask() }
 }

@@ -115,9 +115,7 @@ fn choose_pin(
 }
 
 fn base_model(model: &str) -> String {
-    model
-        .strip_suffix("[1m]")
-        .or_else(|| model.strip_suffix("[1M]"))
+    noa_code_core::strip_extended_context_suffix(model)
         .unwrap_or(model)
         .to_owned()
 }

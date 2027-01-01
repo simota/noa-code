@@ -63,6 +63,12 @@ impl View {
         Some(true)
     }
 
+    pub(super) fn scroll_half_page(&mut self, delta: isize) {
+        if let Some(action) = ScrollKey::HalfPage(delta).movement(self.output_height) {
+            self.scroll.action = action;
+        }
+    }
+
     pub(super) fn scroll_binding(&mut self, binding: ScrollKey) -> io::Result<bool> {
         if let Some(action) = binding.movement(self.output_height) {
             self.scroll.action = action;
@@ -299,35 +305,27 @@ impl View {
     }
 
     pub(super) fn cancel_stopped_requests(&mut self, state: AttachmentState) -> bool {
-        let mut stopped = false;
-        if state.label() == "Stopped" && self.model_picker_request.take().is_some() {
-            self.notice = "This session has stopped.".to_owned();
-            stopped = true;
+        if state.label() != "Stopped" {
+            return false;
         }
-        if matches!(
-            state,
-            AttachmentState::Stopped | AttachmentState::Done | AttachmentState::Error
-        ) {
-            let status_pending = self.status_request.take().is_some();
-            let context_pending = self.context_request.take().is_some();
-            let stop_pending = self.kill_agents_request.take().is_some();
-            let link_pending = !self.file_link_requests.is_empty();
-            self.file_link_requests.clear();
-            let preview_pending = self.preview_request.take().is_some();
-            let diff_open = self.diff_panel.is_open() || self.diff_panel.close_file();
-            if diff_open {
-                self.diff_panel.close();
-            }
-            if status_pending
-                || context_pending
-                || stop_pending
-                || diff_open
-                || link_pending
-                || preview_pending
-            {
-                self.notice = "This session has stopped.".to_owned();
-                stopped = true;
-            }
+        let diff_open = self.diff_panel.is_open() || self.diff_panel.close_file();
+        if diff_open {
+            self.diff_panel.close();
+        }
+        let pending = [
+            self.model_picker_request.take().is_some(),
+            self.status_request.take().is_some(),
+            self.context_request.take().is_some(),
+            self.kill_agents_request.take().is_some(),
+            self.preview_request.take().is_some(),
+            self.recall_request.take().is_some(),
+            self.wakeup_request.take().is_some(),
+            !std::mem::take(&mut self.file_link_requests).is_empty(),
+            diff_open,
+        ];
+        let stopped = pending.contains(&true);
+        if stopped {
+            self.notice = "This session has stopped.".to_owned();
         }
         stopped
     }

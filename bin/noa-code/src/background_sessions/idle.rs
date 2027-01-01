@@ -1,12 +1,12 @@
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read, Seek, SeekFrom};
+use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
 
 use noa_code_core::file_lock::{FileLock, LockError, held_exclusively};
 use serde_json::json;
 
-use super::{Job, managed_sessions, plugins, request_worker_exit, wait_for_stop};
+use super::{Job, create_marker, managed_sessions, plugins, wait_for_stop};
 
 pub(crate) const RETIRE_WORKER: &str = "retire_idle_worker";
 const RETIRED: &str = "idle-retired";
@@ -28,9 +28,9 @@ pub(super) struct Monitor {
 }
 
 impl Monitor {
-    pub(super) fn poll(&mut self, job: &Job, now: Instant) {
+    pub(super) fn poll(&mut self, job: &Job, now: Instant, log: &mut impl Write) -> io::Result<()> {
         if self.next_check.is_some_and(|next| now < next) {
-            return;
+            return Ok(());
         }
         self.next_check = Some(now + CHECK_INTERVAL);
         match self.check(job, now) {
@@ -38,11 +38,12 @@ impl Monitor {
             Err(error) => {
                 self.since = None;
                 if !self.reported_error {
-                    eprintln!("Cannot check background worker idleness: {error}");
+                    writeln!(log, "Cannot check background worker idleness: {error}")?;
                     self.reported_error = true;
                 }
             }
         }
+        Ok(())
     }
 
     fn check(&mut self, job: &Job, now: Instant) -> io::Result<()> {
@@ -162,7 +163,7 @@ pub(crate) fn accept(input: &Path, id: &str, plugins: &[plugins::Directory]) -> 
         return Ok(false);
     }
     let saved = job.save_idle_plugin_dirs(plugins)?;
-    let result = request_worker_exit(&job.path(RETIRED));
+    let result = create_marker(&job.path(RETIRED));
     if result.is_err() && saved {
         job.clear_idle_plugin_dirs()?;
     }

@@ -2,7 +2,7 @@ use std::io::{self, IsTerminal};
 
 use noa_code_noa::AgentState;
 
-use crate::approval_dialog::{approve_action, approve_action_tui};
+use crate::approval_dialog::approver;
 use crate::conversation::Conversation;
 use crate::runtime::{Compaction, Terminal, TurnInterrupt};
 use crate::{managed_sessions, tui};
@@ -309,11 +309,7 @@ impl Conversation<'_, '_> {
             .is_terminal()
             .then(TurnInterrupt::start)
             .transpose()?;
-        let approve = if composer.is_some() {
-            approve_action_tui
-        } else {
-            approve_action
-        };
+        let approve = approver(composer.is_some());
         let transcript = composer
             .as_ref()
             .map(|composer| composer.live_transcript(self.state, None));

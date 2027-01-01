@@ -16,7 +16,8 @@ use crate::side_questions::Exchange;
 use super::copy::{Screen, send_to_clipboard};
 use super::issue_links::Host;
 use super::{
-    InputMode, clip_with_ellipsis, label, prompt_size, safe_text, terminal_events, transcript,
+    InputMode, clip_with_ellipsis, label, prompt_size, safe_line, safe_text, terminal_events,
+    transcript,
 };
 
 type Exchanges = VecDeque<(String, String)>;
@@ -237,13 +238,7 @@ impl Panel {
             .map(|(question, answer)| (question.as_str(), answer.as_str()))
             .or_else(|| self.selected(exchanges))
             .unwrap_or(("", ""));
-        let title = clip_with_ellipsis(
-            &format!(
-                "Side question · {}",
-                safe_text(question).replace(['\n', '\t'], " ")
-            ),
-            width,
-        );
+        let title = clip_with_ellipsis(&format!("Side question · {}", safe_line(question)), width);
         let body = answer_rows(answer, width, self.max_prose_width, self.host.as_ref());
         let active = if self.live.is_some() {
             exchanges.len()
@@ -268,7 +263,13 @@ impl Panel {
             write!(out, "\r\n")?;
             label(
                 out,
-                &clip_with_ellipsis(&format!("{hidden} earlier questions"), width),
+                &clip_with_ellipsis(
+                    &format!(
+                        "{hidden} earlier question{}",
+                        if hidden == 1 { "" } else { "s" }
+                    ),
+                    width,
+                ),
                 Color::DarkGrey,
             )?;
         }
@@ -276,7 +277,7 @@ impl Panel {
             write!(out, "\r\n")?;
             label(
                 out,
-                &clip_with_ellipsis(&safe_text(question).replace(['\n', '\t'], " "), width),
+                &clip_with_ellipsis(&safe_line(question), width),
                 Color::DarkGrey,
             )?;
         }
@@ -313,7 +314,14 @@ pub(crate) fn answer_rows(
     let answer = safe_text(answer);
     let links = host.map_or_else(Vec::new, |host| host.references(&answer));
     let mut rows = Vec::new();
-    transcript::wrap_linked(&answer, width, None, &mut rows, &links, max_prose_width);
+    transcript::wrap_linked(
+        &answer,
+        width,
+        None,
+        &mut rows,
+        &links,
+        Some(transcript::prose_width(max_prose_width, width)),
+    );
     rows.into_iter().map(|(line, _)| line).collect()
 }
 

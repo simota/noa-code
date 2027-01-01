@@ -20,7 +20,7 @@ thread_local! {
 }
 
 pub(crate) fn set_subject(subject: Option<&String>) {
-    SUBJECT.set(subject.map(|subject| super::safe_text(subject).replace(['\n', '\t'], " ")));
+    SUBJECT.set(subject.map(|subject| super::safe_line(subject)));
 }
 
 struct DecisionScope {
@@ -99,8 +99,7 @@ pub(crate) fn denied_and_ending_turn() -> bool {
 }
 
 pub(crate) fn record_typed_reply(reply: &str) {
-    let reply = reply.trim();
-    if reply.eq_ignore_ascii_case("no") || reply.eq_ignore_ascii_case("n") {
+    if super::typed_no(reply) {
         record_decision(true, None);
     }
 }
@@ -175,7 +174,7 @@ impl Options {
 
     fn typed_verb(self, reply: &str) -> &'static str {
         let reply = reply.trim();
-        if reply.eq_ignore_ascii_case("no") || reply.eq_ignore_ascii_case("n") {
+        if super::typed_no(reply) {
             return "deny";
         }
         self.choices()

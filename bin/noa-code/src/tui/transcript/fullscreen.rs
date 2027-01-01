@@ -1,6 +1,7 @@
 use super::display_line::{
     DisplayLine, PromptLine, display_lines, previous_prompt_title, prompt_preview,
 };
+use super::prose_width;
 use super::rows::{RowList, RowPosition, TranscriptRow};
 use super::section::{Detail, Kind, Section};
 use super::{Transcript, search};
@@ -42,15 +43,19 @@ pub(in crate::tui) struct FullscreenRows {
 }
 
 impl FullscreenRows {
-    pub(in crate::tui) fn jump_label(&self, width: usize) -> Option<String> {
+    pub(in crate::tui) fn jump_label(&self, width: usize, key: Option<&str>) -> Option<String> {
         if !self.below {
             return None;
         }
-        let label = match self.new_messages {
-            0 => "Jump to bottom · Ctrl+End".to_owned(),
-            1 => "Jump to bottom · 1 new message · Ctrl+End".to_owned(),
-            count => format!("Jump to bottom · {count} new messages · Ctrl+End"),
+        let mut label = match self.new_messages {
+            0 => "Jump to bottom".to_owned(),
+            1 => "Jump to bottom · 1 new message".to_owned(),
+            count => format!("Jump to bottom · {count} new messages"),
         };
+        if let Some(key) = key {
+            label.push_str(" · ");
+            label.push_str(key);
+        }
         Some(if width >= "Jump to bottom".len() {
             clip_with_ellipsis(&label, width)
         } else {
@@ -311,7 +316,7 @@ impl Transcript {
                         &mut prompt,
                         &[],
                         None,
-                        None,
+                        Some(prose_width(None, width)),
                     );
                     TranscriptRow::style_prompt(&mut prompt[1..], false);
                     rows = prompt.into();
@@ -411,9 +416,7 @@ impl Transcript {
     }
 
     fn max_prose_width(&self, width: usize) -> usize {
-        self.presentation
-            .max_prose_width
-            .unwrap_or_else(|| width.saturating_sub(1).max(1))
+        prose_width(self.presentation.max_prose_width, width)
     }
 
     pub(super) fn append_partial(

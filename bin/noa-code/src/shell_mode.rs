@@ -32,7 +32,7 @@ use monitor::start_command_monitor;
 pub(crate) use plugin_monitors::PluginMonitors;
 pub(crate) use process::run as run_process_worker;
 pub(crate) use transcript::{
-    awaiting_response, output_blocks, recorded_command, recorded_commands, unescape,
+    awaiting_response, output_blocks, recorded_command, recorded_commands,
 };
 pub(crate) use websocket::ProxySettings;
 

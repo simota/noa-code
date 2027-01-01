@@ -97,10 +97,7 @@ fn reset(user: Option<&Path>, yes: bool) -> io::Result<()> {
         io::stdout().flush()?;
         let mut reply = String::new();
         crate::tui::read_terminal_line(&io::stdin(), &mut reply)?;
-        if !["y", "yes"]
-            .iter()
-            .any(|answer| reply.trim().eq_ignore_ascii_case(answer))
-        {
+        if !crate::tui::typed_yes(&reply) {
             println!("Aborted.");
             return Ok(());
         }

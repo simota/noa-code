@@ -693,20 +693,17 @@ impl Store {
 fn expired(value: &Value) -> bool {
     value["expires_at"]
         .as_u64()
-        .is_some_and(|expiration| expiration <= super::now())
+        .is_some_and(|expiration| expiration <= crate::wall_clock::unix_seconds())
 }
 
 fn validate_private(metadata: &fs::Metadata, directory: bool) -> io::Result<()> {
-    unsafe extern "C" {
-        fn geteuid() -> u32;
-    }
     let matches = if directory {
         metadata.is_dir()
     } else {
         metadata.is_file()
     };
     if !matches
-        || metadata.uid() != unsafe { geteuid() }
+        || metadata.uid() != noa_code_core::effective_uid()
         || metadata.permissions().mode() & 0o077 != 0
     {
         return Err(io::ErrorKind::PermissionDenied.into());

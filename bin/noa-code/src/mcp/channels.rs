@@ -4,6 +4,7 @@ use std::str::FromStr;
 use std::sync::Mutex;
 
 use noa_code_core::Block;
+use noa_code_core::markup::{escape_attribute, unescape};
 use noa_code_tools::mcp::{ChannelEvent, ChannelListener, ChannelRelay};
 use serde_json::{Map, Value};
 use tokio::sync::mpsc;
@@ -159,25 +160,18 @@ impl Session {
             if !active(&event.source) {
                 continue;
             }
-            let source = escape(&event.source);
+            let source = escape_attribute(&event.source);
             let mut text = format!("<channel source=\"{source}\"");
             for (key, value) in event.meta {
-                text.push_str(&format!(" {key}=\"{}\"", escape(&value)));
+                text.push_str(&format!(" {key}=\"{}\"", escape_attribute(&value)));
             }
             text.push_str(">\n");
-            text.push_str(&escape(&event.content));
+            text.push_str(&escape_attribute(&event.content));
             text.push_str("\n</channel>");
             blocks.push(Block::ModelContext(text));
         }
         blocks
     }
-}
-
-pub(super) fn escape(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
 }
 
 pub(crate) fn notice(context: &str) -> Option<String> {
@@ -189,11 +183,7 @@ pub(crate) fn notice(context: &str) -> Option<String> {
         .strip_suffix("\n</channel>")?
         .lines()
         .find(|line| !line.trim().is_empty())?;
-    let decoded = first
-        .replace("&quot;", "\"")
-        .replace("&gt;", ">")
-        .replace("&lt;", "<")
-        .replace("&amp;", "&");
+    let decoded = unescape(first);
     let summary: String = decoded.trim().chars().take(200).collect();
     Some(format!("{source} · {summary}"))
 }

@@ -56,6 +56,7 @@ pub(super) struct Search {
     matches: Vec<(Option<usize>, usize)>,
     selected: usize,
     notice: Option<String>,
+    hint: String,
 }
 
 #[derive(Clone)]
@@ -112,8 +113,32 @@ pub(super) fn saved_sessions(
     Ok(history)
 }
 
+fn hint(chat: &ChatInput, fullscreen: bool) -> String {
+    use HistoryKey::*;
+    let label = |action, default, what: &str| {
+        chat.history_hint(action, default)
+            .map(|key| format!("{key} {what}"))
+    };
+    let parts = if fullscreen {
+        vec![
+            Some("↑/↓ select".to_owned()),
+            label(CycleScope, KeyCode::Null, "scope"),
+            Some("Enter or Tab recall".to_owned()),
+            Some("Esc cancel".to_owned()),
+        ]
+    } else {
+        vec![
+            label(Next, KeyCode::Null, "older"),
+            label(Execute, KeyCode::Enter, "run"),
+            label(Accept, KeyCode::Tab, "edit"),
+            label(Cancel, KeyCode::Null, "cancel").or_else(|| Some("Ctrl+C cancel".to_owned())),
+        ]
+    };
+    parts.into_iter().flatten().collect::<Vec<_>>().join(" · ")
+}
+
 impl Search {
-    pub(super) fn new(editor: &Editor, cwd: &Path, fullscreen: bool) -> Self {
+    pub(super) fn new(editor: &Editor, cwd: &Path, fullscreen: bool, chat: &ChatInput) -> Self {
         let mut search = Self {
             fullscreen,
             scope: if fullscreen {
@@ -138,6 +163,7 @@ impl Search {
             matches: Vec::new(),
             selected: 0,
             notice: None,
+            hint: hint(chat, fullscreen),
         };
         search.filter();
         search
@@ -243,6 +269,7 @@ impl Search {
                     return Action::Close;
                 }
                 let (binding, _) = chat.accept_in(*key, KeyContext::HistorySearch);
+                self.hint = hint(chat, self.fullscreen);
                 match binding {
                     ChatKey::Redraw => return Action::Redraw,
                     ChatKey::History(HistoryKey::Next) => {
@@ -308,10 +335,7 @@ impl Search {
         let mut input = Editor::default();
         if self.fullscreen {
             input.insert(&self.query);
-            let hint = self
-                .notice
-                .as_deref()
-                .unwrap_or("↑/↓ select · Ctrl+S scope · Enter or Tab recall · Esc cancel");
+            let hint = self.notice.as_deref().unwrap_or(&self.hint);
             (input, hint.to_owned())
         } else {
             let (text, hint) = self.scrolling_preview();
@@ -328,7 +352,7 @@ impl Search {
             .unwrap_or(if self.matches.is_empty() {
                 "No matches"
             } else {
-                "Ctrl+R older · Enter run · Tab edit · Ctrl+C cancel"
+                &self.hint
             });
         (text, format!("History search [{}] · {status}", self.query))
     }
@@ -387,7 +411,7 @@ mod tests {
     fn pasted_search_query_strips_terminal_control_characters() {
         let mut editor = Editor::default();
         editor.remember("Look up archived output".into());
-        let mut search = Search::new(&editor, Path::new("."), true);
+        let mut search = Search::new(&editor, Path::new("."), true, &ChatInput::default());
         search.event(
             &Event::Paste("archived\x1b\x07 output".into()),
             &mut editor,
@@ -398,5 +422,35 @@ mod tests {
             search.selected().map(|draft| draft.text.as_str()),
             Some("Look up archived output")
         );
+    }
+
+    #[test]
+    fn hints_follow_the_keys_bound_in_the_history_search_context() {
+        let editor = Editor::default();
+        let preview = |chat: &ChatInput, fullscreen| {
+            Search::new(&editor, Path::new("."), fullscreen, chat)
+                .preview()
+                .1
+        };
+        let defaults = ChatInput::with_config(None);
+        assert_eq!(
+            preview(&defaults, true),
+            "↑/↓ select · Ctrl+S scope · Enter or Tab recall · Esc cancel"
+        );
+        assert_eq!(
+            hint(&defaults, false),
+            "Ctrl+R older · Enter run · Tab edit · Ctrl+C cancel"
+        );
+        let root = noa_code_tools::tempdir().unwrap();
+        std::fs::write(
+            root.path().join("keybindings.json"),
+            r#"{"bindings":[{"context":"HistorySearch","bindings":{
+                "ctrl+r":null,"ctrl+x":"historySearch:next","ctrl+s":null}}]}"#,
+        )
+        .unwrap();
+        let mut chat = ChatInput::with_config(Some(root.path().to_owned()));
+        assert_eq!(chat.refresh_notice(), None);
+        assert!(hint(&chat, false).starts_with("Ctrl+X older"));
+        assert!(!preview(&chat, true).contains("scope"));
     }
 }

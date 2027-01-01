@@ -28,12 +28,9 @@ pub(crate) fn read(path: &Path) -> io::Result<Option<String>> {
     }
     let file = File::open(path)?;
     let metadata = file.metadata()?;
-    unsafe extern "C" {
-        fn geteuid() -> u32;
-    }
     if metadata.dev() != entry.dev()
         || metadata.ino() != entry.ino()
-        || metadata.uid() != unsafe { geteuid() }
+        || metadata.uid() != noa_code_core::effective_uid()
         || metadata.mode() & 0o077 != 0
     {
         return Err(io::Error::other(

@@ -106,3 +106,40 @@ fn clear_commands_accept_an_optional_name_and_match_the_full_command() {
     assert_eq!(clear_command("/clear-all"), None);
     assert_eq!(clear_command("Show /clear"), None);
 }
+
+#[test]
+fn every_builtin_command_has_its_own_help() {
+    let unknown = command_help("no-such-command", true);
+    let unknown = unknown.replace("no-such-command", "");
+    for name in COMMANDS {
+        let help = command_help(name, true);
+        assert_ne!(help.replace(&name[1..], ""), unknown, "{name}");
+        assert!(!help.trim().is_empty(), "{name}");
+    }
+}
+
+#[test]
+fn aliases_are_known_commands_but_stay_out_of_the_command_list() {
+    use crate::tui::command_menu::command_names;
+    use crate::tui::commands::UNLISTED_COMMANDS;
+
+    for alias in UNLISTED_COMMANDS {
+        assert!(COMMANDS.contains(alias), "{alias}");
+        assert!(
+            !command_names(&[], true).any(|name| name == *alias),
+            "{alias}"
+        );
+    }
+}
+
+#[test]
+fn the_commands_that_leave_a_closed_conversation_include_their_aliases() {
+    use crate::tui::commands::leaves_closed_conversation;
+
+    for command in ["/clear", "/new", "/reset", "/resume", "/continue"] {
+        assert!(leaves_closed_conversation(command), "{command}");
+    }
+    for command in ["/status", "/newer", "hello"] {
+        assert!(!leaves_closed_conversation(command), "{command}");
+    }
+}

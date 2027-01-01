@@ -1,6 +1,6 @@
 use std::io;
-use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
+use std::sync::{Mutex, MutexGuard};
 
 use noa_code_agent::Delegation;
 use noa_code_core::{Block, ToolOutput};
@@ -18,6 +18,12 @@ pub(super) struct Teammate {
     pub(super) plan: Mutex<TeammatePlan>,
     pub(super) profile: Option<String>,
     pub(super) pane: Mutex<Option<team_panes::Pane>>,
+}
+
+impl Teammate {
+    pub(super) fn plan(&self) -> MutexGuard<'_, TeammatePlan> {
+        self.plan.lock().expect("teammate plan")
+    }
 }
 
 #[derive(Clone, Default)]

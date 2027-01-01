@@ -34,7 +34,7 @@ impl Live {
             }
             after_tool = tool;
             if section.kind == Kind::Reply {
-                if render::color_enabled() {
+                if crate::tui::colors_enabled() {
                     replies.begin_reply();
                 } else {
                     write!(out, "● Assistant\r\n")?;
@@ -92,7 +92,7 @@ impl Kind {
 
 impl Section {
     fn scrollback_rows(&self, width: usize) -> Vec<String> {
-        let color = render::color_enabled();
+        let color = crate::tui::colors_enabled();
         let labelled = |heading: &str, tint, text: &str| -> Vec<String> {
             render::labelled(heading, tint, text, width)
                 .iter()

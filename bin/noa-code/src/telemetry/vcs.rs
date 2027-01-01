@@ -1,5 +1,4 @@
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct RepositoryIdentity {
@@ -28,7 +27,7 @@ pub(crate) fn detect(cwd: &Path, home: Option<&Path>) -> Option<RepositoryIdenti
 }
 
 fn git_output(cwd: &Path, args: &[&str]) -> Option<String> {
-    let output = Command::new("git")
+    let output = noa_code_core::credential_free_command("git")
         .arg("-C")
         .arg(cwd)
         .args(args)

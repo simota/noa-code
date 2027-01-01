@@ -36,7 +36,9 @@ fn terminal_help_tabs_browse_builtins_and_available_custom_commands() {
     for fullscreen in [false, true] {
         let state = Workspace::new();
         let (mut command, path) = selection_reply(&state, &workspace, "Previous answer");
-        command.env("CLAUDE_CODE_NO_FLICKER", if fullscreen { "1" } else { "0" });
+        command
+            .env("CLAUDE_CODE_NO_FLICKER", if fullscreen { "1" } else { "0" })
+            .env("MCP_CONNECTION_NONBLOCKING", "0");
         let before = std::fs::read(&path).unwrap();
         let mut steps = VecDeque::from([
             ("Enter send", "/help\r"),

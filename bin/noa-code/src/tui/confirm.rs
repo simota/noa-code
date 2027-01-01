@@ -16,9 +16,7 @@ pub(crate) fn confirm_background(stops: &BTreeMap<String, String>, rich: bool) -
     let visible = terminal::size().map_or(8, |(_, rows)| usize::from(rows).saturating_sub(5));
     for label in stops.values().take(visible) {
         title.push_str("\n  ");
-        title.push_str(&safe_text(
-            &label.split_whitespace().collect::<Vec<_>>().join(" "),
-        ));
+        title.push_str(&super::one_line(label));
     }
     if stops.len() > visible {
         title.push_str(&format!("\n  {} more (see /tasks)", stops.len() - visible));
@@ -56,7 +54,7 @@ pub(crate) fn confirm_code_mode(rich: bool) -> io::Result<bool> {
     io::stderr().flush()?;
     let mut answer = String::new();
     read_terminal_line(&io::stdin(), &mut answer)?;
-    Ok(answer.trim() == "yes")
+    Ok(super::typed_yes(&answer))
 }
 
 pub(crate) fn confirm_development_channels(
@@ -130,6 +128,5 @@ pub(crate) fn confirm_workspace(
         output.flush()?;
     }
     let mut answer = String::new();
-    Ok((read_terminal_line(&io::stdin(), &mut answer)? != 0)
-        .then(|| matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes")))
+    Ok((read_terminal_line(&io::stdin(), &mut answer)? != 0).then(|| super::typed_yes(&answer)))
 }

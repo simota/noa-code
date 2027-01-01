@@ -10,17 +10,28 @@ use crate::tui::report_panel::ReportPanel;
 use crate::tui::task::Task;
 use crate::tui::text::safe_text;
 use crate::tui::{
-    agent_view, hook_browser, issue_links, keybindings, memory, screen_reader, terminal_setup,
-    theme, transcript,
+    CONTEXT_FULL_RESTART_HINT, agent_view, hook_browser, issue_links, keybindings, memory,
+    prompt_size, screen_reader, terminal_setup, theme, transcript,
 };
 use crate::wall_clock::TimeFormat;
 use crate::{background_tasks, model_controls, permission_controls, recap, sessions};
-use crossterm::terminal;
 use std::io::{self, IsTerminal};
 use std::ops::ControlFlow;
 use std::path::{Path, PathBuf};
 
 impl Composer {
+    pub(super) fn hold_for_handoff(&mut self, draft: QueuedDraft) {
+        self.handoff_draft = Some(draft);
+        println!(
+            "{}",
+            if self.slash_commands {
+                "Draft held in memory. Use /handoff [path] to edit and send it in a fresh context."
+            } else {
+                CONTEXT_FULL_RESTART_HINT
+            }
+        );
+    }
+
     pub(super) fn run_view_command(
         &mut self,
         input: &str,
@@ -54,7 +65,7 @@ impl Composer {
         {
             let focused = self.focused();
             let notice = self.renderer.command(argument, focused);
-            if self.renderer.fullscreen() || self.focused() {
+            if self.teammate.is_none() && (self.renderer.fullscreen() || focused) {
                 *renderer_notice = Some(notice);
             } else {
                 println!("{notice}");
@@ -225,10 +236,7 @@ impl Composer {
             ("", "") => {}
             _ if context_full => {
                 self.editor.remember(task.clone());
-                self.handoff_draft = Some(QueuedDraft::plain(task));
-                println!(
-                    "Draft held in memory. Use /handoff [path] to edit and send it in a fresh context."
-                );
+                self.hold_for_handoff(QueuedDraft::plain(task));
             }
             _ if self.hold_misspelled_command(input) => {}
             _ => {
@@ -352,7 +360,7 @@ impl Composer {
                 ),
             );
         }
-        let width = terminal::size().map_or(80, |(columns, _)| usize::from(columns));
+        let width = usize::from(prompt_size().0);
         let now = std::time::SystemTime::now();
         for entry in entries {
             let name = entry.path.file_name().unwrap_or_default().to_string_lossy();

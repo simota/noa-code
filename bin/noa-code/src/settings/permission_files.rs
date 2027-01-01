@@ -1,7 +1,5 @@
 use std::collections::BTreeMap;
-use std::fs::DirBuilder;
 use std::io;
-use std::os::unix::fs::DirBuilderExt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
 
@@ -12,7 +10,10 @@ use noa_code_tools::{
 };
 use serde_json::{Map, Value, json};
 
-use super::local::{FILE, LocalSettings, SettingsFile, private_directory, read_object};
+use super::local::{
+    FILE, LocalSettings, SettingsFile, existing_state_directory, permission_state_directory,
+    read_object,
+};
 use super::workspace_trust::workspace_permission_entries;
 
 mod ledger;
@@ -302,13 +303,7 @@ impl PermissionFiles {
         settings: &Map<String, Value>,
         local: Option<&LocalSettings>,
     ) -> io::Result<Map<String, Value>> {
-        let Some(state) = self
-            .state
-            .as_deref()
-            .map(private_directory)
-            .transpose()?
-            .flatten()
-        else {
+        let Some(state) = existing_state_directory(self.state.as_deref())? else {
             return approved_values(Map::new(), local, settings);
         };
         let ledger = read_object(&state.join(APPROVAL_FILE), &state)?;
@@ -492,16 +487,7 @@ impl PermissionFiles {
         let path = &source.path;
         let file = source.open()?;
         let ledger = if source.workspace {
-            let state = self
-                .state
-                .as_deref()
-                .ok_or_else(|| io::Error::other("no user state directory"))?;
-            DirBuilder::new()
-                .recursive(true)
-                .mode(0o700)
-                .create(state)?;
-            let state = private_directory(state)?
-                .ok_or_else(|| io::Error::other("permission state is not private"))?;
+            let state = permission_state_directory(self.state.as_deref())?;
             Some(SettingsFile::open(&state, APPROVAL_FILE, false)?)
         } else {
             None

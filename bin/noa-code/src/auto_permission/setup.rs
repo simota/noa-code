@@ -44,10 +44,6 @@ fn prompt(text: &str, rich: bool) -> io::Result<Option<String>> {
     Ok(crate::terminal_reply(&io::stdin(), rich)?.map(|reply| reply.trim().to_owned()))
 }
 
-fn confirms(reply: &str) -> bool {
-    reply.eq_ignore_ascii_case("y") || reply.eq_ignore_ascii_case("yes")
-}
-
 pub(crate) async fn run(
     settings: &Settings,
     user: &Path,
@@ -91,7 +87,7 @@ pub(crate) async fn run(
         else {
             return Ok(());
         };
-        shell_history = confirms(&reply);
+        shell_history = crate::tui::typed_yes(&reply);
         let Some(reply) = prompt(
             "Include remote repositories found under your home directory? [y/N] ",
             rich,
@@ -100,7 +96,7 @@ pub(crate) async fn run(
         else {
             return Ok(());
         };
-        home_repositories = confirms(&reply);
+        home_repositories = crate::tui::typed_yes(&reply);
     }
     let client = model(settings)?;
     println!("Drafting auto mode rules…");
@@ -136,7 +132,7 @@ pub(crate) async fn run(
     if !prompt("Save this draft to your personal settings? [y/N] ", rich)
         .map_err(|error| error.to_string())?
         .as_deref()
-        .is_some_and(confirms)
+        .is_some_and(crate::tui::typed_yes)
     {
         println!("Discarded the auto mode draft.");
         return Ok(());
@@ -171,7 +167,7 @@ fn clean_up_allow_rules(settings: &Settings, rich: bool) -> io::Result<()> {
         rich,
     )?
     .as_deref()
-    .is_some_and(confirms)
+    .is_some_and(crate::tui::typed_yes)
     {
         let selected: Vec<_> = candidates
             .into_iter()
@@ -391,7 +387,7 @@ fn remote_name(text: &str) -> Option<String> {
 async fn remotes(directory: &Path) -> Vec<String> {
     let output = tokio::time::timeout(
         Duration::from_secs(2),
-        tokio::process::Command::new("git")
+        tokio::process::Command::from(noa_code_core::credential_free_command("git"))
             .args([
                 "config",
                 "--local",

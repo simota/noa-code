@@ -107,10 +107,7 @@ fn remove(path: &Path, expected: &fs::Metadata) -> io::Result<()> {
 
 #[cfg(target_os = "macos")]
 fn remove(path: &Path, expected: &fs::Metadata) -> io::Result<()> {
-    unsafe extern "C" {
-        fn geteuid() -> u32;
-    }
-    let target = format!("gui/{}/{LABEL}", unsafe { geteuid() });
+    let target = format!("gui/{}/{LABEL}", noa_code_core::effective_uid());
     let status = request("launchctl", &["print", &target])?;
     if status.status.success() {
         check(

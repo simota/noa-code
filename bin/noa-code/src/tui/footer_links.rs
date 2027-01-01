@@ -7,7 +7,7 @@ use noa_code_tools::output_pattern::{OutputMatch, OutputPattern};
 use reqwest::Url;
 use serde_json::Value;
 
-use super::{clip_with_ellipsis, safe_text, strip_terminal_escapes};
+use super::{clip_with_ellipsis, strip_terminal_escapes};
 
 pub(crate) const KEY: &str = "footerLinksRegexes";
 const MAX_BADGES: usize = 5;
@@ -259,8 +259,7 @@ impl Rule {
                 || Some(full.to_owned()),
                 |label| label.expand(&matched, false),
             )?;
-            let label = safe_text(&strip_terminal_escapes(&label));
-            let label = label.split_whitespace().collect::<Vec<_>>().join(" ");
+            let label = super::one_line(&strip_terminal_escapes(&label));
             let label = clip_with_ellipsis(&label, 28);
             (!label.is_empty()).then(|| {
                 (

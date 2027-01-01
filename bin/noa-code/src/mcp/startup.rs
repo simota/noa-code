@@ -11,7 +11,18 @@ use super::changes::ConnectionAttempt;
 use super::config_files::report_cache_error;
 use super::definition::Definition;
 use super::server_entry::ServerEntry;
-use super::{Connections, NAMED_SERVER_MIN_STARTUP_WAIT_MS, startup_wait_override_ms};
+use super::{
+    Connections, NAMED_SERVER_MIN_STARTUP_WAIT_MS, startup_timeout, startup_wait_override_ms,
+};
+
+fn connect_timeout(settings: &Settings) -> Duration {
+    Duration::from_millis(
+        settings
+            .model_environment("MCP_CONNECT_TIMEOUT_MS")
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(5_000),
+    )
+}
 
 impl Connections {
     pub async fn wait_for_startup(
@@ -26,12 +37,8 @@ impl Connections {
             .as_deref()
             == Some("0");
         if print && let Some(wait_ms) = startup_wait_override_ms(settings) {
-            let startup_cap = settings
-                .model_environment("MCP_CONNECT_TIMEOUT_MS")
-                .and_then(|value| value.parse().ok())
-                .unwrap_or(5_000);
             if nonblocking_disabled || self.has_pending_always_load() {
-                self.wait_for_connections(Duration::from_millis(startup_cap), |_, entry| {
+                self.wait_for_connections(connect_timeout(settings), |_, entry| {
                     entry.cached.is_none()
                         && (nonblocking_disabled || entry.definition.value["alwaysLoad"] == true)
                 })
@@ -54,16 +61,12 @@ impl Connections {
         }
         let explicit_print = print && explicit_config;
         let block = explicit_print || print && !streamed || nonblocking_disabled;
-        let (timeout, default) = if explicit_print {
-            ("MCP_TIMEOUT", 30_000)
+        let timeout = if explicit_print {
+            startup_timeout(settings)
         } else {
-            ("MCP_CONNECT_TIMEOUT_MS", 5_000)
+            connect_timeout(settings)
         };
-        let millis = settings
-            .model_environment(timeout)
-            .and_then(|value| value.parse().ok())
-            .unwrap_or(default);
-        self.wait_for_connections(Duration::from_millis(millis), |_, entry| {
+        self.wait_for_connections(timeout, |_, entry| {
             entry.cached.is_none() && (block || entry.definition.value["alwaysLoad"] == true)
         })
         .await;
@@ -110,11 +113,7 @@ impl Connections {
 
     pub(crate) async fn wait_for_permission_prompt_tool(&self, settings: &Settings, tool: &str) {
         let server = tool_server(tool).expect("qualified permission prompt tool");
-        let millis = settings
-            .model_environment("MCP_TIMEOUT")
-            .and_then(|value| value.parse().ok())
-            .unwrap_or(30_000);
-        let duration = Duration::from_millis(millis);
+        let duration = startup_timeout(settings);
         let _ = tokio::time::timeout(duration, async {
             self.wait_for_connections(duration, |name, _| name == server)
                 .await;

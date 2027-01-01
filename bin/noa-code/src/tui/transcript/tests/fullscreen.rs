@@ -330,3 +330,23 @@ fn reports_hang_wrapped_values_and_keep_long_paths_copyable() {
     assert_eq!(rows[..2], ["Usage: 12 input, 34", "       output"]);
     assert_eq!(rows[2..].concat(), path);
 }
+
+#[test]
+fn the_jump_label_names_only_a_key_that_works() {
+    let mut frame = crate::tui::transcript::fullscreen::FullscreenRows {
+        below: true,
+        new_messages: 1,
+        ..Default::default()
+    };
+    assert_eq!(
+        frame.jump_label(80, Some("Ctrl+B")).as_deref(),
+        Some("Jump to bottom · 1 new message · Ctrl+B")
+    );
+    frame.new_messages = 0;
+    assert_eq!(
+        frame.jump_label(80, None).as_deref(),
+        Some("Jump to bottom")
+    );
+    frame.below = false;
+    assert_eq!(frame.jump_label(80, None), None);
+}

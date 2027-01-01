@@ -34,25 +34,6 @@ impl Agent {
         Cow::Owned(instructions)
     }
 
-    pub async fn summarize_context(
-        &self,
-        previous_summary: &str,
-        earlier_requests: &str,
-        recent: &[Message],
-        focus: &str,
-        observer: &mut dyn Observer,
-    ) -> Result<String, ModelError> {
-        self.summarize_context_metered(
-            previous_summary,
-            earlier_requests,
-            recent,
-            focus,
-            observer,
-            &mut None,
-        )
-        .await
-    }
-
     pub async fn summarize_context_metered(
         &self,
         previous_summary: &str,
@@ -111,17 +92,6 @@ impl Agent {
             messages: &messages,
         };
         self.generate_summary(&request, None, (model, client), observer, usage)
-            .await
-    }
-
-    pub async fn summarize_cached_context(
-        &self,
-        request: Request<'_>,
-        focus: &str,
-        observer: &mut dyn Observer,
-        usage: &mut Option<RecordedUsage>,
-    ) -> Result<String, ModelError> {
-        self.summarize_cached_context_with_tool_search(request, None, focus, observer, usage)
             .await
     }
 

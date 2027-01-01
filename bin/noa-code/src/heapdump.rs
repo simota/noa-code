@@ -63,7 +63,7 @@ fn proc_status(status: &str) -> Map<String, Value> {
 }
 
 fn ps_memory() -> Value {
-    let output = std::process::Command::new("ps")
+    let output = noa_code_core::credential_free_command("ps")
         .args(["-o", "rss=,vsz=", "-p", &std::process::id().to_string()])
         .output();
     let text = output

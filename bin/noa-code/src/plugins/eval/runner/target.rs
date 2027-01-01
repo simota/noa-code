@@ -18,7 +18,6 @@ pub(super) fn target_directory(
     target: Option<&Path>,
     managed_dir: &Path,
 ) -> Result<Location, String> {
-    let component = component;
     let name = target.and_then(Path::to_str).filter(|name| {
         name.split_once('@').map_or_else(
             || component(name),

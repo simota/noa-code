@@ -19,12 +19,11 @@ impl Conversation<'_, '_> {
             && matches!(command, workflows::runtime::Command::List)
             && !self.runtime.workflows.list().is_empty()
         {
-            let _ = workflows::runtime::run_interactive_view(
+            return workflows::runtime::run_interactive_view(
                 &self.runtime.workflows,
                 &self.config.cwd,
                 self.plugin_reload.config,
-            )?;
-            return Ok(());
+            );
         }
         let report = self.runtime.workflows.render_command(
             command,

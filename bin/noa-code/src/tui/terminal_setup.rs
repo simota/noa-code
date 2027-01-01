@@ -130,9 +130,9 @@ pub(super) fn report() -> String {
         return HEADLESS.to_owned();
     }
     let program = std::env::var("TERM_PROGRAM").unwrap_or_default();
-    let tmux = has_env("TMUX");
-    let screen = has_env("STY");
-    let remote = has_env("SSH_CONNECTION") || has_env("SSH_TTY");
+    let tmux = super::text::env_is_set("TMUX");
+    let screen = super::text::env_is_set("STY");
+    let remote = super::text::env_is_set("SSH_CONNECTION") || super::text::env_is_set("SSH_TTY");
     #[cfg(target_os = "macos")]
     if let Some(report) = iterm::report(&program, remote || screen, tmux) {
         return report;
@@ -167,10 +167,6 @@ pub(super) fn report() -> String {
             manual_binding(editor)
         ),
     }
-}
-
-fn has_env(key: &str) -> bool {
-    std::env::var_os(key).is_some_and(|value| !value.is_empty())
 }
 
 fn manual_binding(editor: Editor) -> String {

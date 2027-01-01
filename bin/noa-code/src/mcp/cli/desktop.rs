@@ -165,7 +165,7 @@ fn choose_servers(names: &[&str]) -> Result<BTreeSet<usize>, String> {
 }
 
 fn label(value: &str) -> String {
-    crate::tui::safe_text(value).replace(['\r', '\n', '\t'], " ")
+    crate::tui::safe_line(value)
 }
 
 fn collect_names(

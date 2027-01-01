@@ -194,7 +194,7 @@ pub(super) fn select_agent(
         let text = prompt.text.trim();
         let (command, args) = text.split_once(' ').unwrap_or((text, ""));
         match command {
-            "/clear" | "/resume" | "/continue" => {}
+            _ if tui::leaves_closed_conversation(command) => {}
             "/exit" | "/quit" if args.is_empty() => return Err(ExitCode::SUCCESS),
             "/help" => {
                 println!("{}", tui::command_help(args, advisor_enabled));

@@ -1,7 +1,6 @@
 use std::cell::RefCell;
 use std::io::{self, Write};
 use std::path::Path;
-use std::process::Command;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -19,12 +18,11 @@ use crate::settings::GlobalUiPreferences;
 use crate::task_list::Board;
 
 const SEPARATOR: &str = " · ";
-const NONESSENTIAL_TRAFFIC: &str = "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC";
 
 pub(super) struct BranchFooterState {
     watch: Option<BranchWatch>,
     value: Option<BranchIndicator>,
-    refresh_permissions_at: Instant,
+    recheck_traffic_at: Instant,
     lookup_allowed: bool,
     lookup_disabled: Box<dyn FnMut() -> bool + Send>,
     pr_url_template: Option<Arc<str>>,
@@ -36,22 +34,14 @@ impl BranchFooterState {
         settings: &crate::settings::Settings,
         pr_url_template: Option<Arc<str>>,
     ) -> Self {
-        let initial = settings.model_environment(NONESSENTIAL_TRAFFIC);
-        let mut reader = settings.model_environment_reader(NONESSENTIAL_TRAFFIC);
         Self {
             watch: None,
             value: None,
-            refresh_permissions_at: Instant::now(),
+            recheck_traffic_at: Instant::now(),
             lookup_allowed: true,
             pr_url_template,
             global_ui: settings.global_ui_preferences().clone(),
-            lookup_disabled: Box::new(move || {
-                let value = match &mut reader {
-                    Some(read) => read().or_else(|| std::env::var(NONESSENTIAL_TRAFFIC).ok()),
-                    None => initial.clone(),
-                };
-                value.is_some_and(|value| !value.is_empty())
-            }),
+            lookup_disabled: Box::new(settings.nonessential_traffic_monitor()),
         }
     }
 
@@ -93,9 +83,9 @@ impl<'a> BranchFooter<'a> {
             return state.value.take().is_some();
         }
         let now = Instant::now();
-        if now >= state.refresh_permissions_at {
+        if now >= state.recheck_traffic_at {
             state.lookup_allowed = !(state.lookup_disabled)();
-            state.refresh_permissions_at = now + Duration::from_secs(2);
+            state.recheck_traffic_at = now + Duration::from_secs(2);
         }
         if !state.lookup_allowed {
             state.watch = None;
@@ -184,9 +174,14 @@ pub(super) fn metrics_row(
         let incomplete = cost["unpriced"].as_u64().unwrap_or(0) > 0;
         let price = match (incomplete, amount) {
             (true, 0.0) => "Cost n/a".to_owned(),
-            (true, _) => format!("~${amount:.4}+"),
-            (false, _) if amount > 0.0 && amount < 0.0001 => "<$0.0001".to_owned(),
-            _ => format!("~${amount:.4}"),
+            _ => {
+                let more = if incomplete { "+" } else { "" };
+                if amount > 0.0 && amount < 0.0001 {
+                    format!("<$0.0001{more}")
+                } else {
+                    format!("~${amount:.4}{more}")
+                }
+            }
         };
         let input_count = token_count(cost["total_input_tokens"].as_u64()?);
         let output_count = token_count(cost["total_output_tokens"].as_u64()?);
@@ -630,9 +625,8 @@ pub(super) fn workspace(path: &Path) -> String {
         .unwrap_or(path.as_os_str())
         .to_string_lossy();
     let mut workspace = name.replace(char::is_control, " ");
-    if let Ok(output) = Command::new("git")
-        .args(["symbolic-ref", "--quiet", "--short", "HEAD"])
-        .current_dir(path)
+    if let Ok(output) = crate::worktree::git(path)
+        .args(super::status_command::BRANCH_QUERY)
         .output()
         && output.status.success()
     {
@@ -664,7 +658,7 @@ fn usage_summary(usage: &TokenUsage) -> Option<String> {
 fn token_count(tokens: u64) -> String {
     match tokens {
         0..1_000 => tokens.to_string(),
-        1_000..1_000_000 => format!("{:.1}k", tokens as f64 / 1_000.0),
+        1_000..999_950 => format!("{:.1}k", tokens as f64 / 1_000.0),
         _ => format!("{:.1}M", tokens as f64 / 1_000_000.0),
     }
 }
@@ -878,5 +872,43 @@ mod tests {
         assert!(rows[1].parts[1].0.ends_with('…'));
         assert!(!rows[1].parts[1].0.chars().any(char::is_control));
         assert!(rows.iter().all(|row| row.used <= 23));
+    }
+
+    #[test]
+    fn token_counts_change_unit_before_the_rounded_value_reaches_a_thousand() {
+        assert_eq!(token_count(999_949), "999.9k");
+        assert_eq!(token_count(999_950), "1.0M");
+        assert_eq!(token_count(1_250_000), "1.2M");
+    }
+
+    #[test]
+    fn a_tiny_cost_is_not_shown_as_zero_when_a_price_is_unknown() {
+        let mut input = json!({"model":{"id":"sonnet"},"cost":{
+            "requests":1,"total_input_tokens":3,"total_output_tokens":1,
+            "total_cost_usd":0.00003,"unpriced":0}});
+        let line = |input: &serde_json::Value| {
+            let row = metrics_row(100, input, false).unwrap();
+            row.parts.into_iter().map(|part| part.0).collect::<String>()
+        };
+        assert!(line(&input).contains("<$0.0001"));
+        assert!(!line(&input).contains("<$0.0001+"));
+        input["cost"]["unpriced"] = json!(1);
+        assert!(line(&input).contains("<$0.0001+"));
+    }
+
+    #[test]
+    fn the_footer_branch_belongs_to_the_working_directory() {
+        let root = noa_code_tools::tempdir().unwrap();
+        let output = crate::worktree::git(root.path())
+            .args(["init", "-q", "-b", "fixture-branch"])
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        assert!(workspace(root.path()).ends_with(" @ fixture-branch"));
+        assert!(
+            crate::worktree::git(root.path())
+                .get_envs()
+                .any(|(name, value)| name == "GIT_DIR" && value.is_none())
+        );
     }
 }

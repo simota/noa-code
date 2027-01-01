@@ -1,7 +1,7 @@
+use noa_code_core::markup::escape_text;
 use noa_code_core::{Block, ToolOutput};
 use serde_json::json;
 
-use super::mail::escape_context;
 use super::team_inbox::persist;
 use super::teammates::{TeamMode, TeammatePlanRequest, TeammatePrompt};
 use super::{Job, MailState, Notification, NotificationKind, Tasks};
@@ -14,13 +14,7 @@ impl Tasks {
         if !matches!(*mailbox, MailState::Accepting { .. }) || job.interrupt.requested() {
             return ToolOutput::error("This teammate is stopping.");
         }
-        let mut plan = job
-            .teammate
-            .as_ref()
-            .expect("teammate")
-            .plan
-            .lock()
-            .expect("teammate plan");
+        let mut plan = job.teammate_plan();
         let automatic = plan.mode == TeamMode::AutoApprovePlan;
         if !automatic {
             if plan.mode != TeamMode::ReviewPlan
@@ -59,8 +53,8 @@ impl Tasks {
                 return ToolOutput::error(format!("Plan not submitted. {}", error.content));
             }
         };
-        let name = escape_context(job.teammate_name());
-        let shown_plan = escape_context(text);
+        let name = escape_text(job.teammate_name());
+        let shown_plan = escape_text(text);
         if automatic {
             plan.mode = TeamMode::Manual;
             data.notifications.push(Notification {
@@ -122,13 +116,7 @@ impl Tasks {
         if job.interrupt.requested() {
             return ToolOutput::error("This teammate is stopping.");
         }
-        let mut plan = job
-            .teammate
-            .as_ref()
-            .expect("teammate")
-            .plan
-            .lock()
-            .expect("teammate plan");
+        let mut plan = job.teammate_plan();
         if plan.request.as_ref().is_none_or(|request| request.id != id) {
             return ToolOutput::error("No pending plan with that request ID for this teammate.");
         }
@@ -153,8 +141,8 @@ impl Tasks {
         } else {
             "The team lead requested revisions. Stay in plan mode and address the feedback before resubmitting."
         };
-        let reason = escape_context(reason.unwrap_or_default());
-        let text = escape_context(&request.text);
+        let reason = escape_text(reason.unwrap_or_default());
+        let text = escape_text(&request.text);
         prompts.push_front(TeammatePrompt {
             blocks: vec![Block::ModelContext(format!(
                 "<plan-approval-response request_id=\"{id}\">\n{decision}\n<plan>{text}</plan>\n<reason>{reason}</reason>\n</plan-approval-response>"

@@ -13,7 +13,7 @@ use std::sync::Arc;
 use super::{FileDiff, Picker, RESTRICTED, parse};
 use crate::review::PromptDiff;
 use crate::review::comparison::Workspace;
-use crate::tui::{clip_with_ellipsis, label, safe_text};
+use crate::tui::{clip_with_ellipsis, label, safe_line, safe_text};
 
 pub(in crate::tui) const NO_UNCOMMITTED_CHANGES: &str =
     "No uncommitted changes: tracked files match the last commit and there are no new files.";
@@ -139,7 +139,7 @@ impl Dialog {
             write!(
                 stdout,
                 "\r\n{}",
-                clip_with_ellipsis(&safe_text(&self.notice).replace(['\n', '\t'], " "), width)
+                clip_with_ellipsis(&safe_line(&self.notice), width)
             )?;
         } else {
             let top = self.selected.saturating_sub(visible.saturating_sub(1));

@@ -1,9 +1,9 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
+use noa_code_core::markup::escape_text;
 use serde_json::json;
 
-use super::mail::escape_context;
 use super::{CHILD_SHELL, Event, Job, Kind, MailState, Notification, NotificationKind, Tasks};
 
 pub enum PrintWork {
@@ -201,7 +201,7 @@ impl Tasks {
                 .take(MAX_DESCRIPTION_CHARS)
                 .collect();
             let row = json!({"task_id": job.id, "kind": kind, "description": description});
-            writeln!(rows, "{}", escape_context(&row.to_string())).expect("write to string");
+            writeln!(rows, "{}", escape_text(&row.to_string())).expect("write to string");
         }
         if jobs.next().is_some() {
             rows.push_str("Additional background tasks are running.\n");

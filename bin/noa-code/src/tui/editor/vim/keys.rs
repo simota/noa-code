@@ -265,11 +265,11 @@ impl Editor {
             'D' | 'C' => {
                 return self.vim_operate(
                     ch.to_ascii_lowercase(),
-                    self.cursor..self.line_end(),
+                    self.cursor..self.line_end_at(self.vim_following_line(count - 1)),
                     false,
                 );
             }
-            'S' => return self.vim_operate('c', self.line_start()..self.line_end(), true),
+            'S' => return self.vim_operator_key('c', 'c', count),
             'Y' => return self.vim_operator_key('y', 'y', count),
             'r' => self.vim.pending = Pending::Replace(count),
             'p' | 'P' => return self.vim_paste(ch, None, count),

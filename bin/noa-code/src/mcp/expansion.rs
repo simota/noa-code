@@ -1,9 +1,11 @@
+use noa_code_core::PROVIDER_CREDENTIAL_ENV;
+
 use super::headers;
 
 pub(super) fn expand(source: &str, remote: bool) -> Result<String, String> {
     expand_environment(
         source,
-        |variable| remote && covered_remote_variable(variable),
+        |variable| remote && withheld_from_remote_servers(variable),
         false,
         |_| None,
         |_| Ok(()),
@@ -66,30 +68,21 @@ pub(super) fn expand_environment(
     Ok(expanded)
 }
 
-pub(super) fn covered_remote_variable(variable: &str) -> bool {
-    matches!(
-        variable,
-        "ANTHROPIC_API_KEY"
-            | "ANTHROPIC_AUTH_TOKEN"
-            | "ANTHROPIC_CUSTOM_HEADERS"
-            | "ANTHROPIC_AWS_API_KEY"
-            | "ANTHROPIC_FOUNDRY_API_KEY"
-            | "ANTHROPIC_IDENTITY_TOKEN"
-            | "ANTHROPIC_IDENTITY_TOKEN_FILE"
-            | "CLAUDE_CODE_OAUTH_TOKEN"
-            | "CLAUDE_CODE_SESSION_ACCESS_TOKEN"
-            | "AWS_ACCESS_KEY_ID"
-            | "AWS_SECRET_ACCESS_KEY"
-            | "AWS_SESSION_TOKEN"
-            | "AWS_BEARER_TOKEN_BEDROCK"
-            | "GOOGLE_APPLICATION_CREDENTIALS"
-            | "GOOGLE_CLOUD_ACCESS_TOKEN"
-            | "OPENAI_API_KEY"
-            | "TYPESAFE_API_KEY"
-            | "NPM_TOKEN"
-            | "NODE_AUTH_TOKEN"
-            | "MCP_CLIENT_SECRET"
-    ) || ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"]
-        .iter()
-        .any(|name| name.eq_ignore_ascii_case(variable))
+pub(super) fn withheld_from_remote_servers(variable: &str) -> bool {
+    PROVIDER_CREDENTIAL_ENV.contains(&variable)
+        || matches!(
+            variable,
+            "ANTHROPIC_CUSTOM_HEADERS"
+                | "AWS_ACCESS_KEY_ID"
+                | "AWS_SECRET_ACCESS_KEY"
+                | "AWS_SESSION_TOKEN"
+                | "GOOGLE_APPLICATION_CREDENTIALS"
+                | "GOOGLE_CLOUD_ACCESS_TOKEN"
+                | "NPM_TOKEN"
+                | "NODE_AUTH_TOKEN"
+                | "MCP_CLIENT_SECRET"
+        )
+        || ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"]
+            .iter()
+            .any(|name| name.eq_ignore_ascii_case(variable))
 }

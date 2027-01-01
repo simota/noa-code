@@ -23,13 +23,6 @@ pub fn clamp_bash_output_max_chars(value: u64) -> Option<usize> {
     })
 }
 
-pub fn parse_env_truthy(value: &str) -> bool {
-    matches!(
-        value.trim().to_ascii_lowercase().as_str(),
-        "1" | "true" | "yes"
-    )
-}
-
 pub(crate) fn default_glob_timeout() -> std::time::Duration {
     let wsl =
         std::env::var_os("WSL_DISTRO_NAME").is_some() || std::env::var_os("WSL_INTEROP").is_some();
@@ -136,7 +129,7 @@ impl PermissionRules {
             .unwrap_or_else(|| {
                 std::env::var("CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR")
                     .ok()
-                    .is_some_and(|value| parse_env_truthy(&value))
+                    .is_some_and(|value| noa_code_core::env::switch(&value) == Some(true))
             })
     }
 

@@ -130,7 +130,7 @@ fn compact_sections(text: &str) -> String {
     sections.join("\n\n")
 }
 
-fn unindented(line: &str) -> Option<&str> {
+pub fn unindented(line: &str) -> Option<&str> {
     let trimmed = line.trim_start_matches(' ');
     (line.len() - trimmed.len() <= 3).then_some(trimmed)
 }
@@ -264,7 +264,7 @@ impl InstructionMarkdown {
                 prose_start = offset;
                 continue;
             }
-            if let Some((marker, length, quote_depth)) = fenced
+            if let Some((fence, quote_depth)) = fenced
                 && quotes >= quote_depth
             {
                 body.push_str(line);
@@ -272,11 +272,7 @@ impl InstructionMarkdown {
                     number,
                     fenced: true,
                 });
-                if let Some((closing, count, rest)) = directive.and_then(fence)
-                    && closing == marker
-                    && count >= length
-                    && rest.trim().is_empty()
-                {
+                if directive.is_some_and(|line| CodeFence::closed_by(fence, line)) {
                     fenced = None;
                 }
                 prose_start = offset;
@@ -289,11 +285,9 @@ impl InstructionMarkdown {
                 prose_start = offset;
                 continue;
             }
-            if let Some((marker, count, rest)) = directive.and_then(fence)
-                && (marker != b'`' || !rest.contains('`'))
-            {
+            if let Some((fence, _)) = directive.and_then(CodeFence::open) {
                 find_imports(&text[prose_start..start], &mut imports);
-                fenced = Some((marker, count, quotes));
+                fenced = Some((fence, quotes));
                 prose_start = offset;
             } else if line.trim().is_empty() {
                 find_imports(&text[prose_start..start], &mut imports);
@@ -367,13 +361,31 @@ fn block_directive(mut line: &str) -> (usize, Option<&str>) {
     }
 }
 
-fn fence(line: &str) -> Option<(u8, usize, &str)> {
-    let marker = match line.as_bytes().first()? {
-        marker @ (b'`' | b'~') => *marker,
-        _ => return None,
-    };
-    let count = line.bytes().take_while(|&byte| byte == marker).count();
-    (count >= 3).then_some((marker, count, &line[count..]))
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub struct CodeFence {
+    marker: u8,
+    count: usize,
+}
+
+impl CodeFence {
+    fn read(line: &str) -> Option<(Self, &str)> {
+        let marker = match line.as_bytes().first()? {
+            marker @ (b'`' | b'~') => *marker,
+            _ => return None,
+        };
+        let count = line.bytes().take_while(|&byte| byte == marker).count();
+        (count >= 3).then_some((Self { marker, count }, line[count..].trim()))
+    }
+
+    pub fn open(line: &str) -> Option<(Self, &str)> {
+        Self::read(line).filter(|(fence, info)| fence.marker != b'`' || !info.contains('`'))
+    }
+
+    pub fn closed_by(self, line: &str) -> bool {
+        Self::read(line).is_some_and(|(close, rest)| {
+            close.marker == self.marker && close.count >= self.count && rest.is_empty()
+        })
+    }
 }
 
 fn find_imports(mut prose: &str, imports: &mut Vec<PathBuf>) {

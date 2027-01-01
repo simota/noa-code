@@ -121,7 +121,7 @@ impl SpendState {
     }
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct StatusCost {
     total: Total,
     requests: u64,

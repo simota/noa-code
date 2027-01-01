@@ -765,17 +765,7 @@ fn pick(preview: &str, count: usize, rich: bool) -> io::Result<BTreeSet<usize>> 
             "" => return Ok(BTreeSet::new()),
             "all" => return Ok((0..count).collect()),
             answer => {
-                let selected: Option<BTreeSet<_>> = answer
-                    .split(',')
-                    .map(|number| {
-                        number
-                            .trim()
-                            .parse::<usize>()
-                            .ok()?
-                            .checked_sub(1)
-                            .filter(|index| *index < count)
-                    })
-                    .collect();
+                let selected = crate::tui::questionnaire::choice_numbers(answer, count);
                 if let Some(selected) = selected {
                     return Ok(selected);
                 }

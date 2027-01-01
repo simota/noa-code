@@ -32,7 +32,7 @@ pub(super) fn text<'a>(inbox: &Path, item: &'a Value) -> io::Result<Option<Cow<'
     let id = stored_id(item).ok_or_else(|| io::Error::other("Missing peer payload ID"))?;
     let file = open_canonical_regular_file(&path_for(inbox, id)?)?;
     let metadata = file.metadata()?;
-    if metadata.uid() != settings::effective_uid()
+    if metadata.uid() != noa_code_core::effective_uid()
         || metadata.mode() & 0o077 != 0
         || metadata.len() > MAX_PAYLOAD_BYTES as u64
     {

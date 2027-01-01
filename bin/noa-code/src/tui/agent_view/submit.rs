@@ -70,7 +70,8 @@ pub(super) fn submit<'a>(
                 }
                 return Ok(Submitted::Skip);
             }
-            let result = if prompt == "/stop" && row.field("kind") != "shell" {
+            let stop = prompt == "/stop" && row.field("kind") != "shell";
+            let result = if stop {
                 jobs::stop(row.id()).map(|()| true)
             } else {
                 let reply = if row.field("kind") == "shell" {
@@ -82,7 +83,12 @@ pub(super) fn submit<'a>(
             };
             match result {
                 Ok(true) => {
-                    view.message = "Reply sent.".into();
+                    view.message = if stop {
+                        "Session stopped."
+                    } else {
+                        "Reply sent."
+                    }
+                    .into();
                     view.draft.replace_text("");
                 }
                 Ok(false) => return Ok(Submitted::Reply(row.id())),

@@ -15,17 +15,6 @@ const COMMAND_ENVIRONMENT: [&str; 5] = [
     "AWS_REGION",
     "AWS_DEFAULT_REGION",
 ];
-const WITHHELD_FROM_COMMANDS: [&str; 9] = [
-    "ANTHROPIC_API_KEY",
-    "CLAUDE_CODE_SESSION_ACCESS_TOKEN",
-    "AWS_BEARER_TOKEN_BEDROCK",
-    "ANTHROPIC_AWS_API_KEY",
-    "ANTHROPIC_IDENTITY_TOKEN",
-    "ANTHROPIC_IDENTITY_TOKEN_FILE",
-    "ANTHROPIC_FOUNDRY_API_KEY",
-    "ANTHROPIC_FOUNDRY_AUTH_TOKEN",
-    "OPENAI_API_KEY",
-];
 
 const REFRESH_TIMEOUT: Duration = Duration::from_secs(180);
 
@@ -42,9 +31,7 @@ impl AwsCredentialProvider {
         if !self.config.cwd.as_os_str().is_empty() {
             process.current_dir(&self.config.cwd);
         }
-        for key in WITHHELD_FROM_COMMANDS {
-            process.env_remove(key);
-        }
+        noa_code_core::withhold_provider_credentials(process.as_std_mut());
         for key in COMMAND_ENVIRONMENT {
             if let Some(value) = self.var(key) {
                 process.env(key, value);

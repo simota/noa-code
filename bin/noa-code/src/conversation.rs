@@ -75,6 +75,21 @@ impl Conversation<'_, '_> {
         println!("{}", session_recap(&self.runtime.agent, self.state).await);
     }
 
+    fn hook_start_input(&self, session_id: &str) -> serde_json::Value {
+        let mut input = session_start_input(
+            session_id,
+            &self.config.cwd,
+            &self.state.journal,
+            &self.runtime.permissions,
+            self.config,
+        );
+        if self.state.journal.path().is_none() {
+            input["transcript_path"] =
+                self.directories.start_input(&self.config.cwd)["transcript_path"].clone();
+        }
+        input
+    }
+
     fn effective_model(&self) -> String {
         model_switch_hooks::effective_model(
             self.model_controls.settings,
@@ -90,17 +105,8 @@ impl Conversation<'_, '_> {
         mut composer: Option<&mut tui::Composer>,
         terminal: &mut Terminal,
     ) -> io::Result<bool> {
-        let mut input = session_start_input(
-            self.directories.session_id().as_deref().unwrap_or_default(),
-            &self.config.cwd,
-            &self.state.journal,
-            &self.runtime.permissions,
-            self.config,
-        );
-        if self.state.journal.path().is_none() {
-            input["transcript_path"] =
-                self.directories.start_input(&self.config.cwd)["transcript_path"].clone();
-        }
+        let input =
+            self.hook_start_input(self.directories.session_id().as_deref().unwrap_or_default());
         let shell = sdk_hooks::MainShell {
             directories: self.directories.clone(),
             input,
@@ -140,15 +146,19 @@ impl Conversation<'_, '_> {
         Ok(respond)
     }
 
-    fn save_initial_managed(&mut self) -> io::Result<()> {
-        let id = self
-            .background
+    fn first_save_id(&self) -> Option<String> {
+        self.background
             .team_session_id()
-            .or_else(|| self.directories.session_id());
+            .or_else(|| self.directories.session_id())
+            .or_else(|| self.first_session_id.clone())
+    }
+
+    fn save_initial_managed(&mut self) -> io::Result<()> {
+        let id = self.first_save_id();
         self.state.save_managed(
             &managed_sessions::Store::from_environment()?,
             self.config,
-            id.as_deref().or(self.first_session_id.as_deref()),
+            id.as_deref(),
             false,
         )?;
         self.first_session_id.take();

@@ -14,6 +14,8 @@ use serde_json::{Value, json};
 
 use crate::{managed_sessions, settings};
 
+use crate::wall_clock::unix_seconds;
+
 mod delivery;
 mod held;
 mod idle_watch;
@@ -301,13 +303,6 @@ pub(crate) async fn wait_for_events(session: Option<&Session>) {
     } else {
         std::future::pending().await
     }
-}
-
-fn unix_seconds() -> u64 {
-    SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs()
 }
 
 fn unix_millis() -> u64 {

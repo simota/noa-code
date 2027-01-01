@@ -325,7 +325,7 @@ impl Report {
     }
 }
 
-fn resolve(cwd: &Path, path: &Path) -> PathBuf {
+pub(super) fn resolve(cwd: &Path, path: &Path) -> PathBuf {
     let mut resolved = PathBuf::new();
     for component in cwd.join(path).components() {
         match component {

@@ -37,7 +37,7 @@ pub(in crate::tui) fn activity() -> Option<(String, u64)> {
         })
 }
 
-pub(in crate::tui) fn elapsed(seconds: u64) -> String {
+pub(crate) fn elapsed(seconds: u64) -> String {
     match seconds {
         0..60 => format!("{seconds}s"),
         60..3600 => format!("{}m {:02}s", seconds / 60, seconds % 60),

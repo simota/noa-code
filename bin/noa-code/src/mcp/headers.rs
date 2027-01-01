@@ -13,7 +13,7 @@ use serde_json::Value;
 use tokio::io::AsyncReadExt;
 use tokio::process::Command;
 
-use super::{Declaration, Definition, RemoteKind, covered_remote_variable};
+use super::{Declaration, Definition, RemoteKind, withheld_from_remote_servers};
 use crate::settings;
 
 const MAX_OUTPUT: u64 = 65_536;
@@ -39,7 +39,7 @@ pub(super) fn credential_variable(name: &str) -> bool {
         return false;
     }
     let upper = name.to_ascii_uppercase();
-    covered_remote_variable(&upper)
+    withheld_from_remote_servers(&upper)
         || matches!(
             upper.as_str(),
             "IDENTITY_HEADER" | "AZURE_FEDERATED_TOKEN_FILE" | "AZURE_CLIENT_CERTIFICATE_PATH"
@@ -166,6 +166,7 @@ impl Helper {
 
     async fn execute(&self) -> io::Result<HeaderMap> {
         let mut command = Command::new("/bin/sh");
+        noa_code_core::withhold_provider_credentials(command.as_std_mut());
         command
             .args(["-c", &self.command])
             .current_dir(&self.cwd)
@@ -314,7 +315,7 @@ mod tests {
         assert_eq!(
             super::super::expand_environment(
                 "https://fixture.invalid/${MY_TOKEN}/${MY_OVERRIDE:-example}/${ANTHROPIC_API_KEY:-default}",
-                covered_remote_variable,
+                withheld_from_remote_servers,
                 true,
                 |name| (name == "MY_TOKEN").then(|| "fixture-value".into()),
                 |_| Ok(()),

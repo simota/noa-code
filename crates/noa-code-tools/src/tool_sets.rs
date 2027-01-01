@@ -7,10 +7,6 @@ use super::{
     ProtectedPaths, Read, Reader, edit,
 };
 
-pub fn read_tools() -> Vec<Box<dyn Tool>> {
-    read_tools_with_permissions(Arc::default(), |_| false)
-}
-
 pub fn read_tools_with_permissions(
     rules: Arc<PermissionRules>,
     approve: Approval,

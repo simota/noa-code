@@ -5,7 +5,7 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent, MouseEventKi
 
 use super::stroke::{Stroke, sequence_label};
 use super::{
-    AutocompleteKey, AutocompleteScope, CHORD_TIMEOUT, ChatKey, ConfirmKey, KeyContext,
+    AutocompleteKey, AutocompleteScope, CHORD_TIMEOUT, ChatKey, ConfirmKey, HistoryKey, KeyContext,
     Keybindings, ScrollKey, SelectKey, TabKey, TranscriptKey,
 };
 
@@ -103,6 +103,41 @@ impl ChatInput {
         self.bindings.help_dismiss_hint()
     }
 
+    pub(in crate::tui) fn history_hint(
+        &self,
+        action: HistoryKey,
+        default: KeyCode,
+    ) -> Option<String> {
+        self.bindings.action_hint(
+            self.bindings.history_search.keys(),
+            KeyContext::HistorySearch,
+            ChatKey::History(action),
+            default,
+        )
+    }
+
+    pub(in crate::tui) fn scroll_bottom_hint(&self) -> Option<String> {
+        let action = ChatKey::Scroll(ScrollKey::Bottom);
+        let default = Stroke(KeyCode::End, KeyModifiers::CONTROL);
+        if self
+            .bindings
+            .match_context(&[default], KeyContext::ChatAndScroll)
+            == ChatKey::Pass
+        {
+            return Some(default.label());
+        }
+        self.bindings
+            .scroll
+            .keys()
+            .filter(|sequence| {
+                self.bindings
+                    .match_context(sequence, KeyContext::ChatAndScroll)
+                    == action
+            })
+            .map(|sequence| sequence_label(sequence))
+            .min()
+    }
+
     pub(in crate::tui) fn tab_hint(&self, action: TabKey) -> Option<String> {
         let default = match action {
             TabKey::Previous => KeyCode::Left,
@@ -147,13 +182,7 @@ impl ChatInput {
             .transcript
             .iter()
             .filter(|(_, binding)| **binding == action)
-            .map(|(sequence, _)| {
-                sequence
-                    .iter()
-                    .map(|key| key.label())
-                    .collect::<Vec<_>>()
-                    .join(" ")
-            })
+            .map(|(sequence, _)| sequence_label(sequence))
             .collect();
         keys.sort();
         (!keys.is_empty()).then(|| keys.join(" / "))

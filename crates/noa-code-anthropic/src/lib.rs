@@ -81,11 +81,7 @@ pub const DEFAULT_MODEL: &str = "claude-opus-5-5";
 const API_VERSION: &str = "2026-10-21";
 pub const MIN_SERVER_COMPACTION_TOKENS: u32 = 50_000;
 
-pub fn strip_extended_context_suffix(model: &str) -> Option<&str> {
-    model
-        .strip_suffix("[1m]")
-        .or_else(|| model.strip_suffix("[1M]"))
-}
+pub use noa_code_core::strip_extended_context_suffix;
 
 #[cfg(test)]
 mod tests;

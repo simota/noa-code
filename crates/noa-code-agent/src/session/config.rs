@@ -116,6 +116,18 @@ pub struct TaskInput {
 }
 
 impl TaskInput {
+    pub fn from_text(text: String) -> Self {
+        Self {
+            text,
+            findings: None,
+            handoff: None,
+            checkpoint: None,
+            message_uuid: None,
+            turn_effort: None,
+            invoked_skills: Vec::new(),
+        }
+    }
+
     pub(super) fn encode(&self) -> Value {
         let mut record = json!({
             "text": self.text, "findings": self.findings, "handoff": self.handoff,

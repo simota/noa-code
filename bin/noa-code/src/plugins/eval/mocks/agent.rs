@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 use std::convert::Infallible;
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, File};
 use std::io::{BufRead, BufReader, ErrorKind};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -8,6 +8,8 @@ use std::time::Duration;
 
 use noa_code_core::file_lock::FileLock;
 use serde_json::{Value, json};
+
+use crate::plugins::eval::runner::report::write_report;
 
 use super::{
     Abort, CALLS, MAX_TEXT, children, io_error, optional_directory, optional_text, required_text,
@@ -255,14 +257,9 @@ impl Recording {
                 .join(".replay")
                 .join(&recording.server)
                 .join(&recording.filename);
-            fs::create_dir_all(path.parent().expect("mock recording directory"))
-                .map_err(io_error)?;
-            let file = OpenOptions::new()
-                .create_new(true)
-                .write(true)
-                .open(&path)
-                .map_err(io_error)?;
-            serde_json::to_writer_pretty(file, &recording.answer).map_err(io_error)?;
+            let answer = serde_json::to_string_pretty(&recording.answer)
+                .map_err(|error| error.to_string())?;
+            write_report(&path, &answer)?;
             adoption.push_str(&format!(
                 "Copy {} to {}\n",
                 relative.display(),
@@ -270,15 +267,7 @@ impl Recording {
             ));
         }
         if !adoption.is_empty() {
-            std::io::Write::write_all(
-                &mut OpenOptions::new()
-                    .create_new(true)
-                    .write(true)
-                    .open(root.join("ADOPT.txt"))
-                    .map_err(io_error)?,
-                adoption.as_bytes(),
-            )
-            .map_err(io_error)?;
+            write_report(&root.join("ADOPT.txt"), &adoption)?;
         }
         Ok(())
     }

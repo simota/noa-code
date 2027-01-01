@@ -199,7 +199,7 @@ impl Inventory {
             Vec::new()
         };
         let mut background = Vec::new();
-        for directory in targets(&state.join("background-sessions"))? {
+        for directory in targets(&crate::background_sessions::jobs_directory(&state))? {
             if !directory.metadata.is_dir() {
                 continue;
             }
@@ -955,10 +955,7 @@ fn select_project(inventory: &Inventory, input: &mut impl BufRead) -> io::Result
 
 fn confirm(prompt: &str, input: &mut impl BufRead) -> io::Result<bool> {
     let choice = answer(&format!("{prompt} [y/N]"), input)?;
-    Ok(matches!(
-        choice.trim().to_ascii_lowercase().as_str(),
-        "y" | "yes"
-    ))
+    Ok(crate::tui::typed_yes(&choice))
 }
 
 fn answer(prompt: &str, input: &mut impl BufRead) -> io::Result<String> {

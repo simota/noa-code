@@ -4,7 +4,7 @@ use noa_code_tools::mcp;
 use serde_json::{Value, json};
 
 use super::server_names::split_server_reference;
-use super::{Connections, TOOL_CONNECTION_WAIT};
+use super::{ConnectionPolicy, Connections, ServerEntry, TOOL_CONNECTION_WAIT};
 
 pub(crate) struct ResolvedPrompt {
     source: PromptSource,
@@ -46,7 +46,10 @@ impl Connections {
         self.map_prompt_commands(|name, _| name)
     }
 
-    pub(crate) fn skill_commands(&self) -> Vec<(String, String)> {
+    fn collect_entries<T>(
+        &self,
+        map: impl Fn(&str, &ServerEntry, &ConnectionPolicy) -> Vec<T>,
+    ) -> Vec<T> {
         let Some(policy) = &self.policy else {
             return Vec::new();
         };
@@ -55,19 +58,24 @@ impl Connections {
             .expect("MCP servers")
             .entries
             .iter()
-            .flat_map(|(name, server)| {
-                server
-                    .skills()
-                    .into_iter()
-                    .filter(|skill| skill.user_invocable())
-                    .filter_map(move |skill| {
-                        let name = format!("{name}:{}", skill.name);
-                        skill
-                            .permitted(&policy.rules, &name, "")
-                            .then_some((name, skill.description))
-                    })
-            })
+            .flat_map(|(name, server)| map(name, server, policy))
             .collect()
+    }
+
+    pub(crate) fn skill_commands(&self) -> Vec<(String, String)> {
+        self.collect_entries(|name, server, policy| {
+            server
+                .skills()
+                .into_iter()
+                .filter(|skill| skill.user_invocable())
+                .filter_map(|skill| {
+                    let name = format!("{name}:{}", skill.name);
+                    skill
+                        .permitted(&policy.rules, &name, "")
+                        .then_some((name, skill.description))
+                })
+                .collect()
+        })
     }
 
     pub(crate) fn prompt_command_descriptions(&self) -> Vec<(String, String)> {
@@ -82,42 +90,30 @@ impl Connections {
     }
 
     fn map_prompt_commands<T>(&self, map: impl Fn(String, &mcp::Prompt) -> T) -> Vec<T> {
-        let Some(policy) = &self.policy else {
-            return Vec::new();
-        };
-        self.inventory
-            .read()
-            .expect("MCP servers")
-            .entries
-            .iter()
-            .flat_map(|(name, server)| {
-                let name = server.definition.label(name);
-                let map = &map;
-                server
-                    .prompts(policy)
-                    .into_iter()
-                    .map(move |prompt| map(format!("{name}:{}", prompt.name), &prompt))
-            })
-            .collect()
+        self.collect_entries(|name, server, policy| {
+            let name = server.definition.label(name);
+            server
+                .prompts(policy)
+                .iter()
+                .map(|prompt| map(format!("{name}:{}", prompt.name), prompt))
+                .collect()
+        })
     }
 
     pub(crate) fn sdk_prompt_commands(&self) -> Vec<Value> {
-        let Some(policy) = &self.policy else {
-            return Vec::new();
-        };
-        self.inventory
-            .read()
-            .expect("MCP servers")
-            .entries
-            .iter()
-            .flat_map(|(server, entry)| {
-                entry.prompts(policy).into_iter().map(move |prompt| {
-                let name = format!("mcp__{server}__{}", prompt.name);
-                json!({"name":name,"description":prompt.description.as_deref().unwrap_or_default(),
-                    "argumentHint":prompt.argument_hint()})
-            })
-            })
-            .collect()
+        self.collect_entries(|name, server, policy| {
+            server
+                .prompts(policy)
+                .iter()
+                .map(|prompt| {
+                    json!({
+                        "name": format!("mcp__{name}__{}", prompt.name),
+                        "description": prompt.description.as_deref().unwrap_or_default(),
+                        "argumentHint": prompt.argument_hint(),
+                    })
+                })
+                .collect()
+        })
     }
 
     pub(crate) fn inventory_changed(&self) -> tokio::sync::futures::OwnedNotified {

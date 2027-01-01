@@ -253,6 +253,36 @@ fn plugin_eval_keeps_judge_evidence_when_the_cost_ceiling_stops_voting() {
             .contains("Cost ceiling")
     );
     assert_eq!(server.requests().len(), 2);
+
+    let limited = FakeAnthropic::serving(vec![
+        reply("done", "end_turn"),
+        reply_with_usage(
+            "PASS",
+            "end_turn",
+            json!({"input_tokens": 2000, "output_tokens": 100}),
+        ),
+    ]);
+    let summary = noa_code_command(Some(&limited), None)
+        .current_dir(&workspace.0)
+        .args([
+            "plugin",
+            "eval",
+            ".",
+            "--trust-plugin",
+            "--ablation",
+            "none",
+            "--max-cost-usd",
+            "0.00000001",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        text(&summary)
+            .0
+            .contains("Evaluation stopped at the cost ceiling."),
+        "{:?}",
+        text(&summary)
+    );
 }
 
 #[test]

@@ -52,7 +52,20 @@ impl Editor {
 
     pub(in crate::tui) fn displayed_line(&self, width: usize) -> (String, usize) {
         let (text, cursor) = self.displayed();
-        let layout = Self::layout_text(&text, cursor, width);
+        Self::line_at(&text, cursor, width)
+    }
+
+    pub(in crate::tui) fn displayed_as_one_line(&self, width: usize) -> (String, usize) {
+        let (text, cursor) = self.displayed();
+        let text: Vec<char> = text
+            .iter()
+            .map(|&ch| if ch == '\n' { ' ' } else { ch })
+            .collect();
+        Self::line_at(&text, cursor, width)
+    }
+
+    fn line_at(text: &[char], cursor: usize, width: usize) -> (String, usize) {
+        let layout = Self::layout_text(text, cursor, width);
         (
             text[layout.rows[layout.cursor_row].clone()]
                 .iter()

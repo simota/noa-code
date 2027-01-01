@@ -8,13 +8,6 @@ use serde_json::{Value, json};
 
 pub(crate) const NAME: &str = "SendUserMessage";
 
-pub(crate) fn enabled(value: &str) -> bool {
-    matches!(
-        value.trim().to_ascii_lowercase().as_str(),
-        "1" | "true" | "yes" | "on"
-    )
-}
-
 pub(crate) struct SendUserMessage {
     pub rules: Arc<PermissionRules>,
     pub approve: Approval,

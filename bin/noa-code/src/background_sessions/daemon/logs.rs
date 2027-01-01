@@ -4,7 +4,8 @@ use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 use std::{fs, io};
 
-use super::{O_NONBLOCK, POLL};
+use super::POLL;
+use crate::pty::O_NONBLOCK;
 
 pub(super) fn open_log(path: &Path, append: bool) -> io::Result<File> {
     let open = || -> io::Result<File> {

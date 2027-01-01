@@ -163,12 +163,10 @@ pub(super) fn load(
         } else {
             let mut children = children(&dir)?;
             children.retain(|entry| {
-                !matches!(
-                    entry.file_name().and_then(|name| name.to_str()),
-                    Some("results" | "mocks" | "graders")
-                ) && entry
-                    .symlink_metadata()
-                    .is_ok_and(|metadata| metadata.is_dir())
+                !has_name_in(entry, &CASE_DIRECTORIES)
+                    && entry
+                        .symlink_metadata()
+                        .is_ok_and(|metadata| metadata.is_dir())
             });
             dirs.extend(children.into_iter().rev());
         }
@@ -364,21 +362,28 @@ fn load_case(
     }))
 }
 
+const CASE_DIRECTORIES: [&str; 3] = ["graders", "mocks", "results"];
+const CASE_FILES: [&str; 2] = ["prompt.md", "case.yaml"];
+
+pub(super) fn case_entries() -> impl Iterator<Item = &'static str> {
+    CASE_FILES.into_iter().chain(CASE_DIRECTORIES)
+}
+
+fn has_name_in(path: &Path, names: &[&str]) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| names.contains(&name))
+}
+
 pub(super) fn eval_material(path: &Path, eval_dir: &Path) -> bool {
     if !path.starts_with(eval_dir) {
         return false;
     }
-    path.join("case.yaml").is_file()
-        || path.join("prompt.md").is_file()
+    CASE_FILES.iter().any(|name| path.join(name).is_file())
         || path
             .ancestors()
             .take_while(|parent| *parent != eval_dir && parent.starts_with(eval_dir))
-            .any(|parent| {
-                matches!(
-                    parent.file_name().and_then(|name| name.to_str()),
-                    Some("graders" | "mocks" | "results")
-                )
-            })
+            .any(|parent| has_name_in(parent, &CASE_DIRECTORIES))
 }
 
 fn select_plugins(
@@ -513,7 +518,7 @@ impl Grader {
                     .map(|value| value.as_bool().ok_or("exists must be boolean"))
                     .transpose()?
                     .unwrap_or(true);
-                let pattern = FileGlob::new(&path)?;
+                let pattern = FileGlob::new(inside_workspace(&path)?)?;
                 let config = json!({"path":path,"exists":expected});
                 (
                     GraderKind::FileExists {
@@ -525,11 +530,8 @@ impl Grader {
                 )
             }
             "llm" => {
-                let criteria = rubric
-                    .map(str::to_owned)
-                    .or(text(fields, "criteria")?)
-                    .filter(|criteria| !criteria.trim().is_empty())
-                    .ok_or("llm grader requires criteria")?;
+                let criteria =
+                    grading_criteria(rubric, fields)?.ok_or("llm grader requires criteria")?;
                 let target = Target::load(fields.get("focus"))?;
                 let config = json!({"criteria":criteria,"focus":target.config()});
                 (GraderKind::Llm { criteria, target }, config)
@@ -541,12 +543,8 @@ impl Grader {
                     let rows: Vec<_> = rows.iter().map(Value::to_string).collect();
                     transcript::excerpt(rows.iter().map(String::as_str))
                 });
-                let criteria = rubric
-                    .filter(|rubric| !rubric.trim().is_empty())
-                    .map(str::to_owned)
-                    .or(text(fields, "criteria")?)
-                    .filter(|criteria| !criteria.trim().is_empty())
-                    .ok_or("baseline grader requires criteria")?;
+                let criteria =
+                    grading_criteria(rubric, fields)?.ok_or("baseline grader requires criteria")?;
                 let config = json!({"baseline_file":path,"criteria":criteria});
                 (
                     GraderKind::Baseline {
@@ -634,22 +632,11 @@ impl Target {
             Some(Value::String(text)) if text == "files" => Ok(Self::Files),
             Some(Value::String(text)) if text == "mock_calls" => Ok(Self::MockCalls),
             Some(object) if object["source"] == "file" => {
-                let path = PathBuf::from(
-                    object["path"]
-                        .as_str()
-                        .ok_or("A file target requires a path")?,
-                );
-                if path.as_os_str().is_empty()
-                    || path.components().any(|part| {
-                        !matches!(
-                            part,
-                            std::path::Component::CurDir | std::path::Component::Normal(_)
-                        )
-                    })
-                {
-                    return Err("Grader file paths must be relative to the run workspace".into());
-                }
-                Ok(Self::File(path))
+                let path = object["path"]
+                    .as_str()
+                    .ok_or("A file target requires a path")?;
+                inside_workspace(path)?;
+                Ok(Self::File(PathBuf::from(path)))
             }
             _ => Err("Unsupported grader target".into()),
         }
@@ -688,6 +675,7 @@ impl Tool {
 }
 
 pub(super) fn markdown(text: &str) -> Result<(Map<String, Value>, &str), String> {
+    let text = text.trim_start_matches('\u{feff}');
     if let Some((header, body)) = frontmatter(text) {
         Ok((
             structured_mapping(header).ok_or("Invalid YAML frontmatter")?,
@@ -698,6 +686,34 @@ pub(super) fn markdown(text: &str) -> Result<(Map<String, Value>, &str), String>
     } else {
         Ok((Map::new(), text))
     }
+}
+
+fn grading_criteria(
+    rubric: Option<&str>,
+    fields: &Map<String, Value>,
+) -> Result<Option<String>, String> {
+    let field = text(fields, "criteria")?;
+    Ok(rubric
+        .map(str::to_owned)
+        .into_iter()
+        .chain(field)
+        .find(|criteria| !criteria.trim().is_empty()))
+}
+
+fn inside_workspace(path: &str) -> Result<&str, String> {
+    use std::path::Component;
+    let mut relative = path;
+    while let Some(rest) = relative.strip_prefix("./") {
+        relative = rest.trim_start_matches('/');
+    }
+    if relative.is_empty()
+        || Path::new(relative)
+            .components()
+            .any(|part| !matches!(part, Component::CurDir | Component::Normal(_)))
+    {
+        return Err("Grader file paths must be relative to the run workspace".into());
+    }
+    Ok(relative)
 }
 
 fn text(fields: &Map<String, Value>, key: &str) -> Result<Option<String>, String> {
@@ -872,4 +888,43 @@ fn utf16_as_scalars(text: &str) -> Cow<'_, str> {
         char::from_u32(scalar).expect("mapped UTF-16 code unit")
     });
     Cow::Owned(scalars.collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_empty_rubric_falls_back_to_the_criteria_field() {
+        let fields = json!({"criteria":"Check the answer."});
+        let fields = fields.as_object().unwrap();
+        for (rubric, expected) in [
+            (None, "Check the answer."),
+            (Some("\n"), "Check the answer."),
+            (Some("Body"), "Body"),
+        ] {
+            assert_eq!(
+                grading_criteria(rubric, fields).unwrap().as_deref(),
+                Some(expected)
+            );
+        }
+        assert_eq!(grading_criteria(Some(" "), &Map::new()).unwrap(), None);
+    }
+
+    #[test]
+    fn grader_paths_drop_a_leading_dot_and_stay_in_the_workspace() {
+        for path in ["report.txt", "./report.txt", "././report.txt"] {
+            assert_eq!(inside_workspace(path).unwrap(), "report.txt");
+        }
+        for path in ["", "./", "../report.txt", "/report.txt", "a/../../b"] {
+            assert!(inside_workspace(path).is_err(), "{path}");
+        }
+    }
+
+    #[test]
+    fn an_unclosed_header_is_reported_after_a_byte_order_mark() {
+        for mark in ["", "\u{feff}"] {
+            assert!(markdown(&format!("{mark}---\nmax_turns: 3\nDo it")).is_err());
+        }
+    }
 }

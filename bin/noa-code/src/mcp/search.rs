@@ -37,16 +37,10 @@ impl Mode {
             return Self::Eager;
         }
         let model = settings.request_model(provider, model, settings.permissions.planning());
-        let disable_betas = matches!(
-            settings
-                .model_environment("CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS")
-                .as_deref(),
-            Some("1" | "true")
-        );
         Self::from_config(
             &model,
             settings.model_environment("ENABLE_TOOL_SEARCH").as_deref(),
-            disable_betas,
+            settings.experimental_betas_disabled(),
             settings.model_context_window(&model),
         )
     }
@@ -77,25 +71,12 @@ impl Mode {
 }
 
 fn supports_search(model: &str) -> bool {
-    let model = noa_code_anthropic::strip_extended_context_suffix(model).unwrap_or(model);
-    let mut parts = model.split('-');
-    if parts.next() != Some("claude") {
-        return false;
-    }
-    let minimum = match parts.next() {
-        Some("haiku") => (4, 5),
-        Some("opus" | "sonnet") => (4, 0),
-        Some("fable") => (5, 0),
-        _ => return false,
-    };
-    let Some(major) = parts.next().and_then(|major| major.parse::<u16>().ok()) else {
-        return false;
-    };
-    let minor = parts
-        .next()
-        .and_then(|minor| minor.parse::<u16>().ok())
-        .unwrap_or(0);
-    (major, minor) >= minimum
+    noa_code_core::claude_model_release(model).is_some_and(|(family, release)| match family {
+        "haiku" => release >= (4, 5),
+        "opus" | "sonnet" => release >= (4, 0),
+        "fable" => release >= (5, 0),
+        _ => false,
+    })
 }
 
 #[derive(Default)]

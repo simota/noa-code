@@ -485,11 +485,7 @@ impl Runtime {
         .bounded(TOOL_RESULT_MAX_CHARS);
         terminal.emit_background_events();
         let status = if result.is_error { "error" } else { "ok" };
-        let content = result
-            .content
-            .replace('&', "&amp;")
-            .replace('<', "&lt;")
-            .replace('>', "&gt;");
+        let content = noa_code_core::markup::escape_text(&result.content);
         prompt.as_mut().expect("forked skill task").push(Block::Text(format!(
             "{} name=\"{}\" status=\"{status}\">\nThe requested forked skill was invoked by the harness. Use this result to answer the user. If still running, its completion will be delivered separately.\n<result>{content}</result>\n</forked_skill_result>",
             tui::FORKED_SKILL_RESULT, skill.name,

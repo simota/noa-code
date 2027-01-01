@@ -2,7 +2,7 @@ use std::io::{self, IsTerminal};
 
 use noa_code_tools::ApprovalRequest;
 
-use crate::approval_dialog::{approve_action, approve_action_tui};
+use crate::approval_dialog::approver;
 use crate::conversation::Conversation;
 use crate::providers::Backend;
 use crate::runtime::Terminal;
@@ -95,11 +95,7 @@ impl Conversation<'_, '_> {
             self.plugin_reload
                 .offer_doctor_repairs(rich, &self.runtime.permissions);
             if io::stdin().is_terminal() && io::stderr().is_terminal() {
-                let approve = if rich {
-                    approve_action_tui
-                } else {
-                    approve_action
-                };
+                let approve = approver(rich);
                 for recommendation in report.recommendations {
                     if self.can_fix_usage(recommendation)
                         && approve(ApprovalRequest::Tool {
@@ -157,11 +153,7 @@ impl Conversation<'_, '_> {
             |recommendation| self.can_fix_usage(recommendation),
         )
         .await?;
-        let approve = if rich {
-            approve_action_tui
-        } else {
-            approve_action
-        };
+        let approve = approver(rich);
         for recommendation in fixes {
             if matches!(recommendation, doctor::Recommendation::Effort)
                 || approve(ApprovalRequest::Tool {

@@ -52,10 +52,7 @@ impl InputMode {
         } else {
             io::stdout().is_terminal()
         };
-        if output_is_terminal
-            && io::stdin().is_terminal()
-            && !std::env::var_os("TERM").is_some_and(|term| term == "dumb")
-        {
+        if output_is_terminal && io::stdin().is_terminal() && !crate::tui::text::dumb_terminal() {
             self.keyboard = Some(stderr);
             execute!(
                 prompt_output(stderr),

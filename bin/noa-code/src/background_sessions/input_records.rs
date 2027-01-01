@@ -8,7 +8,10 @@ use noa_code_core::file_lock::held_exclusively;
 use serde_json::{Map, Value, json};
 
 use super::transcripts::lookup;
-use super::{ACTIVE_SUBAGENTS, MAIN_AGENT, PEER_REVIEW_DISPLAYED, POLL, new_file};
+use super::{
+    ACTIVE_SUBAGENTS, MAIN_AGENT, PEER_REVIEW_DISPLAYED, POLL, create_marker, new_file,
+    remove_marker,
+};
 use crate::{managed_sessions, settings};
 
 pub(crate) struct PendingApproval(PathBuf);
@@ -166,13 +169,9 @@ pub(crate) fn record_main_agent(input: Option<&Path>, name: Option<&str>) -> io:
 
 pub(crate) fn record_subagent_activity(run: &Path, active: bool) -> io::Result<()> {
     let path = run.join(ACTIVE_SUBAGENTS);
-    let (result, unchanged) = if active {
-        (new_file(&path).map(drop), io::ErrorKind::AlreadyExists)
+    if active {
+        create_marker(&path)
     } else {
-        (fs::remove_file(&path), io::ErrorKind::NotFound)
-    };
-    match result {
-        Err(error) if error.kind() == unchanged => Ok(()),
-        result => result,
+        remove_marker(&path)
     }
 }

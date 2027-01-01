@@ -230,7 +230,7 @@ impl Runner<'_> {
                 env: &[],
                 mocks: None,
                 real_plugins: &[],
-                denied_mcp_tools: &[],
+                denied_rules: &[],
                 history: None,
                 deny_fixture_writes: &[],
                 trace_path: None,

@@ -1,6 +1,5 @@
 use std::io::{self, Read};
 use std::path::PathBuf;
-use std::time::SystemTime;
 
 use noa_code_agent::ScheduledRun;
 use serde_json::json;
@@ -117,10 +116,7 @@ pub fn usage_run(
         id: random_session_id()?.into(),
         prompt: prompt.to_owned(),
         cadence,
-        unix_seconds: SystemTime::now()
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs(),
+        unix_seconds: crate::wall_clock::unix_seconds(),
     }))
 }
 

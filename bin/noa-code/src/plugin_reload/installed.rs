@@ -44,9 +44,7 @@ impl PluginReload<'_> {
                 match self.store().favorites() {
                     Ok(favorites) => favorites,
                     Err(error) => {
-                        failure.get_or_insert_with(|| {
-                            tui::safe_text(&error).replace(['\n', '\t'], " ")
-                        });
+                        failure.get_or_insert_with(|| tui::safe_line(&error));
                         Default::default()
                     }
                 }
@@ -179,7 +177,7 @@ impl PluginReload<'_> {
                 };
                 match edit {
                     Ok(updated) => *changed |= updated,
-                    Err(error) => failure = Some(tui::safe_text(&error).replace(['\n', '\t'], " ")),
+                    Err(error) => failure = Some(tui::safe_line(&error)),
                 }
                 continue;
             }
@@ -249,7 +247,7 @@ impl PluginReload<'_> {
             };
             match edit {
                 Ok(updated) => *changed |= updated,
-                Err(error) => failure = Some(tui::safe_text(&error).replace(['\n', '\t'], " ")),
+                Err(error) => failure = Some(tui::safe_line(&error)),
             }
         }
     }

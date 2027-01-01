@@ -14,15 +14,9 @@ use serde_json::{Value, json};
 
 use super::{SavedTask, Storage, Store, TaskFile, delivered_id};
 use crate::managed_sessions::parse_session_id;
+use crate::workspace_move::{FD_CLOEXEC, set_descriptor_flags};
 
 const MAX_BYTES: u64 = 4 * 1024 * 1024;
-const F_SETFD: i32 = 2;
-const FD_CLOEXEC: i32 = 1;
-
-unsafe extern "C" {
-    fn fcntl(fd: i32, command: i32, ...) -> i32;
-    fn geteuid() -> u32;
-}
 
 pub(crate) enum Carried {
     Follow(SavedTask),
@@ -123,7 +117,7 @@ pub(crate) fn attach_handoff(command: &mut Command, records: &[Value]) -> io::Re
     file.seek(SeekFrom::Start(0))?;
     command.arg(format!("--mcp-task-handoff={}", file.as_raw_fd()));
     unsafe {
-        command.pre_exec(move || descriptor_flags(file.as_raw_fd(), 0));
+        command.pre_exec(move || set_descriptor_flags(file.as_raw_fd(), 0));
     }
     Ok(())
 }
@@ -135,12 +129,12 @@ pub(crate) fn receive_handoff(fd: i32) -> io::Result<Vec<Carried>> {
             "Invalid MCP task descriptor",
         ));
     }
-    descriptor_flags(fd, FD_CLOEXEC)?;
+    set_descriptor_flags(fd, FD_CLOEXEC)?;
     let file = unsafe { File::from_raw_fd(fd) };
     let metadata = file.metadata()?;
     if !metadata.is_file()
         || metadata.nlink() != 0
-        || metadata.uid() != unsafe { geteuid() }
+        || metadata.uid() != noa_code_core::effective_uid()
         || metadata.permissions().mode() & 0o077 != 0
         || metadata.len() > MAX_BYTES
     {
@@ -164,13 +158,6 @@ pub(crate) fn receive_handoff(fd: i32) -> io::Result<Vec<Carried>> {
         }
     }
     Ok(carried)
-}
-
-fn descriptor_flags(fd: i32, flags: i32) -> io::Result<()> {
-    if unsafe { fcntl(fd, F_SETFD, flags) } == -1 {
-        return Err(io::Error::last_os_error());
-    }
-    Ok(())
 }
 
 #[cfg(test)]

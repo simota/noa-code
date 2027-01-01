@@ -201,28 +201,26 @@ fn stage_root_skill_assets(
         root.join(eval_directory(Some(root), None)?),
     ]);
     for source in cases::children(root)? {
-        if matches!(
-            source.file_name().and_then(|name| name.to_str()),
-            Some(
-                ROOT_MANIFEST
-                    | "settings.json"
-                    | "settings.local.json"
-                    | "prompt.md"
-                    | "case.yaml"
-                    | "graders"
-                    | "mocks"
-                    | "results"
-                    | "skills"
-                    | "agents"
-                    | "commands"
-                    | "hooks"
-                    | "bin"
-                    | "monitors"
-                    | "output-styles"
-                    | "themes"
-                    | "workflows"
+        let name = source.file_name().and_then(|name| name.to_str());
+        if name.is_some_and(|name| cases::case_entries().any(|entry| entry == name))
+            || matches!(
+                name,
+                Some(
+                    ROOT_MANIFEST
+                        | "settings.json"
+                        | "settings.local.json"
+                        | "skills"
+                        | "agents"
+                        | "commands"
+                        | "hooks"
+                        | "bin"
+                        | "monitors"
+                        | "output-styles"
+                        | "themes"
+                        | "workflows"
+                )
             )
-        ) {
+        {
             continue;
         }
         snapshot_component(root, &source, &inputs, snapshot, total, true)?;

@@ -68,7 +68,7 @@ pub(crate) struct Worktree {
     original_branch: Option<String>,
 }
 
-const BRANCH_QUERY: &[&str] = &["symbolic-ref", "--quiet", "--short", "HEAD"];
+pub(super) const BRANCH_QUERY: &[&str] = &["symbolic-ref", "--quiet", "--short", "HEAD"];
 
 impl Worktree {
     pub(crate) async fn from_launch(root: PathBuf, origin: PathBuf) -> Self {
@@ -297,7 +297,7 @@ impl Live {
         let cost = StatusCost::new(
             &metadata.pricing,
             &metadata.provider,
-            &state.journal.recorded_usage(),
+            &state.journal.context().recorded_usage,
         );
         let inner = Arc::new(Mutex::new(LiveInput {
             value: metadata.build_input(cwd, state, usage.as_ref(), worktree, &cost),
@@ -326,8 +326,12 @@ impl Live {
     pub(super) fn input(&self, directories: &DirectorySettings) -> Value {
         let live = self.inner.lock().expect("working status line");
         let mut value = live.value.clone();
-        set_lines(
-            &mut value["cost"],
+        let mut cost = live.cost.clone();
+        for usage in self.usage_recorder.recorded_usage() {
+            cost.record(&live.pricing, &live.provider, &usage);
+        }
+        value["cost"] = cost_fields(
+            &cost,
             *live.line_changes.lock().expect("session line changes"),
         );
         if let Some(id) = directories.last_user_prompt_id() {
@@ -356,7 +360,6 @@ impl Live {
             pricing,
             provider,
             cost,
-            value,
             pending,
             recorded_usage,
             ..
@@ -365,7 +368,6 @@ impl Live {
         if *usage != RecordedUsage::default() {
             recorded_usage.push(usage.clone());
         }
-        value["cost"] = cost.value();
         *pending = Some(usage.clone());
     }
 
@@ -639,7 +641,12 @@ impl Frame<'_> {
             Err(oneshot::error::TryRecvError::Closed) => String::new(),
         };
         runner.pending = None;
-        let lines = text.lines().take(20).map(str::to_owned).collect();
+        let lines = text
+            .lines()
+            .filter(|line| !super::safe_line(line).trim().is_empty())
+            .take(20)
+            .map(str::to_owned)
+            .collect();
         let changed = lines != runner.lines;
         runner.lines = lines;
         redraw || changed
@@ -654,7 +661,6 @@ impl Frame<'_> {
         runner
             .lines
             .iter()
-            .take(limit)
             .filter_map(|line| {
                 StatusText::new(
                     line,
@@ -665,6 +671,7 @@ impl Frame<'_> {
                         != Some(std::ffi::OsStr::new("0")),
                 )
             })
+            .take(limit)
             .collect()
     }
 }
@@ -920,6 +927,11 @@ mod tests {
         let report = status.usage_report();
         assert_eq!(report.usage, [usage.clone(), usage, background_usage]);
         assert!(report.report("usage").contains("16020 input, 2003 output"));
+        let live = status.input(&directories);
+        assert_eq!(live["cost"]["requests"], 3);
+        assert_eq!(live["cost"]["total_input_tokens"], 20_020);
+        assert_eq!(live["cost"]["total_output_tokens"], 2_003);
+        assert_eq!(live["cost"]["total_lines_added"], 2);
     }
 
     #[test]
@@ -955,6 +967,27 @@ mod tests {
             Some(json!({"seven_day": {"used_percentage": 38.0, "resets_at": 200}}))
         );
         assert_eq!(rate_limit_fields(limits, 200), None);
+    }
+
+    #[test]
+    fn blank_status_lines_do_not_use_up_the_row_limit() {
+        let runner = RefCell::new(Runner {
+            lines: vec![String::new(), " ".into(), "main".into()],
+            ..Runner::default()
+        });
+        let command = Frame {
+            runner: &runner,
+            directories: &DirectorySettings::default(),
+            cwd: Path::new("/"),
+            input: Value::Null,
+            permission_mode: "workspace-write",
+            native_worktree: None,
+            timer: None,
+            rate_limits: None,
+        };
+        let rows = command.rows(40, 1);
+        assert_eq!(rows.len(), 1);
+        assert!(rows[0].0.contains("main"));
     }
 
     #[test]

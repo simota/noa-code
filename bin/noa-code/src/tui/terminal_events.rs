@@ -62,7 +62,7 @@ impl SessionFocus {
     }
 
     pub(super) fn reports_focused(&self) -> bool {
-        FOCUS_REPORTED.load(Ordering::Acquire) && self.focused()
+        terminal_reports_focus()
     }
 }
 
@@ -385,7 +385,7 @@ pub(super) fn can_query_background() -> bool {
     io::stdin().is_terminal()
         && io::stderr().is_terminal()
         && super::colors_enabled()
-        && std::env::var_os("TERM").as_deref() != Some(std::ffi::OsStr::new("dumb"))
+        && !crate::tui::text::dumb_terminal()
 }
 
 pub(super) fn track_background(enabled: bool) {

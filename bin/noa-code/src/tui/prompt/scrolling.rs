@@ -1,4 +1,5 @@
 use super::{Prompt, PromptDisplay};
+use crate::tui::keybindings::ScrollKey;
 use crate::tui::mentions::EditorWorkspace;
 use crate::tui::{diff_panel, file_preview, keybindings, mouse, transcript};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
@@ -84,15 +85,20 @@ impl Prompt {
                 .toggle_all_disclosures();
             return true;
         }
-        let page = self.output_height.div_ceil(2).max(1) as isize;
         let action = match (key.code, key.modifiers) {
-            (KeyCode::PageUp, KeyModifiers::NONE) => ScrollAction::Move(-page),
-            (KeyCode::PageDown, KeyModifiers::NONE) => ScrollAction::Move(page),
+            (KeyCode::PageUp, KeyModifiers::NONE) => return self.move_half_page(-1),
+            (KeyCode::PageDown, KeyModifiers::NONE) => return self.move_half_page(1),
             (KeyCode::Home, KeyModifiers::CONTROL) => ScrollAction::Start,
             (KeyCode::End, KeyModifiers::CONTROL) => ScrollAction::End,
             _ => return false,
         };
         self.move_output(action)
+    }
+
+    fn move_half_page(&mut self, delta: isize) -> bool {
+        ScrollKey::HalfPage(delta)
+            .movement(self.output_height)
+            .is_some_and(|action| self.move_output(action))
     }
 
     pub(in crate::tui) fn selection_key(&mut self, key: KeyEvent) -> io::Result<bool> {

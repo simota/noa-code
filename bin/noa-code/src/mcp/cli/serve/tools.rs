@@ -108,12 +108,7 @@ impl Workspace {
                 settings.model_environment("ENABLE_TOOL_SEARCH").as_deref(),
                 Some("false" | "0")
             )
-            && !matches!(
-                settings
-                    .model_environment("CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS")
-                    .as_deref(),
-                Some("1" | "true")
-            );
+            && !settings.experimental_betas_disabled();
         let schedules = workspace_tools_allowed.then(|| {
             let scheduler = Scheduler::default();
             scheduler.configure(settings.schedules_enabled(), false, false, Vec::new());

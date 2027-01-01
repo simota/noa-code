@@ -4,7 +4,7 @@ use crossterm::style::Color;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 use super::render::{self, Cell, Style};
-use super::{command_output, screen_reader, text, theme};
+use super::{command_output, screen_reader, text};
 
 const MAX_LABEL_WIDTH: usize = 32;
 const MAX_HEADING_WIDTH: usize = 60;
@@ -13,7 +13,7 @@ pub(crate) fn print_report(title: Option<&str>, body: &str) -> io::Result<()> {
     let stdout = io::stdout();
     let mut out = stdout.lock();
     if !stdout.is_terminal() || screen_reader::enabled() {
-        if let Some(title) = title.filter(|title| body.lines().next() != Some(*title)) {
+        if let Some(title) = new_title(title, body) {
             writeln!(out, "{title}")?;
         }
         return writeln!(out, "{}", text::safe_text(body));
@@ -31,6 +31,10 @@ pub(crate) fn print_report(title: Option<&str>, body: &str) -> io::Result<()> {
     out.flush()
 }
 
+pub(super) fn new_title<'a>(title: Option<&'a str>, body: &str) -> Option<&'a str> {
+    title.filter(|title| body.lines().next() != Some(*title))
+}
+
 pub(crate) fn eprint_wrapped(message: &str) {
     if command_output::is_capturing() {
         eprintln!("{message}");
@@ -43,7 +47,7 @@ pub(crate) fn eprint_wrapped(message: &str) {
 
 pub(super) fn report_rows(title: Option<&str>, body: &str, width: usize) -> Vec<Vec<Cell>> {
     let heading = Style {
-        color: Some(theme::color(Color::Cyan)),
+        color: Some(Color::Cyan),
         bold: true,
         ..Style::PLAIN
     };

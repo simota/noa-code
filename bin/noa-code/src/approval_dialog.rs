@@ -3,7 +3,7 @@ use std::path::Path;
 
 use crossterm::style::Color;
 use noa_code_noa::{AgentState, Reporter};
-use noa_code_tools::{ApprovalCountdown, ApprovalRequest};
+use noa_code_tools::{Approval, ApprovalCountdown, ApprovalRequest};
 use serde_json::Value;
 
 use crate::plugin_reload::plugin_menu;
@@ -11,6 +11,14 @@ use crate::{mcp, tui};
 
 #[cfg(test)]
 mod tests;
+
+pub(crate) fn approver(rich: bool) -> Approval {
+    if rich {
+        approve_action_tui
+    } else {
+        approve_action
+    }
+}
 
 pub(crate) fn approve_action(request: ApprovalRequest<'_>) -> bool {
     let _pause = tui::plain::pause();
@@ -119,8 +127,7 @@ fn approval_prompt(request: ApprovalRequest<'_>, rich: bool) -> bool {
                 }
             }
             let approved = reply().is_ok_and(|reply| match reply.as_deref().map(str::trim) {
-                Some("yes") => true,
-                Some("y") if tui::screen_reader::enabled() => true,
+                Some(reply) if tui::typed_yes(reply) => true,
                 Some("version") if remember.is_some() => {
                     remember
                         .expect("version option")
@@ -170,8 +177,7 @@ fn approval_prompt(request: ApprovalRequest<'_>, rich: bool) -> bool {
                 );
             }
             let approved = reply().is_ok_and(|reply| match reply.as_deref().map(str::trim) {
-                Some("yes") => true,
-                Some("y") if tui::screen_reader::enabled() => true,
+                Some(reply) if tui::typed_yes(reply) => true,
                 Some("auto") => {
                     switch_to_auto.store(true, std::sync::atomic::Ordering::Relaxed);
                     true
@@ -218,14 +224,7 @@ fn approval_prompt(request: ApprovalRequest<'_>, rich: bool) -> bool {
     } else if plain {
         eprint!("Type yes to approve: ");
     }
-    let approved = reply().is_ok_and(|reply| {
-        reply.is_some_and(|reply| {
-            let reply = reply.trim();
-            reply == "yes"
-                || (tui::screen_reader::enabled()
-                    && (reply.eq_ignore_ascii_case("y") || reply.eq_ignore_ascii_case("yes")))
-        })
-    });
+    let approved = reply().is_ok_and(|reply| reply.as_deref().is_some_and(tui::typed_yes));
     approval_outcome(Some(approved), declined, rich);
     reporter.report(AgentState::Working("Running task"));
     approved

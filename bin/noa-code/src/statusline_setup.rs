@@ -86,9 +86,7 @@ async fn configure(
     } else {
         "Remove the personal status line? [y/N] "
     };
-    if !answer(question)?.as_deref().is_some_and(|response| {
-        response.trim().eq_ignore_ascii_case("y") || response.trim().eq_ignore_ascii_case("yes")
-    }) {
+    if !answer(question)?.as_deref().is_some_and(tui::typed_yes) {
         println!("Status line change cancelled.");
         return Ok(());
     }

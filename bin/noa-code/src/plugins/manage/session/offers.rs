@@ -34,7 +34,7 @@ impl<'a> Store<'a> {
         if query.is_none()
             || !offers.is_empty()
             || !settings.plugin_auto_updates_enabled()
-            || super::super::refresh::install_refresh_disabled(settings)
+            || settings.nonessential_traffic_disabled()
         {
             return Ok(offers);
         }

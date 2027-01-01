@@ -132,17 +132,21 @@ impl Conversation<'_, '_> {
         self.background.reset().await;
         self.state.switch_conversation(state);
         self.api.advisor_availability.reset_pairing();
-        self.switch_hook_session(path, None, false);
+        *self.save_next = path.is_none() && self.automatic_storage;
+        self.switch_hook_session(path, None, *self.save_next);
         self.side_thread.clear();
         self.subagent_followups.clear();
         terminal.file_read_state.clear();
-        *self.save_next = false;
+        terminal.clear_context_usage();
         println!("The next prompt starts a fresh context with a summary of this conversation.");
         match path {
             Some(path) => println!(
                 "Later turns are logged to {}.",
                 tui::safe_text(&path.display().to_string())
             ),
+            None if *self.save_next => {
+                println!("Later turns are saved automatically as a new session.");
+            }
             None if previous => {
                 println!("Later turns are not saved; use /save <path> to keep them.");
             }

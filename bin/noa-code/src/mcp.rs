@@ -73,7 +73,7 @@ use connector::{RemoteKind, expanded_headers, remote_kind};
 #[cfg(test)]
 use definition::PluginServer;
 use definition::{ConnectionEndpoint, Declaration, Definition, ProjectBlock};
-use expansion::{covered_remote_variable, expand, expand_environment};
+use expansion::{expand, expand_environment, withheld_from_remote_servers};
 pub(crate) use explicit_servers::ExplicitServers;
 pub(crate) use instructions::project_instructions;
 pub(crate) use menu::SlashCommand;
@@ -112,12 +112,25 @@ fn truncate_chars(text: &str, max_chars: usize) -> String {
     }
 }
 
-fn connection_batch_size(settings: &Settings, key: &str, default: usize) -> usize {
+fn local_connection_batch_size(settings: &Settings) -> usize {
+    positive_count(settings, "MCP_SERVER_CONNECTION_BATCH_SIZE")
+        .unwrap_or(DEFAULT_LOCAL_CONNECTION_BATCH_SIZE)
+}
+
+fn remote_connection_batch_size(settings: &Settings) -> usize {
+    positive_count(settings, "MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE")
+        .unwrap_or(DEFAULT_REMOTE_CONNECTION_BATCH_SIZE)
+}
+
+fn positive_count(settings: &Settings, key: &str) -> Option<usize> {
     settings
         .model_environment(key)
         .and_then(|value| value.trim().parse::<usize>().ok())
         .filter(|&count| count > 0)
-        .unwrap_or(default)
+}
+
+pub(crate) fn startup_timeout(settings: &Settings) -> Duration {
+    noa_code_tools::mcp::startup_timeout_from(settings.model_environment("MCP_TIMEOUT").as_deref())
 }
 
 fn startup_wait_override_ms(settings: &Settings) -> Option<u64> {

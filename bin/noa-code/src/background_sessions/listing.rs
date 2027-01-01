@@ -4,7 +4,7 @@ use std::{fs, io};
 use serde_json::{Map, Value, json};
 
 use super::transcripts::find_transcript_job;
-use super::{Job, new_file, root};
+use super::{Job, create_marker, new_file, remove_marker, root};
 use crate::{managed_sessions, settings, tui};
 
 pub(super) fn jobs() -> io::Result<Vec<(Job, bool, Value)>> {
@@ -99,17 +99,9 @@ pub(crate) fn group_by_directory() -> io::Result<bool> {
 pub(crate) fn save_grouping(by_directory: bool) -> io::Result<()> {
     let path = root()?.join("group-by-directory");
     if by_directory {
-        match new_file(&path) {
-            Ok(_) => Ok(()),
-            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
-            Err(error) => Err(error),
-        }
+        create_marker(&path)
     } else {
-        match fs::remove_file(path) {
-            Ok(()) => Ok(()),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
-            Err(error) => Err(error),
-        }
+        remove_marker(&path)
     }
 }
 

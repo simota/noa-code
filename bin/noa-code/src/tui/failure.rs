@@ -63,7 +63,13 @@ pub(crate) fn describe(error: &str) -> Failure {
     }
     let action = match status {
         401 | 403 => format!(
-            "Check the provider API key in the environment or ~/.config/noa-code/env, then send the prompt again. {KEPT}"
+            "Check the provider API key in the environment or {}, then send the prompt again. {KEPT}",
+            crate::private_config::directory().map_or_else(
+                || "~/.config/noa-code/env".into(),
+                |directory| {
+                    super::text::safe_text(&directory.join("env").display().to_string())
+                }
+            )
         ),
         429 => format!(
             "The provider is rate limiting requests. Wait a moment, then send the prompt again. {KEPT}"
@@ -158,5 +164,16 @@ mod tests {
             describe("HTTP 502: <html>bad\ngateway</html>").summary,
             "HTTP 502 · <html>bad gateway</html>"
         );
+    }
+
+    #[test]
+    fn the_api_key_advice_names_the_file_that_is_read() {
+        let failure = describe(r#"HTTP 401: {"type":"error"}"#);
+        let file = crate::private_config::directory()
+            .unwrap()
+            .join("env")
+            .display()
+            .to_string();
+        assert!(failure.action.contains(&file), "{}", failure.action);
     }
 }

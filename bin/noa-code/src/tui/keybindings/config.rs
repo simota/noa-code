@@ -64,20 +64,8 @@ impl Keybindings {
                 next.apply(block);
             }
         }
-        self.agents = next.agents;
-        self.chat = next.chat;
-        self.global_redraw = next.global_redraw;
-        self.diff_cycle = next.diff_cycle;
-        self.history_search = next.history_search;
-        self.help_dismiss = next.help_dismiss;
-        self.tabs = next.tabs;
-        self.transcript = next.transcript;
-        self.select = next.select;
-        self.autocomplete = next.autocomplete;
-        self.confirmation = next.confirmation;
-        self.settings = next.settings;
-        self.scroll = next.scroll;
-        self.wheel = next.wheel;
+        next.revision = self.revision.take();
+        *self = next;
         Ok(())
     }
 

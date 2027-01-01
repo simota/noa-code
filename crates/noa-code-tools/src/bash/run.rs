@@ -88,20 +88,13 @@ pub(super) async fn run_bash_local(
         None => script,
     };
     apply_launch_environment(&mut command, launch);
+    noa_code_core::withhold_provider_credentials(command.as_std_mut());
     let child = command
         .arg("-c")
         .arg(script.as_ref())
         .current_dir(launch.cwd)
         .env("CLAUDECODE", "1")
         .env("CLAUDE_CODE_CHILD_SESSION", "1")
-        .env_remove("ANTHROPIC_API_KEY")
-        .env_remove("CLAUDE_CODE_SESSION_ACCESS_TOKEN")
-        .env_remove("AWS_BEARER_TOKEN_BEDROCK")
-        .env_remove("ANTHROPIC_AWS_API_KEY")
-        .env_remove("ANTHROPIC_IDENTITY_TOKEN")
-        .env_remove("ANTHROPIC_IDENTITY_TOKEN_FILE")
-        .env_remove("OPENAI_API_KEY")
-        .env_remove("TYPESAFE_API_KEY")
         .env_remove("BASH_ENV")
         .env_remove("ENV")
         .env_remove(hooks::SHELL_ENV_FILE)
@@ -252,7 +245,7 @@ fn apply_launch_environment(command: &mut tokio::process::Command, launch: &Bash
     }
 }
 
-fn timed_out_output(
+pub(crate) fn timed_out_output(
     timeout: Duration,
     stdout: &str,
     stderr: &str,
@@ -272,7 +265,7 @@ fn timed_out_output(
     ToolOutput::error(format!("{reason}{separator}{streams}"))
 }
 
-fn finished_output(
+pub(crate) fn finished_output(
     status: std::process::ExitStatus,
     stdout: &str,
     stderr: &str,

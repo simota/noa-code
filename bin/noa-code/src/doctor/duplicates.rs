@@ -290,7 +290,8 @@ fn repairable_blocks(contents: &str) -> Vec<Block<'_>> {
             let heading = heading_level(line.text).map(|level| (level, line.text.trim()));
             let setext = (start < index && uninterrupted)
                 .then(|| {
-                    let marker = unindented(line.text)?.trim_end();
+                    let marker =
+                        noa_code_core::instruction_markdown::unindented(line.text)?.trim_end();
                     let level = match marker.as_bytes().first() {
                         Some(b'=') if marker.bytes().all(|ch| ch == b'=') => 1,
                         Some(b'-') if marker.bytes().all(|ch| ch == b'-') => 2,
@@ -327,13 +328,8 @@ fn repairable_blocks(contents: &str) -> Vec<Block<'_>> {
     blocks
 }
 
-fn unindented(line: &str) -> Option<&str> {
-    let trimmed = line.trim_start_matches(' ');
-    (line.len() - trimmed.len() <= 3).then_some(trimmed)
-}
-
 fn heading_level(line: &str) -> Option<usize> {
-    let trimmed = unindented(line)?;
+    let trimmed = noa_code_core::instruction_markdown::unindented(line)?;
     let rest = trimmed.trim_start_matches('#');
     let level = trimmed.len() - rest.len();
     ((1..=6).contains(&level) && (rest.is_empty() || rest.starts_with([' ', '\t'])))

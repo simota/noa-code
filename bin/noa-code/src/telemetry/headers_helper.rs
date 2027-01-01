@@ -75,23 +75,8 @@ impl OtelHeadersHelper {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true);
-        for (key, _) in std::env::vars_os() {
-            if key.to_str().is_some_and(|name| name.starts_with("OTEL_")) {
-                command.env_remove(key);
-            }
-        }
-        for secret in [
-            "ANTHROPIC_API_KEY",
-            "CLAUDE_CODE_SESSION_ACCESS_TOKEN",
-            "AWS_BEARER_TOKEN_BEDROCK",
-            "ANTHROPIC_AWS_API_KEY",
-            "ANTHROPIC_IDENTITY_TOKEN",
-            "ANTHROPIC_IDENTITY_TOKEN_FILE",
-            "OPENAI_API_KEY",
-            "TYPESAFE_API_KEY",
-        ] {
-            command.env_remove(secret);
-        }
+        noa_code_tools::hooks::strip_otel_env(&mut command);
+        noa_code_core::withhold_provider_credentials(command.as_std_mut());
         let mut child = command
             .spawn()
             .map_err(|error| format!("otelHeadersHelper: cannot start command: {error}"))?;

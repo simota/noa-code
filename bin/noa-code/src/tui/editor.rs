@@ -26,7 +26,7 @@ use editing::EditGroup;
 pub(super) use external_editor::{edit_draft, edit_draft_with_reference};
 use kill_ring::KillSequence;
 pub(super) use layout::DraftLayout;
-pub(crate) use queued_draft::QueuedDraft;
+pub(crate) use queued_draft::{QueuedDraft, RECALL_LIMIT_NOTICE, RecallLimit};
 use stash::Stash;
 pub(crate) use stash::StashRecord;
 pub(super) use vim::VimKey;
@@ -110,12 +110,24 @@ impl Editor {
         self.cursor == self.text.len()
     }
 
+    pub(super) fn is_shell_draft(&self) -> bool {
+        self.text.iter().find(|ch| !ch.is_whitespace()) == Some(&'!')
+    }
+
     pub(super) fn cursor(&self) -> usize {
         self.cursor
     }
 
     pub(super) fn has_images(&self) -> bool {
         !self.images.is_empty()
+    }
+
+    fn image_bytes_of<'a>(images: impl Iterator<Item = &'a ImageChip>) -> usize {
+        images.map(|chip| chip.image.base64().len()).sum()
+    }
+
+    pub(super) fn image_bytes(&self) -> usize {
+        Self::image_bytes_of(self.images.iter())
     }
 
     fn draft(&self) -> Draft {

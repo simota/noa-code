@@ -10,7 +10,6 @@ use std::time::Duration;
 use noa_code_tools::{PermissionRules, TempDir, tempdir_in};
 use reqwest::Url;
 use serde_json::{Value, json};
-use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 
 pub(super) const DIRECT_MARKETPLACE: &str = "noaDirectMarketplace";
@@ -307,7 +306,7 @@ pub(super) async fn invoke(cwd: &Path, args: &[&OsStr], action: &str) -> Result<
         .and_then(|value| value.parse().ok())
         .filter(|value| *value > 0)
         .unwrap_or(120_000);
-    let mut command = Command::new("git");
+    let mut command = Command::from(noa_code_core::credential_free_command("git"));
     command
         .current_dir(cwd)
         .args([
@@ -568,38 +567,10 @@ impl Checkout {
 }
 
 async fn subdirectory_hash(path: &str) -> Result<String, String> {
-    let mut command = if cfg!(target_os = "macos") {
-        let mut command = Command::new("shasum");
-        command.args(["-a", "256"]);
-        command
-    } else {
-        Command::new("sha256sum")
-    };
-    let result = async {
-        let mut child = command
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .kill_on_drop(true)
-            .spawn()?;
-        let mut stdin = child.stdin.take().expect("piped hash input");
-        stdin.write_all(path.as_bytes()).await?;
-        drop(stdin);
-        child.wait_with_output().await
-    };
-    let output = tokio::time::timeout(Duration::from_secs(5), result)
+    let digest = noa_code_tools::mcp::sha256(path.as_bytes())
         .await
-        .map_err(|_| "Git plugin subdirectory hash timed out")?
         .map_err(|error| format!("Cannot compute Git plugin subdirectory hash: {error}"))?;
-    let digest = output
-        .stdout
-        .split(|byte| *byte == b' ')
-        .next()
-        .unwrap_or_default();
-    if !output.status.success() || digest.len() != 64 || !digest.iter().all(u8::is_ascii_hexdigit) {
-        return Err("Cannot compute Git plugin subdirectory hash".into());
-    }
-    Ok(String::from_utf8(digest[..8].to_vec()).expect("hash is ASCII"))
+    Ok(digest[..8].to_owned())
 }
 
 pub(super) fn directory(root: &Path, components: &[&str]) -> io::Result<PathBuf> {

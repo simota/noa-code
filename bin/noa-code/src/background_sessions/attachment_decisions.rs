@@ -168,8 +168,8 @@ impl Attachment {
                 question_answer(&request["request"]["input"], prompt)?
             } else {
                 let allowed = match prompt.trim() {
-                    "y" | "Y" => true,
-                    "n" | "N" => false,
+                    reply if tui::typed_yes(reply) => true,
+                    reply if tui::typed_no(reply) => false,
                     _ => return Err(io::Error::other("Enter y or n for the permission request.")),
                 };
                 let request = &request["request"];

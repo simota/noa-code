@@ -212,6 +212,17 @@ pub(crate) fn command_help(topic: &str, advisor_enabled: bool) -> String {
         "export" => {
             "/export [path]\nExport the conversation. With a path, save to a new file. Without a path, choose clipboard or file."
         }
+        "sandbox" => "/sandbox\nShow and change how Bash commands use the sandbox.",
+        "import" => {
+            return format!(
+                "/import\n{}",
+                <crate::import_config::Arguments as clap::CommandFactory>::command()
+                    .get_about()
+                    .expect("import description")
+            );
+        }
+        "setup-bedrock" => "/setup-bedrock\nSet up Amazon Bedrock as the model provider.",
+        "setup-vertex" => "/setup-vertex\nSet up Google Vertex AI as the model provider.",
         "exit" | "quit" => "/exit\nLeave this session.",
         _ => "Unknown help topic.\nUse /help to list commands.\nUse /help keys for editing.",
     };

@@ -1,7 +1,7 @@
 use reqwest::Url;
 use serde_json::{Map, Value};
 
-use super::{covered_remote_variable, expand, expand_environment};
+use super::{expand, expand_environment, withheld_from_remote_servers};
 
 pub(super) const BLOCKED: &str =
     "Blocked by enterprise policy (allowedMcpServers/deniedMcpServers)";
@@ -90,7 +90,7 @@ impl Rule {
         let expand_pattern = |value, remote| {
             expand_environment(
                 value,
-                |variable| remote && covered_remote_variable(variable),
+                |variable| remote && withheld_from_remote_servers(variable),
                 false,
                 |_| None,
                 |variable| Err(format!("MCP rule environment variable {variable} is unset")),

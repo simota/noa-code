@@ -236,19 +236,10 @@ impl Bash {
             (RemovalApproval::Prompt, phase)
         } else {
             match self.rules.active_mode() {
-                Some(ClaudePermissionMode::Auto) => {
-                    if disable_timeout {
-                        let phase = if phase == PermissionPhase::Initial {
-                            PermissionPhase::AutoReview
-                        } else {
-                            phase
-                        };
-                        (RemovalApproval::Prompt, phase)
-                    } else {
-                        (RemovalApproval::TerminalOnly, phase)
-                    }
+                Some(ClaudePermissionMode::Plan) if !self.rules.reviews_plan_shell() => {
+                    (RemovalApproval::Prompt, phase)
                 }
-                Some(ClaudePermissionMode::Plan) if self.rules.reviews_plan_shell() => {
+                Some(ClaudePermissionMode::Auto | ClaudePermissionMode::Plan) => {
                     if disable_timeout {
                         let phase = if phase == PermissionPhase::Initial {
                             PermissionPhase::AutoReview

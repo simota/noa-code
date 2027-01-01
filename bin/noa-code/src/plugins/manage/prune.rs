@@ -100,7 +100,7 @@ impl Store<'_> {
         io::stdin()
             .read_line(&mut answer)
             .map_err(|error| error.to_string())?;
-        if !matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes") {
+        if !crate::tui::typed_yes(&answer) {
             return Ok(());
         }
         let _lock = self.lock_mutations()?;

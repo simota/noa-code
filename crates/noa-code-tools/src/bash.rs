@@ -27,6 +27,7 @@ use process::BashLaunch;
 pub(crate) use process::reports_permission_denial;
 pub use process::{BashProcess, BashProcessResult, ChildGroup};
 use run::{bash_with_plugin_path, run_bash};
+pub(crate) use run::{finished_output, timed_out_output};
 pub(crate) use tail::{keep_tail, read_stream_tail, stream_tail};
 
 pub(crate) const BASH_DEFAULT_TIMEOUT_SECS: u64 = 120;

@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use serde_json::Value;
 
 use super::connector::{remote_kind, stdio_config};
-use super::expansion::{covered_remote_variable, expand_environment};
+use super::expansion::{expand_environment, withheld_from_remote_servers};
 use super::server_settings::ServerSettings;
 use super::{policy, sdk};
 
@@ -201,7 +201,7 @@ impl Definition {
         expand_environment(
             text,
             |variable| {
-                remote && covered_remote_variable(variable)
+                remote && withheld_from_remote_servers(variable)
                     || self.isolates_provider_environment()
                         && crate::plugins::eval::MODEL_AUTH_ENV.contains(&variable)
             },

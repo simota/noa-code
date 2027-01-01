@@ -15,7 +15,7 @@ use unicode_width::UnicodeWidthStr;
 use super::keybindings::{ChatInput, ChatKey, KeyContext, SelectKey};
 use super::{
     Action, Editor, SessionFocus, VimKey, agent_view, edit_reply_key, editor, mouse, render,
-    safe_text, screen_reader, scrollbar,
+    safe_line, safe_text, screen_reader, scrollbar,
 };
 use crate::settings::{VimPreferences, WheelPreferences};
 
@@ -299,7 +299,7 @@ impl Dialog {
         let width = usize::from(columns.saturating_sub(1).max(1));
         let question = self.question();
         let limit = usize::from(rows.saturating_sub(4) / 2).max(1);
-        let one_line = |text: &str| safe_text(text).replace(['\n', '\t'], " ");
+        let one_line = |text: &str| safe_line(text);
         let cells = |text: &str| render::cells(text, render::Style::PLAIN);
         let mut heading: Vec<_> = render::wrap(&cells(&one_line(question.text())), width, &[], &[])
             .iter()
@@ -410,14 +410,13 @@ impl Dialog {
                 Edit::Notes => "Notes",
             };
             let prefix = format!("{field} › ");
-            let text = if editor.vim_mode().is_some() {
-                let (line, column) =
-                    editor.displayed_line(width.saturating_sub(prefix.width()).max(1));
-                caret = Some((prefix.width() + column).min(width) as u16);
-                line
+            let room = width.saturating_sub(prefix.width()).max(1);
+            let (text, column) = if editor.vim_mode().is_some() {
+                editor.displayed_line(room)
             } else {
-                editor.text().iter().collect()
+                editor.displayed_as_one_line(room)
             };
+            caret = Some((prefix.width() + column).min(width) as u16);
             agent_view::write_row(
                 out,
                 rows - 2,
@@ -499,17 +498,7 @@ async fn read_numbered(dialog: &mut Dialog) -> io::Result<Option<Value>> {
         if reply.is_empty() {
             continue;
         }
-        let choices: Option<BTreeSet<_>> = reply
-            .split(',')
-            .map(|number| {
-                number
-                    .trim()
-                    .parse::<usize>()
-                    .ok()?
-                    .checked_sub(1)
-                    .filter(|&index| index < labels.len())
-            })
-            .collect();
+        let choices = choice_numbers(reply, labels.len());
         if let Some(choices) = choices.filter(|selected| question.multiple() || selected.len() == 1)
         {
             answer.choices = choices;
@@ -518,6 +507,20 @@ async fn read_numbered(dialog: &mut Dialog) -> io::Result<Option<Value>> {
         }
     }
     Ok(Some(dialog.answer(false)))
+}
+
+pub(crate) fn choice_numbers(reply: &str, count: usize) -> Option<BTreeSet<usize>> {
+    reply
+        .split(',')
+        .map(|number| {
+            number
+                .trim()
+                .parse::<usize>()
+                .ok()?
+                .checked_sub(1)
+                .filter(|&index| index < count)
+        })
+        .collect()
 }
 
 struct Timer {
@@ -1080,5 +1083,34 @@ mod tests {
         assert_eq!(result["answers"]["Add context"], "X");
         assert_eq!(result["annotations"]["Choose items"]["notes"], "N");
         assert!(result.get("timedOut").is_none());
+    }
+
+    #[test]
+    fn a_long_custom_answer_scrolls_with_the_caret() {
+        let input = questions();
+        let mut panel = Panel::new(Box::new(Dialog::new(&input)));
+        panel.dialog.start_edit(Edit::Other);
+        for ch in "start of a long answer that does not fit the row END".chars() {
+            panel.dialog.key(
+                KeyEvent::new(KeyCode::Char(ch), KeyModifiers::NONE),
+                30,
+                None,
+            );
+        }
+        let shown = |panel: &Panel| {
+            panel
+                .dialog
+                .edit
+                .as_ref()
+                .unwrap()
+                .1
+                .displayed_as_one_line(20)
+                .0
+        };
+        assert!(shown(&panel).ends_with("END"));
+        panel
+            .dialog
+            .key(KeyEvent::new(KeyCode::Home, KeyModifiers::NONE), 30, None);
+        assert!(shown(&panel).starts_with("start"));
     }
 }

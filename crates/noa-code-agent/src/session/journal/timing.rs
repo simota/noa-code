@@ -59,6 +59,16 @@ pub(super) struct SessionTiming {
 }
 
 impl SessionTiming {
+    pub(super) fn checkpoint(
+        timing: Option<&Self>,
+        recorded_ms: u64,
+    ) -> io::Result<(Option<MutexGuard<'_, SessionTimeCheckpoint>>, u64)> {
+        Ok(match timing.map(Self::lock_and_record).transpose()? {
+            Some((checkpoint, elapsed_ms)) => (Some(checkpoint), elapsed_ms),
+            None => (None, recorded_ms),
+        })
+    }
+
     pub(super) fn lock_and_record(
         &self,
     ) -> io::Result<(MutexGuard<'_, SessionTimeCheckpoint>, u64)> {

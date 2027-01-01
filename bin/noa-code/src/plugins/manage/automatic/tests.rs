@@ -391,12 +391,16 @@ fn settings_preference_overrides_registry_and_defaults_only_for_official_sources
         &settings,
         false
     ));
-    assert!(!marketplace_auto_updates(
+    for name in [
         "knowledge-work-plugins",
-        &official,
-        &settings,
-        false
-    ));
+        "first-party-plugins",
+        "claude-tag-plugins",
+    ] {
+        assert!(
+            !marketplace_auto_updates(name, &official, &settings, false),
+            "{name}"
+        );
+    }
     assert!(!marketplace_auto_updates(
         "claude-plugins-official",
         &json!({

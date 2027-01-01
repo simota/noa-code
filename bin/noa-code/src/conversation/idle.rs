@@ -3,7 +3,7 @@ use std::io::{self, IsTerminal};
 use noa_code_agent::{Observer, is_conversation_ended};
 use noa_code_noa::AgentState;
 
-use crate::approval_dialog::{approve_action, approve_action_tui};
+use crate::approval_dialog::approver;
 use crate::conversation::{Conversation, idle_background};
 use crate::runtime::{Compaction, IdleModel, Terminal, TurnInterrupt};
 use crate::sdk_hooks::CompactTrigger;
@@ -33,11 +33,7 @@ impl Conversation<'_, '_> {
         terminal: &mut Terminal,
         composer: Option<&mut tui::Composer>,
     ) -> io::Result<bool> {
-        let approve = if composer.is_some() {
-            approve_action_tui
-        } else {
-            approve_action
-        };
+        let approve = approver(composer.is_some());
         if idle_background(terminal, self.state, approve)? {
             return Ok(true);
         }
@@ -113,11 +109,7 @@ impl Conversation<'_, '_> {
                 prompt_id: None,
             }
         });
-        let approve = if composer.is_some() {
-            approve_action_tui
-        } else {
-            approve_action
-        };
+        let approve = approver(composer.is_some());
         let transcript = composer
             .as_ref()
             .map(|composer| composer.live_transcript(self.state, None));

@@ -191,16 +191,73 @@ impl Matches {
     }
 
     pub(super) fn add(&mut self, first: usize, rows: &[ScreenRow]) {
-        let mut text = String::new();
-        let mut ends = Vec::with_capacity(rows.len());
-        for (row, _) in rows {
-            text.extend(mouse::plain_row(row).chars().flat_map(char::to_lowercase));
-            ends.push(text.len());
-        }
-        for (start, found) in text.match_indices(&self.needle) {
-            let from = ends.partition_point(|&end| end <= start);
-            let to = ends.partition_point(|&end| end < start + found.len());
-            self.hits.push(first + from..first + to + 1);
-        }
+        let rows: Vec<String> = rows
+            .iter()
+            .map(|(row, _)| {
+                mouse::plain_row(row)
+                    .chars()
+                    .flat_map(char::to_lowercase)
+                    .collect()
+            })
+            .collect();
+        let trimmed: Vec<&str> = rows.iter().map(|row| row.trim()).collect();
+        let mut hits = self.across(&rows.iter().map(String::as_str).collect::<Vec<_>>(), "");
+        hits.extend(self.across(&trimmed, " "));
+        hits.sort_unstable();
+        hits.dedup();
+        self.hits.extend(
+            hits.into_iter()
+                .map(|(from, to)| first + from..first + to + 1),
+        );
+    }
+
+    fn across(&self, rows: &[&str], separator: &str) -> Vec<(usize, usize)> {
+        let text = rows.join(separator);
+        let mut end = 0;
+        let ends: Vec<usize> = rows
+            .iter()
+            .map(|row| {
+                end += row.len() + separator.len();
+                end
+            })
+            .collect();
+        text.match_indices(&self.needle)
+            .map(|(start, found)| {
+                (
+                    ends.partition_point(|&end| end <= start),
+                    ends.partition_point(|&end| end < start + found.len()),
+                )
+            })
+            .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matches_cross_a_wrap_with_or_without_the_space_it_removed() {
+        let rows: Vec<ScreenRow> = [
+            "Read the error",
+            "message and supercali",
+            "fragilistic text",
+        ]
+        .map(|row| (row.to_owned(), None))
+        .into();
+        let hits = |query: &str| {
+            let mut matches = Matches::new(query);
+            matches.add(10, &rows);
+            matches
+                .hits
+                .iter()
+                .map(|rows| (rows.start, rows.end))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(hits("error message"), [(10, 12)]);
+        assert_eq!(hits("califragi"), [(11, 13)]);
+        assert_eq!(hits("the"), [(10, 11)]);
+        assert_eq!(hits("ERROR MESSAGE AND"), [(10, 12)]);
+        assert!(hits("absent").is_empty());
     }
 }

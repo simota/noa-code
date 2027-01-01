@@ -45,8 +45,7 @@ impl Editor {
         images: impl Iterator<Item = &'a ImageChip>,
         added: usize,
     ) -> Result<(), &'static str> {
-        let current: usize = images.map(|chip| chip.image.base64().len()).sum();
-        if added != 0 && current + added > MAX_DRAFT_IMAGE_BYTES {
+        if added != 0 && Self::image_bytes_of(images) + added > MAX_DRAFT_IMAGE_BYTES {
             return Err("Clipboard images are too large for one prompt.");
         }
         Ok(())
@@ -60,6 +59,9 @@ impl Editor {
     }
 
     pub(in crate::tui) fn replace_emoji_shortcode(&mut self) -> bool {
+        if self.is_shell_draft() {
+            return false;
+        }
         let before: String = self.text[..self.cursor].iter().collect();
         let Some((start, emoji)) = crate::tui::emoji::completed(&before) else {
             return false;
@@ -94,9 +96,7 @@ impl Editor {
         ide: &crate::ide::Session,
         cwd: &Path,
     ) -> bool {
-        if self.history_search.is_some()
-            || self.text.iter().find(|ch| !ch.is_whitespace()) == Some(&'!')
-        {
+        if self.history_search.is_some() || self.is_shell_draft() {
             return false;
         }
         let mut text = ide.take_mentions(cwd).collect::<String>();

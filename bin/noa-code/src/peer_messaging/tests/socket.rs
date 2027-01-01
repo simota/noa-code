@@ -6,11 +6,13 @@ fn inbox_falls_back_when_the_primary_path_exceeds_the_socket_address_limit() {
     let temporary = root.path().join("x".repeat(120));
     DirBuilder::new().mode(0o700).create(&temporary).unwrap();
     let fallback = root.path().join("fallback");
-    let (directory, address) =
-        bind_inbox_socket(&temporary, &fallback, settings::effective_uid(), |path| {
-            SocketAddr::from_pathname(path)
-        })
-        .unwrap();
+    let (directory, address) = bind_inbox_socket(
+        &temporary,
+        &fallback,
+        noa_code_core::effective_uid(),
+        |path| SocketAddr::from_pathname(path),
+    )
+    .unwrap();
     assert_eq!(
         directory.path().parent(),
         Some(fallback.canonicalize().unwrap().as_path())
@@ -44,7 +46,7 @@ fn inbox_rejects_a_writable_ancestor_and_a_symlinked_fallback() {
     let result = bind_inbox_socket(
         &temporary,
         &fallback,
-        settings::effective_uid(),
+        noa_code_core::effective_uid(),
         |_| -> io::Result<()> {
             panic!("Rejected socket paths must not reach the binder");
         },

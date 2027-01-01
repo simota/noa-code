@@ -100,7 +100,8 @@ use command_menu::{command_description, command_names, completion_commands, matc
 use commands::{COMMANDS, SDK_BUILTIN_COMMANDS};
 pub(crate) use commands::{
     add_dir_command, agents_notice, branch_command, cd_command, clear_command, color_command,
-    compact_command, context_command, copy_command, rewind_command, side_question, split_command,
+    compact_command, context_command, copy_command, leaves_closed_conversation, rewind_command,
+    side_question, split_command,
 };
 pub(crate) use commands::{
     builtin_command, chat_command_available, clear_invocation, reload_plugins_command,
@@ -124,7 +125,7 @@ pub(crate) use directories::{
     ADD_DIR_HEADLESS, add_directory, directory_argument, show_file_notices,
 };
 use editor::{DraftLayout, Editor, VimKey};
-pub(crate) use editor::{QueuedDraft, StashRecord};
+pub(crate) use editor::{QueuedDraft, RECALL_LIMIT_NOTICE, RecallLimit, StashRecord};
 pub(crate) use input_mode::{InputMode, open_in_editor, prompt_size};
 #[cfg(test)]
 pub(crate) use mentions::draft_with_ide_mentions;
@@ -165,8 +166,11 @@ pub(crate) use task::{SkillShellFailure, expanded_skill_names};
 #[cfg(any(target_os = "macos", test))]
 use terminal_command::terminal_command_output;
 use terminal_events as event;
-pub(crate) use text::{available, clip_with_ellipsis, label, location, result_location, safe_text};
-use text::{clip, colors_enabled, label_in_color, styled_label};
+pub(crate) use text::{OPEN_PROGRAM, colors_enabled, in_tmux, one_line, typed_no, typed_yes};
+pub(crate) use text::{
+    available, clip_with_ellipsis, label, location, result_location, safe_line, safe_text,
+};
+use text::{clip, label_in_color, styled_label};
 pub(crate) use text::{strip_terminal_escapes, write_message_text};
 pub(crate) use thinking::select_fast_mode;
 pub(crate) use thinking::{select_thinking, thinking_result};
@@ -174,7 +178,7 @@ pub(crate) use working::{
     IdlePrompt, wait_for_dialog, wait_for_idle_dialog, with_async_dialog, with_idle_notification,
 };
 pub(crate) use working::{
-    ResponseLine, begin_activity, end_activity, set_activity, take_dialog_shown, while_working,
-    while_working_with_side, with_dialog,
+    ResponseLine, begin_activity, elapsed, end_activity, set_activity, take_dialog_shown,
+    while_working, while_working_with_side, with_dialog,
 };
 pub(crate) use working::{dialog_requested, try_idle_input};

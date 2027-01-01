@@ -43,7 +43,7 @@ pub(crate) fn run_on_terminal(command: Command, args: &[&str], stdin: &str) -> O
         let end = [
             "noa-code> ",
             "Choose a session number (Enter cancels): ",
-            "Choose a plugin menu number (Enter cancels): ",
+            "Choose a menu number (Enter cancels): ",
             "Plugin option value (Enter keeps current): ",
         ]
         .iter()

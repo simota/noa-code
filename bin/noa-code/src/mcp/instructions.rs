@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use noa_code_core::{Block, Message, Role, Tool, ToolSearchCatalog, ToolSpec};
 use noa_code_tools::{PermissionMode, mcp};
 
-use super::{Connections, channels, truncate_chars};
+use super::{Connections, truncate_chars};
 
 impl Connections {
     pub(super) fn collect_instructions(
@@ -56,7 +56,8 @@ impl Connections {
                 || (foreground && !entry.prompts(policy).is_empty())
             {
                 let block = instructions.map(|(text, _)| {
-                    let source = channels::escape(entry.definition.label(name));
+                    let source =
+                        noa_code_core::markup::escape_attribute(entry.definition.label(name));
                     let tag = if channel {
                         "channel-instructions"
                     } else {
@@ -65,7 +66,7 @@ impl Connections {
                     let limited = truncate_chars(&text, policy.upfront_description_limit());
                     Block::ModelContext(format!(
                         "<{tag} source=\"{source}\">\n{}\n</{tag}>",
-                        channels::escape(&limited)
+                        noa_code_core::markup::escape_attribute(&limited)
                     ))
                 });
                 result.insert(name.clone(), block);

@@ -53,7 +53,8 @@ mod session;
 #[cfg(test)]
 mod tests;
 
-pub(super) use activity::{activity, elapsed};
+pub(super) use activity::activity;
+pub(crate) use activity::elapsed;
 pub use activity::{begin_activity, end_activity, set_activity};
 use dialog::dialog_active;
 pub(super) use dialog::record_input;
@@ -83,6 +84,7 @@ pub(super) struct WorkingFooter<'a> {
     copy_on_select: bool,
     pub(super) verbose: bool,
     pub(super) transcript: Option<&'a Live>,
+    pub(super) teammate: Option<&'a Live>,
     diff_panel: &'a super::diff_panel::Shared,
     wheel: &'a super::WheelPreferences,
 }

@@ -12,6 +12,7 @@ use crate::managed_sessions::parse_session_id;
 use crate::print_output::value_control_response;
 use crate::settings::DirectorySettings;
 use crate::shell_mode::BackgroundKey;
+use crate::tui::RecallLimit;
 
 #[derive(Default)]
 pub(super) struct QueuedInputs {
@@ -123,6 +124,7 @@ impl Stream {
         id: &str,
         empty_editor: bool,
         clipboard_references: bool,
+        mut limit: RecallLimit,
     ) -> io::Result<()> {
         let mut inputs = self.inputs.lock().expect("queued inputs");
         let can_recall_shell = empty_editor && inputs.entries.len() == 1;
@@ -146,13 +148,19 @@ impl Stream {
             .entries
             .iter()
             .filter(|input| recallable(input))
+            .take_while(|input| {
+                limit.admits(input.clipboard.as_deref().map(|clipboard| &clipboard.draft))
+            })
             .collect::<Vec<_>>();
+        let mut remaining = recalled.len();
         let diff = inputs
             .entries
             .iter()
-            .rev()
             .filter(|input| recallable(input))
-            .find_map(|input| input.diff.clone())
+            .take(remaining)
+            .filter(|input| input.diff.is_some())
+            .last()
+            .and_then(|input| input.diff.clone())
             .filter(|_| {
                 self.workspace
                     .as_ref()
@@ -163,9 +171,7 @@ impl Stream {
                 .background_input
                 .as_deref()
                 .and_then(Path::parent)
-                .and_then(Path::file_name)
-                .and_then(std::ffi::OsStr::to_str)
-                .and_then(|name| name.strip_prefix("run-"))
+                .and_then(crate::background_sessions::run_generation)
                 .and_then(|run| parse_session_id(run).ok());
             let entries: Vec<_> = recalled
                 .iter()
@@ -192,10 +198,14 @@ impl Stream {
         if let Some(diff) = diff {
             response["recalledDiff"] = diff.value();
         }
+        if limit.reached() {
+            response["imageLimitReached"] = json!(true);
+        }
         value_control_response(writer, id, Ok(response))?;
         let mut bytes = 0;
         inputs.entries.retain(|input| {
-            if recallable(input) {
+            if remaining != 0 && recallable(input) {
+                remaining -= 1;
                 bytes += input.bytes;
                 false
             } else {

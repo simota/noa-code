@@ -1,3 +1,4 @@
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -15,6 +16,74 @@ use serde_json::json;
 use super::support::{Echo, Log, agent, call};
 use crate::instructions::INSTRUCTION_BYTES;
 use crate::*;
+
+fn system_prompt_with_user(config_dir: &Path, prompt: String) -> io::Result<String> {
+    system_prompt_with_user_filter(config_dir, prompt, &|_| true)
+}
+
+fn system_prompt_with_user_filter(
+    config_dir: &Path,
+    prompt: String,
+    permits: &dyn Fn(&Path) -> bool,
+) -> io::Result<String> {
+    user_instructions(config_dir, prompt, permits).map(|loaded| loaded.text)
+}
+
+fn system_prompt_with<'a>(
+    cwd: &Path,
+    files: impl IntoIterator<Item = &'a str>,
+) -> io::Result<String> {
+    system_prompt_with_base_imports(
+        cwd,
+        HARNESS_PROMPT.to_owned(),
+        files,
+        &|_| true,
+        ExternalInstructions::Blocked,
+    )
+    .map(|loaded| loaded.text)
+}
+
+fn system_prompt_with_workspace(cwd: &Path, prompt: String) -> io::Result<String> {
+    system_prompt_with_workspace_sources(cwd, prompt, InstructionSources::ALL)
+}
+
+fn system_prompt_with_workspace_sources(
+    cwd: &Path,
+    prompt: String,
+    sources: InstructionSources,
+) -> io::Result<String> {
+    system_prompt_with_workspace_filter(cwd, prompt, sources, &|_| true)
+}
+
+fn system_prompt_with_workspace_filter(
+    cwd: &Path,
+    prompt: String,
+    sources: InstructionSources,
+    permits: &dyn Fn(&Path) -> bool,
+) -> io::Result<String> {
+    system_prompt_with_workspace_imports(
+        cwd,
+        prompt,
+        sources,
+        permits,
+        ExternalInstructions::Blocked,
+    )
+    .map(|loaded| loaded.text)
+}
+
+fn additional_directory_instructions(
+    directories: &[PathBuf],
+    sources: InstructionSources,
+    permits: &dyn Fn(&Path) -> bool,
+) -> io::Result<String> {
+    additional_directory_instruction_imports(
+        directories,
+        sources,
+        permits,
+        ExternalInstructions::Blocked,
+    )
+    .map(|loaded| loaded.text)
+}
 
 #[tokio::test]
 async fn matching_file_instructions_are_sent_once_per_context_with_tool_results() {

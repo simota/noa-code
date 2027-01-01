@@ -5,7 +5,8 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{FileTypeExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
-use super::{Instance, O_NONBLOCK, Registration, managed_sessions};
+use super::{Instance, Registration, managed_sessions};
+use crate::pty::O_NONBLOCK;
 
 fn path(instance: &Instance, nonce: &str) -> io::Result<PathBuf> {
     let nonce = managed_sessions::parse_session_id(nonce).map_err(io::Error::other)?;

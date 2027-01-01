@@ -10,7 +10,7 @@ use tokio::net::unix::pipe::OpenOptions;
 use tokio::task::JoinHandle;
 
 use super::comparison::{HEAD_TITLE, Snapshot, View, Workspace};
-use crate::background_sessions::create_private_fifo;
+use crate::background_sessions::PrivateFifo;
 use crate::managed_sessions::{parse_session_id, random_session_id};
 
 pub(crate) const REQUEST_PIPE: &str = "workspace-diff-sources";
@@ -37,24 +37,9 @@ pub(crate) fn set_workspace_edited(input: &Path, edited: bool) -> io::Result<()>
     }
 }
 
-struct Pipe(PathBuf);
-
-impl Pipe {
-    fn create(path: PathBuf) -> io::Result<Self> {
-        create_private_fifo(&path)?;
-        Ok(Self(path))
-    }
-}
-
-impl Drop for Pipe {
-    fn drop(&mut self) {
-        let _ = fs::remove_file(&self.0);
-    }
-}
-
 pub(crate) struct Worker {
     task: JoinHandle<()>,
-    _requests: Pipe,
+    _requests: PrivateFifo,
 }
 
 impl Worker {
@@ -63,7 +48,7 @@ impl Worker {
         workspace: Arc<Workspace>,
         rules: Arc<PermissionRules>,
     ) -> io::Result<Self> {
-        let requests = Pipe::create(input.with_file_name(REQUEST_PIPE))?;
+        let requests = PrivateFifo::create(input.with_file_name(REQUEST_PIPE))?;
         let mut reader = OpenOptions::new().open_receiver(&requests.0)?;
         let keep_open = OpenOptions::new().open_sender(&requests.0)?;
         let request_path = requests.0.clone();
@@ -215,7 +200,7 @@ async fn read_reply(
     header: &[u8],
 ) -> io::Result<Vec<u8>> {
     let id = random_session_id()?;
-    let reply = Pipe::create(reply_path(requests, &id))?;
+    let reply = PrivateFifo::create(reply_path(requests, &id))?;
     let reader = OpenOptions::new().open_receiver(&reply.0)?;
     let _keep_open = OpenOptions::new().open_sender(&reply.0)?;
     let mut request = Vec::with_capacity(header.len() + id.len());

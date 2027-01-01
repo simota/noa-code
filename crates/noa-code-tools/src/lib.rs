@@ -51,9 +51,10 @@ mod worktree_include;
 
 pub use context::{
     ContextFiles, DEFAULT_SKILL_LISTING_MAX_DESC_CHARS, ForkedSkill, InlinePlugin,
-    InlinePluginFailure, LocalPlugin, PluginDiscovery, PluginPromptCost, PluginPromptInventory,
-    SkillContent, SkillEffortRequest, SkillHookRegistrar, SkillHooks, SkillOrigin, SkillShell,
-    SkillShellDecision, SkillShellGuard, SkillShellInput, SkillShellRuntime,
+    InlinePluginFailure, LocalPlugin, PLUGIN_COMPONENTS, PluginDiscovery, PluginPromptCost,
+    PluginPromptInventory, SkillContent, SkillEffortRequest, SkillHookRegistrar, SkillHooks,
+    SkillOrigin, SkillShell, SkillShellDecision, SkillShellGuard, SkillShellInput,
+    SkillShellRuntime,
     agents::{
         AgentDefinition, AgentMemoryScope, AgentSource, agent_files, directory_agent_files,
         plugin_agent_files, valid_agent_name,
@@ -66,8 +67,8 @@ pub use permissions::{
     ManagedMonitorNetwork, PermissionDestination, PermissionOperation, PermissionRuleSource,
     PermissionRules, PermissionUpdate, RuleBehavior, SandboxControl, SandboxSettings,
     SkillMarketplacePolicy, SkillPermissions, WebTool, WorktreePaths, active_skill_hooks,
-    clamp_bash_output_max_chars, parse_bash_max_output_length, parse_env_truthy,
-    parse_glob_timeout_seconds, skill_permits_tool, with_skill_permissions,
+    clamp_bash_output_max_chars, parse_bash_max_output_length, parse_glob_timeout_seconds,
+    skill_permits_tool, with_skill_permissions,
 };
 pub use plan::{PlanAction, PlanDraft, PlanFile, PlanTool};
 pub use powershell::{PowerShell, find_pwsh};
@@ -124,16 +125,16 @@ pub use verify::{VerificationPlan, Verify};
 pub use worktree_include::WorktreeIncludes;
 
 pub(crate) use bash::{
-    BASH_DEFAULT_TIMEOUT_SECS, BASH_MAX_OUTPUT_CHARS, keep_tail, read_stream_tail,
-    reports_permission_denial, stream_tail,
+    BASH_DEFAULT_TIMEOUT_SECS, BASH_MAX_OUTPUT_CHARS, read_stream_tail, reports_permission_denial,
+    stream_tail,
 };
 pub use bash::{Bash, BashProcess, BashProcessResult, ChildGroup, PreparedBash};
 pub use read::Read;
 pub(crate) use read::{READ_MAX_LINE_CHARS, READ_WHOLE_FILE_BYTES, Reader, default_read_tokens};
 pub use tool_sets::{
     default_tools, default_tools_with_file_feedback, default_tools_with_permissions,
-    default_tools_with_plan, default_tools_with_plan_and_shell, read_tools,
-    read_tools_with_permissions, session_read_tools, session_tools_with_file_feedback,
+    default_tools_with_plan, default_tools_with_plan_and_shell, read_tools_with_permissions,
+    session_read_tools, session_tools_with_file_feedback,
 };
 mod approval;
 pub use approval::{

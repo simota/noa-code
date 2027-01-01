@@ -279,10 +279,9 @@ impl<'a> Store<'a> {
             .map_err(|error| format!("Cannot lock plugin changes: {error}"))
     }
 
-    fn read(self, file: &str) -> Result<Option<Value>, String> {
-        let root = self.registry_root()?;
-        match root.canonicalize() {
-            Ok(root) => read_registry(&root, file, self.rules),
+    fn existing_registry_root(self) -> Result<Option<PathBuf>, String> {
+        match self.registry_root()?.canonicalize() {
+            Ok(root) => Ok(Some(root)),
             Err(error)
                 if matches!(
                     error.kind(),
@@ -293,6 +292,11 @@ impl<'a> Store<'a> {
             }
             Err(error) => Err(format!("Cannot open the plugin registry: {error}")),
         }
+    }
+
+    fn read(self, file: &str) -> Result<Option<Value>, String> {
+        self.existing_registry_root()?
+            .map_or(Ok(None), |root| read_registry(&root, file, self.rules))
     }
 
     fn settings_path(self, scope: WriteScope) -> Result<(PathBuf, &'static str), String> {

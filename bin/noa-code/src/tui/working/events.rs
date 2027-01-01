@@ -1,4 +1,5 @@
 use super::*;
+use crate::tui::RecallLimit;
 
 impl WorkingInput<'_> {
     pub(super) fn edit(
@@ -127,7 +128,11 @@ impl WorkingInput<'_> {
                         self.chat.chord.cancel();
                         self.shortcut_notice = match result {
                             VimKey::Search => {
-                                editor.search_history(self.workspace.cwd, prompt.fullscreen());
+                                editor.search_history(
+                                    self.workspace.cwd,
+                                    prompt.fullscreen(),
+                                    &self.chat,
+                                );
                                 None
                             }
                             VimKey::Error(message) => Some(message.to_owned()),
@@ -227,7 +232,11 @@ impl WorkingInput<'_> {
                             continue;
                         }
                         ChatKey::HistorySearch => {
-                            editor.search_history(self.workspace.cwd, prompt.fullscreen());
+                            editor.search_history(
+                                self.workspace.cwd,
+                                prompt.fullscreen(),
+                                &self.chat,
+                            );
                             *layout =
                                 prompt.draw_working(editor, footer, matches.suggestions(), None)?;
                             continue;
@@ -343,8 +352,12 @@ impl WorkingInput<'_> {
                     }
                     if key.code == KeyCode::Up && key.modifiers.is_empty() && layout.cursor_row == 0
                     {
-                        let recalled = self.pending_inputs.recall(editor.text().is_empty());
-                        if !recalled.is_empty() {
+                        let mut limit = RecallLimit::new(editor.image_bytes());
+                        let recalled = self
+                            .pending_inputs
+                            .recall(editor.text().is_empty(), &mut limit);
+                        self.recall_limited = limit.reached();
+                        if self.recall_limited || !recalled.is_empty() {
                             return Ok(Some(WorkingCommand::RecallQueued(recalled)));
                         }
                     }
@@ -498,6 +511,7 @@ impl WorkingInput<'_> {
         execute!(prompt.out, MoveToColumn(0))?;
         prompt.response_line = self.response_line.cloned();
         prompt.session_color = self.session_color;
+        prompt.bottom_hint = self.chat.scroll_bottom_hint();
         prompt.checklist = Some(self.checklist.clone());
         if footer.focus {
             prompt.display = Some(crate::tui::PromptDisplay::Focus(

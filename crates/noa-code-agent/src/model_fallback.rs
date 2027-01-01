@@ -143,17 +143,24 @@ impl AgentTurn<'_> {
         }
     }
 
-    pub(crate) fn active_client(&self) -> &dyn ModelClient {
-        let (_, primary, alternatives) = request_models(self.agent, self.request_models.as_deref());
-        let refusal = refusal_fallbacks(self.agent, self.request_models.as_deref());
-        let current = self
-            .refused_to
+    fn current_fallback<'a>(
+        &self,
+        refusal: &'a [RefusalFallback],
+        alternatives: &'a [FallbackModel],
+    ) -> Option<&'a FallbackModel> {
+        self.refused_to
             .map(|index| &refusal[index].fallback)
             .or_else(|| {
                 self.selected
                     .checked_sub(1)
                     .map(|index| &alternatives[index])
-            });
+            })
+    }
+
+    pub(crate) fn active_client(&self) -> &dyn ModelClient {
+        let (_, primary, alternatives) = request_models(self.agent, self.request_models.as_deref());
+        let refusal = refusal_fallbacks(self.agent, self.request_models.as_deref());
+        let current = self.current_fallback(refusal, alternatives);
         current.map_or(primary, |model| model.client.as_ref())
     }
 
@@ -196,14 +203,7 @@ impl AgentTurn<'_> {
             None => FallbackChain::MAX_ALTERNATIVES,
         };
         loop {
-            let current = self
-                .refused_to
-                .map(|index| &refusal[index].fallback)
-                .or_else(|| {
-                    self.selected
-                        .checked_sub(1)
-                        .map(|index| &alternatives[index])
-                });
+            let current = self.current_fallback(refusal, alternatives);
             let next = alternatives
                 .iter()
                 .enumerate()

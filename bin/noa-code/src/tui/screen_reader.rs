@@ -164,7 +164,7 @@ pub(super) fn print_menu_entries<'a>(
         } else {
             ""
         };
-        let entry = super::safe_text(&entry.split_whitespace().collect::<Vec<_>>().join(" "));
+        let entry = super::one_line(entry);
         eprintln!("{}. {selected}{entry}", index + 1);
     }
 }

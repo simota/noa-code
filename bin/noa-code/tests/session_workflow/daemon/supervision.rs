@@ -500,3 +500,40 @@ fn daemon_reconnects_existing_workers_and_stops_only_its_own_configuration() {
     assert_eq!(pid(&status(&second_config)), pid(&other));
     run(&second_config, &["daemon", "stop", "--any"]);
 }
+
+#[test]
+fn daemon_stop_says_when_the_supervisor_setting_overrides_keep_workers() {
+    for disabled in [false, true] {
+        let state = Workspace::new();
+        let workspace = Workspace::new();
+        let run = |supervisor: bool, args: &[&str]| {
+            let mut command = noa_code_command(None, None);
+            command
+                .env("CLAUDE_CONFIG_DIR", &state.0)
+                .env("XDG_STATE_HOME", &state.0)
+                .env_remove("CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF")
+                .current_dir(&workspace.0);
+            if supervisor && disabled {
+                command.env("CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF", "1");
+            }
+            let output = command.args(args).output().unwrap();
+            assert!(output.status.success(), "{args:?}: {}", text(&output).1);
+            text(&output).0
+        };
+        let id = "0f2d6f7c-7d0b-4a52-a9b5-8f0f6a5c2d11";
+        run(
+            true,
+            &["--bg", "--exec", "--session-id", id, "--", "sleep 60"],
+        );
+        let stopped = run(false, &["daemon", "stop", "--any", "--keep-workers"]);
+        assert!(stopped.contains("Supervisor stopped."), "{stopped}");
+        assert_eq!(
+            stopped.contains("which overrides --keep-workers"),
+            disabled,
+            "{stopped}"
+        );
+        if !disabled {
+            run(false, &["stop", id]);
+        }
+    }
+}

@@ -1,6 +1,7 @@
 use super::teammates::{TeammateInput, teammate_input};
 use super::{Composer, Input, SessionSummary};
 use crate::settings::DirectorySettings;
+use crate::tui::RecallLimit;
 use crate::tui::editor::Editor;
 use crate::tui::mentions::matching_teammate_mentions;
 use crate::tui::pending_inputs::PendingInputs;
@@ -36,7 +37,9 @@ fn working_messages_keep_a_diff_with_the_queued_prompt_and_restore_it_on_recall(
     draft.diff = composer.take_prompt_diff(&draft.text);
     composer.pending_inputs.lock().drafts.push_back(draft);
     assert!(composer.pending_inputs.take_message(true, false).is_none());
-    let mut recalled = composer.pending_inputs.recall(true);
+    let mut recalled = composer
+        .pending_inputs
+        .recall(true, &mut RecallLimit::new(0));
     composer.restore_prompt_diff(&mut recalled);
     composer.editor.recall_queued(recalled);
     assert_eq!(composer.editor.take(), "Explain this change");
@@ -119,13 +122,13 @@ fn recalling_shell_input_requires_an_empty_editor_and_no_other_queued_entries() 
         editor.insert(text);
         queue.lock().drafts.push_back(editor.take_queued());
     }
-    assert!(queue.recall(true).is_empty());
+    assert!(queue.recall(true, &mut RecallLimit::new(0)).is_empty());
     assert_eq!(
         queue.lock().drafts.pop_front().unwrap().text,
         "!printf first"
     );
-    assert!(queue.recall(false).is_empty());
-    let recalled = queue.recall(true);
+    assert!(queue.recall(false, &mut RecallLimit::new(0)).is_empty());
+    let recalled = queue.recall(true, &mut RecallLimit::new(0));
     assert_eq!(recalled.len(), 1);
     assert_eq!(recalled[0].text, "!printf second");
     assert!(queue.lock().drafts.is_empty());
@@ -437,7 +440,6 @@ fn a_resumed_banner_recalls_the_last_request_and_reply_but_status_does_not() {
         name: None,
         has_history: true,
         last_turn: "completed".into(),
-        is_saved: true,
         path: None,
         last_exchange: Some((
             "Explain   the crates\nand their roles".into(),
@@ -487,7 +489,6 @@ fn wide_status_aligns_every_value_and_names_the_recording_file() {
         name: None,
         has_history: false,
         last_turn: "None yet".into(),
-        is_saved: true,
         path: Some(PathBuf::from("/project/notes/session.jsonl")),
         last_exchange: None,
     };

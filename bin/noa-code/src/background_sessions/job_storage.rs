@@ -15,8 +15,16 @@ use super::record_cache::{SESSION_NAMES, cached_record};
 use super::transcripts::{managed_transcript_from, saved_session};
 use super::{
     Job, POLL, RENAME_SESSION, SHELL_RETENTION, idle, new_file, open_private_job_file, root,
+    run_name,
 };
 use crate::{managed_sessions, settings, tui};
+
+fn stash_too_large() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::FileTooLarge,
+        "The stashed draft exceeds 10 MiB.",
+    )
+}
 
 impl Job {
     pub(super) fn create(cwd: &Path, name: Option<&str>, id: &str) -> io::Result<Self> {
@@ -210,7 +218,7 @@ impl Job {
 
     pub(super) fn run_directory(directory: &Path, run: &str) -> io::Result<PathBuf> {
         let run = managed_sessions::parse_session_id(run).map_err(io::Error::other)?;
-        let path = directory.join(format!("run-{run}"));
+        let path = directory.join(run_name(&run));
         settings::private_directory(&path)?.ok_or_else(|| {
             io::Error::new(io::ErrorKind::NotFound, "Missing private background run.")
         })
@@ -264,9 +272,7 @@ impl Job {
     }
 
     pub(crate) fn cwd(&self) -> io::Result<PathBuf> {
-        let metadata: Value =
-            serde_json::from_reader(File::open(self.directory.join("job.json"))?)?;
-        metadata["cwd"]
+        self.metadata()?["cwd"]
             .as_str()
             .map(PathBuf::from)
             .ok_or_else(|| io::Error::other("Background session has no working directory."))
@@ -295,10 +301,7 @@ impl Job {
         let mut serialized = serde_json::to_string(&stash.object())?;
         serialized.push('\n');
         if serialized.len() > tui::StashRecord::MAX_BYTES {
-            return Err(io::Error::new(
-                io::ErrorKind::FileTooLarge,
-                "The stashed draft exceeds 10 MiB.",
-            ));
+            return Err(stash_too_large());
         }
         let _operation = self.operation()?;
         settings::replace_file_contents(&self.directory.join("prompt-stash.json"), &serialized)
@@ -317,10 +320,7 @@ impl Job {
         file.take((tui::StashRecord::MAX_BYTES + 1) as u64)
             .read_to_end(&mut bytes)?;
         if bytes.len() > tui::StashRecord::MAX_BYTES {
-            return Err(io::Error::new(
-                io::ErrorKind::FileTooLarge,
-                "The stashed draft exceeds 10 MiB.",
-            ));
+            return Err(stash_too_large());
         }
         let record = tui::StashRecord::read(&bytes)?;
         fs::remove_file(path)?;

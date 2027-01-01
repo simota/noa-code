@@ -19,14 +19,6 @@ pub struct SseDecoder {
 }
 
 impl SseDecoder {
-    pub fn pending_bytes(&self) -> usize {
-        self.line.len()
-            + self.event.len()
-            + self.data.len()
-            + self.event_id.as_ref().map_or(0, String::len)
-            + self.last_event_id.as_ref().map_or(0, String::len)
-    }
-
     pub fn last_event_id(&self) -> Option<&str> {
         self.last_event_id.as_deref()
     }

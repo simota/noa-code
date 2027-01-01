@@ -66,7 +66,7 @@ impl Settings {
         let bash_output_max_chars = self.bash_output_max_chars();
         let maintain_project_working_dir = self
             .configured_environment(MAINTAIN_PROJECT_WORKING_DIR)
-            .map(noa_code_tools::parse_env_truthy);
+            .map(super::environment::enabled_switch);
         let bash_shell = self
             .configured_environment(CLAUDE_CODE_SHELL)
             .map(noa_code_tools::resolve_shell_binary);

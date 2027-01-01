@@ -20,7 +20,7 @@ pub(crate) enum NotificationChannel {
 
 impl NotificationChannel {
     pub(crate) async fn from_preference(preferred: &str) -> Self {
-        if preferred == "auto" && in_tmux() {
+        if preferred == "auto" && super::in_tmux() {
             return Self::from_tmux().await.unwrap_or(Self::None);
         }
         let program = std::env::var("TERM_PROGRAM").unwrap_or_default();
@@ -45,7 +45,7 @@ impl NotificationChannel {
         }
         let output = tokio::time::timeout(
             Duration::from_millis(300),
-            tokio::process::Command::new("tmux")
+            tokio::process::Command::from(noa_code_core::credential_free_command("tmux"))
                 .args([
                     "display-message",
                     "-p",
@@ -100,7 +100,9 @@ impl NotificationChannel {
             "auto" if program == "Apple_Terminal" => Self::AppleTerminal,
             "auto" if program == "iTerm.app" => Self::ITerm,
             "auto" if terminal == "xterm-kitty" => Self::Kitty,
-            "auto" if program == "ghostty" || terminal == "xterm-ghostty" => Self::Ghostty,
+            "auto" if program.eq_ignore_ascii_case("ghostty") || terminal == "xterm-ghostty" => {
+                Self::Ghostty
+            }
             _ => Self::None,
         }
     }
@@ -112,7 +114,7 @@ impl NotificationChannel {
         if self == Self::Bell {
             return "\x07".into();
         }
-        let message = super::safe_text(message).replace(['\n', '\t'], " ");
+        let message = super::safe_line(message);
         let message = super::clip_with_ellipsis(&message, 200);
         let sequence = match self {
             Self::ITerm | Self::ITermWithBell => format!("\x1b]9;{message}\x07"),
@@ -124,7 +126,7 @@ impl NotificationChannel {
             Self::None | Self::Bell => unreachable!("handled without OSC"),
         };
         let mut sequence = if tmux {
-            format!("\x1bPtmux;{}\x1b\\", sequence.replace('\x1b', "\x1b\x1b"))
+            super::text::tmux_passthrough(&sequence)
         } else {
             sequence
         };
@@ -152,15 +154,11 @@ impl NotificationChannel {
             }
             return;
         }
-        let sequence = self.sequence(message, in_tmux());
+        let sequence = self.sequence(message, super::in_tmux());
         if !sequence.is_empty() {
             let _ = io::stderr().lock().write_all(sequence.as_bytes());
         }
     }
-}
-
-fn in_tmux() -> bool {
-    std::env::var_os("TMUX").is_some_and(|value| !value.is_empty())
 }
 
 pub(crate) struct PendingNotification {

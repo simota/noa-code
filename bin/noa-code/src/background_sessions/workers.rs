@@ -6,13 +6,14 @@ use std::process::{Child, Command, ExitCode};
 use std::time::{Duration, Instant};
 use std::{fs, io};
 
-use noa_code_agent::SessionResume;
+use noa_code_agent::{Session, SessionResume};
 use noa_code_core::file_lock::FileLock;
 use serde_json::json;
 
 use super::job_spawn::launch_restriction_args;
 use super::listing::{jobs, resolve};
-use super::{Job, POLL, SUPERVISOR_POLL, WORKER_STARTUP, daemon, idle, new_file, plugins};
+use super::reply_delivery::check_open_conversation;
+use super::{Job, POLL, SUPERVISOR_POLL, WORKER_STARTUP, create_marker, daemon, idle, plugins};
 use crate::settings;
 
 pub(crate) fn stop(target: &str) -> io::Result<()> {
@@ -31,7 +32,7 @@ pub(super) fn stop_run(job: &Job) -> io::Result<()> {
 }
 
 pub(super) fn request_stop(job: &Job) -> io::Result<()> {
-    request_worker_exit(&job.path("stop"))?;
+    create_marker(&job.path("stop"))?;
     job.send(&json!({"type":"control_request","request_id":"background-stop","request":{"subtype":"end_session"}}))
 }
 
@@ -169,14 +170,6 @@ fn monitor_worker(job: &Job, worker: &mut Child, host: &mut daemon::Host) -> io:
     }
 }
 
-pub(super) fn request_worker_exit(path: &Path) -> io::Result<()> {
-    match new_file(path) {
-        Ok(_) => Ok(()),
-        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
-        Err(error) => Err(error),
-    }
-}
-
 pub(super) fn wait_for_stop(job: &Job, timeout: Duration) -> io::Result<()> {
     let deadline = Instant::now() + timeout;
     while job.active()? {
@@ -211,9 +204,18 @@ pub(crate) fn respawn(
                 "Start a new shell job to run the command again.",
             ));
         }
-        trust(&job.cwd()?)?;
+        let transcript = job.transcript()?;
+        let cwd = if let Some(path) = &transcript {
+            let saved = Session::read(path)?;
+            check_open_conversation(&saved)?;
+            saved.config.cwd
+        } else {
+            job.check_fresh_restart()?;
+            crate::working_directory(Some(&job.recorded_cwd()?))?
+        };
+        trust(&cwd)?;
         stop_run(&job)?;
-        if let Some(path) = job.transcript()? {
+        if let Some(path) = transcript {
             job.spawn_saved(
                 SessionResume::open(&path)?,
                 job.relaunch_mode(settings::LaunchMode::default())?,
@@ -225,12 +227,7 @@ pub(crate) fn respawn(
                 job.relaunch_mode(settings::LaunchMode::default())?,
             ));
             job.append_saved_settings_args(&mut args)?;
-            job.spawn(
-                false,
-                None,
-                args,
-                Some(&crate::working_directory(Some(&job.recorded_cwd()?))?),
-            )?;
+            job.spawn(false, None, args, Some(&cwd))?;
         }
         println!("Restarted background session {}", job.short_id());
     }

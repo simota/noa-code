@@ -42,7 +42,7 @@ impl Arguments {
             ));
         }
         if !bare {
-            return interview(cwd, &relative).await;
+            return interview(cwd, &relative, self.name.as_deref()).await;
         }
         let name = self
             .name
@@ -123,11 +123,16 @@ fn write_new(path: &Path, contents: &str) -> io::Result<()> {
         .write_all(contents.as_bytes())
 }
 
-async fn interview(cwd: &Path, relative: &Path) -> Result<ExitCode, String> {
-    let guidance = format!(
-        "Interview me about the behavior this plugin should support. Read the plugin, ask for realistic inputs and success criteria, and propose eval cases. After I approve the proposal, put each case in its own directory under {} with prompt.md and graders/*.md, then run the selected cases and review their results with me.",
+fn interview_guidance(relative: &Path, name: Option<&str>) -> String {
+    let requested = name.map_or_else(String::new, |name| format!(" Include a case named {name}."));
+    format!(
+        "Interview me about the behavior this plugin should support. Read the plugin, ask for realistic inputs and success criteria, and propose eval cases. After I approve the proposal, put each case in its own directory under {} with prompt.md and graders/*.md, then run the selected cases and review their results with me.{requested}",
         serde_json::json!(relative.to_string_lossy())
-    );
+    )
+}
+
+async fn interview(cwd: &Path, relative: &Path, name: Option<&str>) -> Result<ExitCode, String> {
+    let guidance = interview_guidance(relative, name);
     if std::env::var_os("CLAUDECODE").as_deref() == Some(OsStr::new("1")) {
         println!("{guidance}");
         return Ok(ExitCode::SUCCESS);
@@ -146,4 +151,16 @@ async fn interview(cwd: &Path, relative: &Path) -> Result<ExitCode, String> {
     } else {
         ExitCode::FAILURE
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_interview_names_the_requested_case() {
+        let guidance = |name| interview_guidance(Path::new("evals"), name);
+        assert!(guidance(Some("refund-flow")).ends_with(" Include a case named refund-flow."));
+        assert!(guidance(None).ends_with("review their results with me."));
+    }
 }

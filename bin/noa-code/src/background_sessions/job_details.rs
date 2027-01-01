@@ -10,7 +10,7 @@ use super::record_cache::{
     LINKED_REQUESTS, MAIN_AGENTS, QUEUED_PROMPTS, SEARCH_TRANSCRIPTS, cached_record,
     input_first_prompt,
 };
-use super::{AgentViewResult, Job, MAIN_AGENT, links, pull_requests, shell_job};
+use super::{AgentViewResult, Job, MAIN_AGENT, links, pull_requests, run_generation, shell_job};
 use crate::settings;
 
 impl Job {
@@ -79,7 +79,7 @@ impl Job {
         let mut runs = Vec::new();
         for entry in fs::read_dir(&self.directory)? {
             let name = entry?.file_name();
-            if let Some(generation) = name.to_str().and_then(|name| name.strip_prefix("run-"))
+            if let Some(generation) = run_generation(name.as_ref())
                 && let Ok(run) = Self::run_directory(&self.directory, generation)
                 && let Ok(started) = run.join("lock").metadata().and_then(|meta| meta.modified())
             {

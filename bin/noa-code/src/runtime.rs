@@ -60,6 +60,7 @@ pub(crate) use idle::{IdleModel, IdleRequest};
 pub use interrupt::{TurnInterrupt, active_interrupt};
 pub use noa_code_agent::VERIFICATION_FEEDBACK;
 pub(crate) use notices::tool_rows;
+pub(crate) use observer::deferred_tool_resume_disabled;
 pub(crate) use plain_input::input_ready;
 pub use plain_input::{PlainInput, read_task};
 use terminal::LastLine;

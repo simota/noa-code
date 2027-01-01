@@ -54,6 +54,12 @@ pub enum Environment {
     Rich,
 }
 
+impl Environment {
+    pub(crate) fn for_screen(rich: bool) -> Self {
+        if rich { Self::Rich } else { Self::Plain }
+    }
+}
+
 pub struct Choice {
     pub model: Option<String>,
     pub(super) requested_model: Option<String>,

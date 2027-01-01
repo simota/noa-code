@@ -74,11 +74,10 @@ pub(crate) use launch::LaunchMode;
 pub(crate) use layer_sources::inspect_file_layers;
 use layer_sources::{SettingsLayer, file_layers};
 pub(crate) use local::{
-    LocalSettings, effective_uid, lock_personal_file, private_directory, read_object,
-    read_personal_file, read_project_object, repair_instruction_file, repair_settings_syntax,
-    replace_file_contents, replace_json_array, replace_object, repository_worktree,
-    save_status_line, update_project_object, update_settings_file,
-    update_settings_file_with_lock_wait,
+    LocalSettings, lock_personal_file, private_directory, read_object, read_personal_file,
+    read_project_object, repair_instruction_file, repair_settings_syntax, replace_file_contents,
+    replace_json_array, replace_object, repository_worktree, save_status_line,
+    update_project_object, update_settings_file, update_settings_file_with_lock_wait,
 };
 pub(crate) use model_catalog::{
     SMALL_MODEL_PINS, canonical_id, known_anthropic_model_id, pinned_small_model,
