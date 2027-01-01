@@ -1,5 +1,9 @@
 use super::*;
 
+pub(crate) fn deferred_tool_resume_disabled() -> bool {
+    std::env::var_os("CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME").is_some_and(|value| value == "1")
+}
+
 impl Observer for Terminal {
     fn finish_after_tool_batch(&self) -> Option<&'static str> {
         (self.structured_answer.is_none() && self.structured_failures >= self.structured_attempts)
@@ -88,9 +92,7 @@ impl Observer for Terminal {
     }
 
     fn skip_deferred_tool_resume(&self) -> bool {
-        (self.final_only || self.structured_output.is_some())
-            && std::env::var_os("CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME")
-                .is_some_and(|value| value == "1")
+        (self.final_only || self.structured_output.is_some()) && deferred_tool_resume_disabled()
     }
 
     fn on_deferred_tool_dropped(

@@ -42,7 +42,7 @@ const LEGACY_MAX_SUBAGENTS_PER_SESSION_ENV: &str = "CLAUDE_CODE_MAX_SUBAGENTS_PE
 const LEGACY_WORKER_CHECKIN_SECONDS_ENV: &str =
     "CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS";
 
-const ENABLE_AUTO_MODE_ENV: &str = "CLAUDE_CODE_ENABLE_AUTO_MODE";
+const LEGACY_ENABLE_AUTO_MODE_ENV: &str = "CLAUDE_CODE_ENABLE_AUTO_MODE";
 
 pub(super) fn retained_environment(key: &str, value: &Value, repo_settings: bool) -> bool {
     if matches!(
@@ -151,7 +151,7 @@ pub(super) fn retained_environment(key: &str, value: &Value, repo_settings: bool
                 | MAX_TURNS_ENV
                 | SIMPLE_SYSTEM_PROMPT_ENV
                 | DISABLE_INSTALLATION_CHECKS_ENV
-                | ENABLE_AUTO_MODE_ENV
+                | LEGACY_ENABLE_AUTO_MODE_ENV
                 | LEGACY_WORKER_CHECKIN_SECONDS_ENV
                 | LEGACY_MAX_SUBAGENTS_PER_SESSION_ENV
                 | AUTOMOUNT_ROOTS_ENV

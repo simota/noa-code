@@ -24,8 +24,8 @@ mod tests;
 mod workspace;
 
 pub use plugins::{
-    InlinePlugin, InlinePluginFailure, LocalPlugin, PluginDiscovery, PluginPromptCost,
-    PluginPromptInventory,
+    InlinePlugin, InlinePluginFailure, LocalPlugin, PLUGIN_COMPONENTS, PluginDiscovery,
+    PluginPromptCost, PluginPromptInventory,
 };
 pub use skills::project_root;
 pub use skills::{

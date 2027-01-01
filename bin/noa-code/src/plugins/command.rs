@@ -27,22 +27,6 @@ const MAX_STDOUT_BYTES: u64 = 16_384;
 const MAX_COPY_BYTES: u64 = 256 * 1024 * 1024;
 const MAX_COPY_ENTRIES: usize = 20_000;
 
-const TOP_LEVEL_CONTENT: &[&str] = &[
-    ".claude-plugin",
-    "SKILL.md",
-    "skills",
-    "commands",
-    "agents",
-    "hooks",
-    ".mcp.json",
-    ".lsp.json",
-    "output-styles",
-    "workflows",
-    "themes",
-    "monitors",
-    "bin",
-];
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum CommandMode {
     Copy,
@@ -300,14 +284,10 @@ fn validate_printed_directory(
 }
 
 fn has_plugin_content(dir: &Path) -> bool {
-    TOP_LEVEL_CONTENT.iter().any(|entry| {
-        let path = dir.join(entry);
-        if *entry == ".claude-plugin" {
-            path.is_dir()
-        } else {
-            path.exists()
-        }
-    })
+    dir.join(".claude-plugin").is_dir()
+        || noa_code_tools::PLUGIN_COMPONENTS
+            .iter()
+            .any(|component| dir.join(component).exists())
 }
 
 fn read_manifest_version(dir: &Path, rules: &PermissionRules) -> Option<String> {

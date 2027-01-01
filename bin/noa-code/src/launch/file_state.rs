@@ -210,9 +210,7 @@ pub(super) async fn prepare_file_state(
                 .unwrap_or_default(),
         )
     });
-    let skip_deferred_on_resume = print
-        && std::env::var_os("CLAUDE_CODE_DISABLE_DEFERRED_TOOL_RESUME")
-            .is_some_and(|value| value == "1");
+    let skip_deferred_on_resume = print && crate::runtime::deferred_tool_resume_disabled();
     let startup_deferred = !skip_deferred_on_resume
         && start
             .continuing_snapshot()

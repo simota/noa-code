@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use crate::PermissionRules;
 
 use super::{
-    COMPONENTS, InlinePlugin, InlinePluginFailure, LocalPlugin, MANIFEST, PluginDiscovery,
+    InlinePlugin, InlinePluginFailure, LocalPlugin, MANIFEST, PLUGIN_COMPONENTS, PluginDiscovery,
     PluginManifest, PluginSource,
 };
 
@@ -191,7 +191,7 @@ fn plugin_roots(path: &Path) -> io::Result<Vec<PathBuf>> {
         ));
     }
     if root.join(MANIFEST).symlink_metadata().is_ok()
-        || COMPONENTS
+        || PLUGIN_COMPONENTS
             .iter()
             .any(|component| root.join(component).exists())
     {

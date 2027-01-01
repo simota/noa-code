@@ -51,9 +51,10 @@ mod worktree_include;
 
 pub use context::{
     ContextFiles, DEFAULT_SKILL_LISTING_MAX_DESC_CHARS, ForkedSkill, InlinePlugin,
-    InlinePluginFailure, LocalPlugin, PluginDiscovery, PluginPromptCost, PluginPromptInventory,
-    SkillContent, SkillEffortRequest, SkillHookRegistrar, SkillHooks, SkillOrigin, SkillShell,
-    SkillShellDecision, SkillShellGuard, SkillShellInput, SkillShellRuntime,
+    InlinePluginFailure, LocalPlugin, PLUGIN_COMPONENTS, PluginDiscovery, PluginPromptCost,
+    PluginPromptInventory, SkillContent, SkillEffortRequest, SkillHookRegistrar, SkillHooks,
+    SkillOrigin, SkillShell, SkillShellDecision, SkillShellGuard, SkillShellInput,
+    SkillShellRuntime,
     agents::{
         AgentDefinition, AgentMemoryScope, AgentSource, agent_files, directory_agent_files,
         plugin_agent_files, valid_agent_name,

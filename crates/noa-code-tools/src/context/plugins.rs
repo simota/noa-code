@@ -25,7 +25,7 @@ pub use inventory::{PluginPromptCost, PluginPromptInventory};
 pub(super) use markdown::expand_plugin_markdown;
 
 pub(super) const MANIFEST: &str = ".claude-plugin/plugin.json";
-const COMPONENTS: &[&str] = &[
+pub const PLUGIN_COMPONENTS: &[&str] = &[
     "SKILL.md",
     "skills",
     "commands",

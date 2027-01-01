@@ -22,6 +22,15 @@ pub struct LocalSettings {
     state: Option<PathBuf>,
 }
 
+pub(super) fn permission_state_directory(state: Option<&Path>) -> io::Result<PathBuf> {
+    let state = state.ok_or_else(|| io::Error::other("no user state directory"))?;
+    DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(state)?;
+    private_directory(state)?.ok_or_else(|| io::Error::other("permission state is not private"))
+}
+
 impl LocalSettings {
     pub fn for_workspace(cwd: &Path) -> Self {
         Self {
@@ -82,27 +91,11 @@ impl LocalSettings {
     }
 
     pub fn remember_external_imports(&self, approved: bool) -> io::Result<bool> {
-        let state = self
-            .state
-            .as_deref()
-            .ok_or_else(|| io::Error::other("no user state directory"))?;
         let key = self
             .root
             .to_str()
             .ok_or_else(|| io::Error::other("project path is not UTF-8"))?;
-        DirBuilder::new()
-            .recursive(true)
-            .mode(0o700)
-            .create(state)?;
-        let state = private_directory(state)?
-            .ok_or_else(|| io::Error::other("permission state is not private"))?;
-        let lock = OpenOptions::new()
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .mode(0o600)
-            .open(state.join("instruction-imports.lock"))?;
-        let _lock = FileLock::exclusive_within(lock, INHERITED_LOCK_GRACE)?;
+        let (state, _lock) = self.locked_state("instruction-imports.lock")?;
         let path = state.join("instruction-imports.json");
         let mut approvals = read_object(&path, &state)?;
         if let Some(existing) = approvals.get(key).and_then(Value::as_bool) {
@@ -113,6 +106,18 @@ impl LocalSettings {
         Ok(approved)
     }
 
+    fn locked_state(&self, lock: &str) -> io::Result<(PathBuf, FileLock)> {
+        let state = permission_state_directory(self.state.as_deref())?;
+        let file = OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .mode(0o600)
+            .open(state.join(lock))?;
+        let lock = FileLock::exclusive_within(file, INHERITED_LOCK_GRACE)?;
+        Ok((state, lock))
+    }
+
     pub fn remember(&self, directory: &Path) -> io::Result<PathBuf> {
         let path = self.root.join(FILE);
         let key = path
@@ -121,23 +126,7 @@ impl LocalSettings {
         let directory = directory
             .to_str()
             .ok_or_else(|| io::Error::other("directory path is not UTF-8"))?;
-        let state = self
-            .state
-            .as_deref()
-            .ok_or_else(|| io::Error::other("no user state directory"))?;
-        DirBuilder::new()
-            .recursive(true)
-            .mode(0o700)
-            .create(state)?;
-        let state = private_directory(state)?
-            .ok_or_else(|| io::Error::other("permission state is not private"))?;
-        let lock = OpenOptions::new()
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .mode(0o600)
-            .open(state.join("directories.lock"))?;
-        let _lock = FileLock::exclusive_within(lock, INHERITED_LOCK_GRACE)?;
+        let (state, _lock) = self.locked_state("directories.lock")?;
 
         self.check_personal_file()?;
         let approval_path = state.join("directories.json");
