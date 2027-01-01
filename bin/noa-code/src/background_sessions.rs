@@ -121,6 +121,21 @@ pub(crate) fn create_private_fifo(path: &Path) -> io::Result<()> {
     }
 }
 
+pub(crate) struct PrivateFifo(pub(crate) PathBuf);
+
+impl PrivateFifo {
+    pub(crate) fn create(path: PathBuf) -> io::Result<Self> {
+        create_private_fifo(&path)?;
+        Ok(Self(path))
+    }
+}
+
+impl Drop for PrivateFifo {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
 const POLL: Duration = Duration::from_millis(50);
 const WORKER_STARTUP: Duration = Duration::from_secs(5);
 const SUPERVISOR_POLL: Duration = Duration::from_millis(100);

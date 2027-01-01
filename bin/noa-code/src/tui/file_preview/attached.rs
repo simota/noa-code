@@ -1,4 +1,4 @@
-use std::fs::{self, File};
+use std::fs::File;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -11,7 +11,7 @@ use tokio::sync::oneshot;
 use tokio::task::{JoinHandle, JoinSet};
 
 use super::{Location, MAX_BYTES, Preview, PreviewAccess};
-use crate::background_sessions::create_private_fifo;
+use crate::background_sessions::PrivateFifo;
 use crate::managed_sessions::{parse_session_id, random_session_id};
 
 pub(crate) const REQUEST_PIPE: &str = "file-preview-requests";
@@ -21,24 +21,9 @@ const MAX_REQUEST_BYTES: u64 = 32 * 1024;
 const MAX_RESPONSE_BYTES: u64 = MAX_BYTES * 6 + MAX_REQUEST_BYTES;
 type Response = Result<(String, Vec<String>, usize), String>;
 
-struct Pipe(PathBuf);
-
-impl Pipe {
-    fn create(path: PathBuf) -> io::Result<Self> {
-        create_private_fifo(&path)?;
-        Ok(Self(path))
-    }
-}
-
-impl Drop for Pipe {
-    fn drop(&mut self) {
-        let _ = fs::remove_file(&self.0);
-    }
-}
-
 pub(crate) struct Worker {
     task: JoinHandle<()>,
-    _requests: Pipe,
+    _requests: PrivateFifo,
 }
 
 impl Worker {
@@ -47,7 +32,7 @@ impl Worker {
         cwd: PathBuf,
         rules: Arc<PermissionRules>,
     ) -> io::Result<Self> {
-        let requests = Pipe::create(input.with_file_name(REQUEST_PIPE))?;
+        let requests = PrivateFifo::create(input.with_file_name(REQUEST_PIPE))?;
         let mut receiver = OpenOptions::new().open_receiver(&requests.0)?;
         let keep_open = OpenOptions::new().open_sender(&requests.0)?;
         let queue = requests.0.clone();
@@ -168,8 +153,8 @@ async fn open(queue: PathBuf, frame: Vec<u8>) -> io::Result<Preview> {
     let id = random_session_id()?;
     let mut queue_sender = OpenOptions::new().open_sender(&queue)?;
     let (input, output) = reply_paths(&queue, &id);
-    let input = Pipe::create(input)?;
-    let output = Pipe::create(output)?;
+    let input = PrivateFifo::create(input)?;
+    let output = PrivateFifo::create(output)?;
     let _input_reader = OpenOptions::new().open_receiver(&input.0)?;
     let mut request = OpenOptions::new().open_sender(&input.0)?;
     let mut reply = OpenOptions::new().open_receiver(&output.0)?;
