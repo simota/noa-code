@@ -318,6 +318,11 @@ fn attached_chat_send_now_submits_the_draft_after_existing_queued_input() {
         .output()
         .unwrap();
     assert!(started.status.success(), "{}", text(&started).1);
+    let deadline = Instant::now() + Duration::from_secs(7);
+    while !workspace.path("send-started").is_file() {
+        assert!(Instant::now() < deadline, "the prompt hook did not start");
+        std::thread::sleep(Duration::from_millis(10));
+    }
     let attached = terminal_sequence(
         command(),
         &["attach", id],
