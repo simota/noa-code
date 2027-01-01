@@ -48,6 +48,7 @@ mod local_commands;
 mod output_capture;
 mod panel;
 mod response_line;
+mod response_preview;
 mod session;
 #[cfg(test)]
 mod tests;

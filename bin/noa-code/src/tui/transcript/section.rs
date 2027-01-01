@@ -96,10 +96,9 @@ impl Section {
     pub(super) fn display_title(&self, format: &TimeFormat) -> Cow<'_, str> {
         self.timestamp
             .and_then(|seconds| format.transcript_timestamp(seconds))
-            .map_or_else(
-                || Cow::Borrowed(self.title.as_str()),
-                |timestamp| Cow::Owned(format!("{} · {timestamp}", self.title)),
-            )
+            .map_or(Cow::Borrowed(self.title.as_str()), |timestamp| {
+                Cow::Owned(format!("{} · {timestamp}", self.title))
+            })
     }
 
     pub(super) fn append_rows(

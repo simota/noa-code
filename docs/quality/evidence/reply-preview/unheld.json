@@ -1,0 +1,206 @@
+{
+  "parameters": {
+    "lines": 990,
+    "delta": 20,
+    "interval_ms": 5,
+    "columns": 100,
+    "rows": 40,
+    "runs": 5,
+    "unlinked": true
+  },
+  "reply": {
+    "characters": 37776,
+    "lines": 990,
+    "sha256": "56d63a411af9c6716054d29e73fe4f5ce15cc9ba9327a1c4c6915b2ff4ea1a04"
+  },
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "logical_cpus": 4,
+    "load_average_before": [
+      0.48193359375,
+      1.841796875,
+      2.41162109375
+    ]
+  },
+  "binaries": [
+    {
+      "path": "noa-base",
+      "sha256": "920f802520e304610562e2da423b20bce2a9f59792d78fb79c507308e9c4f96c"
+    },
+    {
+      "path": "noa-final",
+      "sha256": "5a26c064e80901154d3c563cd9dd05a0b93e64098ef59e2bfef99ebc6df0b593"
+    }
+  ],
+  "runs": [
+    {
+      "run": 0,
+      "binary": "noa-base",
+      "cpu_ms": 531.5,
+      "stream_ms": 9469.6,
+      "lag_after_last_byte_ms": 10.4,
+      "echo_median_ms": 5.03,
+      "echo_max_ms": 5.64,
+      "echoes": 10,
+      "issue_links": 0,
+      "output_bytes": 1981819
+    },
+    {
+      "run": 0,
+      "binary": "noa-final",
+      "cpu_ms": 538.74,
+      "stream_ms": 9469.6,
+      "lag_after_last_byte_ms": 10.6,
+      "echo_median_ms": 5.04,
+      "echo_max_ms": 5.39,
+      "echoes": 10,
+      "issue_links": 0,
+      "output_bytes": 1982550
+    },
+    {
+      "run": 1,
+      "binary": "noa-final",
+      "cpu_ms": 507.12,
+      "stream_ms": 9469.6,
+      "lag_after_last_byte_ms": 11.8,
+      "echo_median_ms": 5.07,
+      "echo_max_ms": 5.15,
+      "echoes": 10,
+      "issue_links": 0,
+      "output_bytes": 1981088
+    },
+    {
+      "run": 1,
+      "binary": "noa-base",
+      "cpu_ms": 514.85,
+      "stream_ms": 9469.7,
+      "lag_after_last_byte_ms": 11.1,
+      "echo_median_ms": 5.06,
+      "echo_max_ms": 5.23,
+      "echoes": 10,
+      "issue_links": 0,
+      "output_bytes": 1981819
+    },
+    {
+      "run": 2,
+      "binary": "noa-base",
+      "cpu_ms": 560.07,
+      "stream_ms": 9469.5,
+      "lag_after_last_byte_ms": 10.9,
+      "echo_median_ms": 5.06,
+      "echo_max_ms": 5.31,
+      "echoes": 10,
+      "issue_links": 0,
+      "output_bytes": 1981819
+    },
+    {
+      "run": 2,
+      "binary": "noa-final",
+      "cpu_ms": 557.93,
+      "stream_ms": 9469.7,
+      "lag_after_last_byte_ms": 12.2,
+      "echo_median_ms": 5.14,
+      "echo_max_ms": 5.33,
+      "echoes": 10,
+      "issue_links": 0,
+      "output_bytes": 1981819
+    },
+    {
+      "run": 3,
+      "binary": "noa-final",
+      "cpu_ms": 531.59,
+      "stream_ms": 9469.6,
+      "lag_after_last_byte_ms": 10.6,
+      "echo_median_ms": 5.11,
+      "echo_max_ms": 5.49,
+      "echoes": 10,
+      "issue_links": 0,
+      "output_bytes": 1982550
+    },
+    {
+      "run": 3,
+      "binary": "noa-base",
+      "cpu_ms": 568.13,
+      "stream_ms": 9469.6,
+      "lag_after_last_byte_ms": 12.1,
+      "echo_median_ms": 5.1,
+      "echo_max_ms": 5.16,
+      "echoes": 10,
+      "issue_links": 0,
+      "output_bytes": 1981819
+    },
+    {
+      "run": 4,
+      "binary": "noa-base",
+      "cpu_ms": 538.12,
+      "stream_ms": 9469.7,
+      "lag_after_last_byte_ms": 11.1,
+      "echo_median_ms": 5.04,
+      "echo_max_ms": 5.51,
+      "echoes": 10,
+      "issue_links": 0,
+      "output_bytes": 1982550
+    },
+    {
+      "run": 4,
+      "binary": "noa-final",
+      "cpu_ms": 523.96,
+      "stream_ms": 9469.7,
+      "lag_after_last_byte_ms": 11.3,
+      "echo_median_ms": 5.03,
+      "echo_max_ms": 5.1,
+      "echoes": 10,
+      "issue_links": 0,
+      "output_bytes": 1979626
+    }
+  ],
+  "summary": [
+    {
+      "binary": "noa-base",
+      "cpu_ms": {
+        "median": 538.12,
+        "min": 514.85,
+        "max": 568.13
+      },
+      "lag_after_last_byte_ms": {
+        "median": 11.1,
+        "min": 10.4,
+        "max": 12.1
+      },
+      "echo_median_ms": {
+        "median": 5.06,
+        "min": 5.03,
+        "max": 5.1
+      },
+      "echo_max_ms": {
+        "median": 5.31,
+        "min": 5.16,
+        "max": 5.64
+      }
+    },
+    {
+      "binary": "noa-final",
+      "cpu_ms": {
+        "median": 531.59,
+        "min": 507.12,
+        "max": 557.93
+      },
+      "lag_after_last_byte_ms": {
+        "median": 11.3,
+        "min": 10.6,
+        "max": 12.2
+      },
+      "echo_median_ms": {
+        "median": 5.07,
+        "min": 5.03,
+        "max": 5.14
+      },
+      "echo_max_ms": {
+        "median": 5.33,
+        "min": 5.1,
+        "max": 5.49
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+use super::response_preview::{Preview, PreviewLayout};
 use super::*;
 
 #[derive(Clone, Default)]
@@ -10,6 +11,7 @@ struct ResponseBuffer {
     pub(super) reply: Option<Reply>,
     pub(super) prose: Option<prose::Layout>,
     pub(super) markdown: Option<Markdown>,
+    preview: Preview,
     fences: Option<crate::tui::syntax::Fences>,
     code_colors: bool,
     pub(super) strike: bool,
@@ -204,13 +206,22 @@ impl ResponseLine {
     }
 
     pub(in crate::tui) fn visible_rows(&self, width: usize, limit: usize) -> Vec<String> {
-        let buffer = self.0.lock().expect("response line lock");
-        let pending = &buffer.pending;
+        let mut buffer = self.0.lock().expect("response line lock");
+        let ResponseBuffer {
+            pending,
+            prose,
+            markdown,
+            preview,
+            ..
+        } = &mut *buffer;
+        if pending.is_empty() {
+            *preview = Preview::default();
+        }
         if limit == 0 || pending.is_empty() {
             return Vec::new();
         }
-        if buffer.markdown.is_none()
-            && let Some(mut layout) = buffer.prose
+        if markdown.is_none()
+            && let Some(mut layout) = *prose
         {
             let mut rows = Vec::new();
             transcript::wrap_display_lines(layout.lines(pending, width), None, &mut rows, &[]);
@@ -219,32 +230,16 @@ impl ResponseLine {
                 .map(|(row, _)| row)
                 .collect();
         }
-        let body = pending.strip_suffix('\n').unwrap_or(pending);
-        let mut markdown = buffer.markdown.clone();
+        let mut markdown = markdown.clone();
         if let Some(markdown) = &mut markdown {
-            markdown.max_prose_width = buffer.prose.as_ref().map(prose::Layout::max);
+            markdown.max_prose_width = prose.as_ref().map(prose::Layout::max);
         }
-        let lines: Vec<_> = body.split('\n').collect();
-        let rows: Vec<String> = lines
-            .iter()
-            .enumerate()
-            .flat_map(|(index, line)| {
-                if let Some(markdown) = &mut markdown {
-                    markdown.measure_table(&lines[index..], width);
-                    return markdown.rows(line, width, render::color_enabled());
-                }
-                render::wrap(&render::cells(line, render::Style::PLAIN), width, &[], &[])
-            })
-            .flat_map(|row| {
-                if render::cells_width(&row) > width {
-                    render::wrap(&row, width, &[], &[])
-                } else {
-                    vec![row]
-                }
-            })
-            .map(|row| render::plain(&row))
-            .collect();
-        rows[rows.len().saturating_sub(limit)..].to_vec()
+        let layout = PreviewLayout {
+            width,
+            color: render::color_enabled(),
+            markdown,
+        };
+        preview.last_rows(pending, layout, limit)
     }
 }
 

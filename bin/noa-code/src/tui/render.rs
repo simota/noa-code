@@ -356,7 +356,7 @@ fn list_marker(body: &str) -> Option<&str> {
         .map(|_| &body[..digits + 2])
 }
 
-#[derive(Default, Clone)]
+#[derive(Default, Clone, PartialEq)]
 pub(crate) struct Markdown {
     fence: Option<String>,
     strike: bool,
@@ -365,7 +365,7 @@ pub(crate) struct Markdown {
     pub(crate) max_prose_width: Option<usize>,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 enum ReplyPosition {
     Start,
     Body,
@@ -564,7 +564,7 @@ fn is_table_line(line: &str) -> bool {
 
 const MEASURED_TABLE_LINES: usize = 40;
 
-#[derive(Clone, Default)]
+#[derive(Clone, Default, PartialEq)]
 pub(super) struct TableLayout {
     open: bool,
     widths: Option<Arc<[usize]>>,

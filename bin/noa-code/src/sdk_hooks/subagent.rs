@@ -21,10 +21,9 @@ pub(super) fn new_subagent_context(
     if notes.is_empty() {
         return Vec::new();
     }
-    let history = compaction.map_or_else(
-        || std::borrow::Cow::Borrowed(history),
-        |compaction| compaction.project(history, None),
-    );
+    let history = compaction.map_or(std::borrow::Cow::Borrowed(history), |compaction| {
+        compaction.project(history, None)
+    });
     let after = history
         .iter()
         .rposition(has_compaction_summary)

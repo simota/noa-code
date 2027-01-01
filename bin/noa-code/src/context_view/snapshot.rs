@@ -37,10 +37,12 @@ impl Snapshot {
         messages: &[Message],
         context: &SessionContext,
     ) -> Self {
-        let messages = context.compaction.as_ref().map_or_else(
-            || std::borrow::Cow::Borrowed(messages),
-            |summary| summary.project(messages, None),
-        );
+        let messages = context
+            .compaction
+            .as_ref()
+            .map_or(std::borrow::Cow::Borrowed(messages), |summary| {
+                summary.project(messages, None)
+            });
         Self {
             api_usage: context.usage.clone(),
             ..Self::measure(system, tools, Arc::new(messages.into_owned()))

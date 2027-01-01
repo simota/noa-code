@@ -52,10 +52,9 @@ pub async fn attach(
         if let Some((path, attachment)) = loaded {
             if let Some(lookup) = instructions {
                 let history = active_history.get_or_init(|| {
-                    compaction.map_or_else(
-                        || std::borrow::Cow::Borrowed(history),
-                        |compaction| compaction.project(history, None),
-                    )
+                    compaction.map_or(std::borrow::Cow::Borrowed(history), |compaction| {
+                        compaction.project(history, None)
+                    })
                 });
                 attachments.extend(
                     lookup(&path)

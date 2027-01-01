@@ -233,7 +233,7 @@ fn status_fields_at(
         "warm":expires.is_some_and(|time| now < time),"caching_observed":stats.last_activity.is_some(),
         "ttl":lifetime.map(|(_,label)| label),"expires_at":expires,"requests":history.replies.len(),
         "misses":stats.misses,"expected_rebuilds":stats.expected_rebuilds,
-        "hit_ratio":(stats.status_input != 0).then(|| stats.status_cached as f64 / stats.status_input as f64),
+        "hit_ratio":(stats.status_input != 0).then_some(stats.status_cached as f64 / stats.status_input as f64),
         "cache_write_tokens":stats.written,"miss_recache_tokens":stats.recached,
         "last_miss_at":stats.last_miss,"last_miss_cause":last_cause,"miss_causes":stats.miss_causes,
         "recache_tokens_if_cold":current.map(|(_,_,tokens)| tokens),
