@@ -21,24 +21,11 @@ impl EndConversation {
     }
 
     pub fn supports_model(model: &str) -> bool {
-        let model = model.strip_suffix("[1m]").unwrap_or(model);
-        let mut parts = model.split('-');
-        if parts.next() != Some("claude") {
-            return false;
-        }
-        let minimum = match parts.next() {
-            Some("opus") => (4, 8),
-            Some("sonnet" | "fable") => (5, 0),
-            _ => return false,
-        };
-        let Some(major) = parts.next().and_then(|major| major.parse::<u16>().ok()) else {
-            return false;
-        };
-        let minor = parts
-            .next()
-            .and_then(|minor| minor.parse::<u16>().ok())
-            .unwrap_or(0);
-        (major, minor) >= minimum
+        noa_code_core::claude_model_release(model).is_some_and(|(family, release)| match family {
+            "opus" => release >= (4, 8),
+            "sonnet" | "fable" => release >= (5, 0),
+            _ => false,
+        })
     }
 }
 
@@ -89,5 +76,28 @@ pub(super) fn outcome(messages: Vec<Message>) -> Outcome {
         stop: stop(),
         final_text: CONVERSATION_CLOSED.into(),
         messages,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::EndConversation;
+
+    #[test]
+    fn model_support_ignores_either_spelling_of_the_context_suffix() {
+        for model in ["claude-opus-4-8", "claude-sonnet-5", "claude-fable-5-2"] {
+            for suffix in ["", "[1m]", "[1M]"] {
+                let model = format!("{model}{suffix}");
+                assert!(EndConversation::supports_model(&model), "{model}");
+            }
+        }
+        for model in [
+            "claude-opus-4-7[1M]",
+            "claude-haiku-5-5",
+            "opus-5",
+            "claude-opus",
+        ] {
+            assert!(!EndConversation::supports_model(model), "{model}");
+        }
     }
 }

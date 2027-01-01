@@ -13,6 +13,7 @@ mod media;
 mod message;
 mod model_client;
 mod model_error;
+mod model_name;
 pub mod network;
 mod provider_credentials;
 pub mod read_path;
@@ -34,6 +35,7 @@ pub use message::{
 };
 pub use model_client::{LocalCompaction, ModelClient, ModelUpdate, TurnEffort};
 pub use model_error::ModelError;
+pub use model_name::{claude_model_release, strip_extended_context_suffix};
 pub use provider_credentials::{PROVIDER_CREDENTIAL_ENV, withhold_provider_credentials};
 pub use request::{PromptCache, Request, Response, StopReason, ToolSearchCatalog};
 pub use temp_dir::{

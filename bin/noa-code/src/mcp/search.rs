@@ -71,25 +71,12 @@ impl Mode {
 }
 
 fn supports_search(model: &str) -> bool {
-    let model = noa_code_anthropic::strip_extended_context_suffix(model).unwrap_or(model);
-    let mut parts = model.split('-');
-    if parts.next() != Some("claude") {
-        return false;
-    }
-    let minimum = match parts.next() {
-        Some("haiku") => (4, 5),
-        Some("opus" | "sonnet") => (4, 0),
-        Some("fable") => (5, 0),
-        _ => return false,
-    };
-    let Some(major) = parts.next().and_then(|major| major.parse::<u16>().ok()) else {
-        return false;
-    };
-    let minor = parts
-        .next()
-        .and_then(|minor| minor.parse::<u16>().ok())
-        .unwrap_or(0);
-    (major, minor) >= minimum
+    noa_code_core::claude_model_release(model).is_some_and(|(family, release)| match family {
+        "haiku" => release >= (4, 5),
+        "opus" | "sonnet" => release >= (4, 0),
+        "fable" => release >= (5, 0),
+        _ => false,
+    })
 }
 
 #[derive(Default)]
