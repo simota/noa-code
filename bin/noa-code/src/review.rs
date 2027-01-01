@@ -151,7 +151,7 @@ fn git_operation_in_progress(cwd: &Path, git_dir: &Path) -> io::Result<bool> {
     }
     for reference in ["CHERRY_PICK_HEAD", "REVERT_HEAD"] {
         let status = crate::worktree::git(cwd)
-            .args(["show-ref", "--verify", "--quiet", reference])
+            .args(["rev-parse", "--verify", "--quiet", reference])
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .status()?;
