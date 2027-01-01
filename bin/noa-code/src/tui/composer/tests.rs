@@ -437,7 +437,6 @@ fn a_resumed_banner_recalls_the_last_request_and_reply_but_status_does_not() {
         name: None,
         has_history: true,
         last_turn: "completed".into(),
-        is_saved: true,
         path: None,
         last_exchange: Some((
             "Explain   the crates\nand their roles".into(),
@@ -487,7 +486,6 @@ fn wide_status_aligns_every_value_and_names_the_recording_file() {
         name: None,
         has_history: false,
         last_turn: "None yet".into(),
-        is_saved: true,
         path: Some(PathBuf::from("/project/notes/session.jsonl")),
         last_exchange: None,
     };

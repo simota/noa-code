@@ -384,3 +384,19 @@ fn an_approval_draft_never_applies_to_a_different_request() {
     view.draft.recall(true);
     assert!(view.draft.text().is_empty());
 }
+
+#[test]
+fn a_stopped_session_cancels_every_request_it_can_no_longer_answer() {
+    let mut view = View {
+        recall_request: Some("recall".into()),
+        ..View::default()
+    };
+    assert!(!view.cancel_stopped_requests(AttachmentState::Running));
+    assert!(view.recall_request.is_some());
+    assert!(view.cancel_stopped_requests(AttachmentState::Stopped));
+    assert!(view.recall_request.is_none());
+    assert_eq!(view.notice, "This session has stopped.");
+    view.notice.clear();
+    assert!(!view.cancel_stopped_requests(AttachmentState::Stopped));
+    assert!(view.notice.is_empty());
+}

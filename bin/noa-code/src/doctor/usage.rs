@@ -377,8 +377,7 @@ impl LocalUsage {
         rows.sort_by_key(|(_, (metric, _))| Reverse(metric.tokens));
         report.push_str("\n\nLoops");
         for (prompt, (metric, last)) in rows.iter().take(LOOP_ROWS) {
-            let prompt =
-                crate::tui::safe_text(&prompt.split_whitespace().collect::<Vec<_>>().join(" "));
+            let prompt = crate::tui::one_line(prompt);
             let run_label = if metric.requests == 1 { "run" } else { "runs" };
             let average = metric.tokens / metric.requests as u128;
             let age = activity::duration(self.end - last.unix_seconds);

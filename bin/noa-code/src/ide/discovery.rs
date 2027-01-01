@@ -74,7 +74,7 @@ fn candidate(
     let raw_name = lock["ideName"]
         .as_str()
         .or_else(|| skip_valid_check.then_some("IDE"))?;
-    let name = tui::safe_text(raw_name).replace(['\n', '\t'], " ");
+    let name = tui::safe_line(raw_name);
     Some(Candidate {
         name,
         port,

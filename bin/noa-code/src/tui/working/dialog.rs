@@ -38,6 +38,7 @@ pub(crate) async fn with_async_dialog<F: Future>(read: F) -> F::Output {
     DIALOG_REQUESTS.fetch_add(1, Ordering::AcqRel);
     let _request = DialogRequest;
     let _dialog = ASYNC_DIALOG.lock().await;
+    DIALOG_SHOWN.store(true, std::sync::atomic::Ordering::Relaxed);
     let _pause = crate::tui::plain::pause();
     let _ = super::output_capture::restore();
     close_prompt_for_dialog(&mut WORKING_INPUT.lock().expect("terminal input lock"));

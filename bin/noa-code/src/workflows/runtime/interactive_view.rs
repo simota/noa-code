@@ -29,10 +29,10 @@ pub(crate) fn run_interactive_view(
     registry: &WorkflowRegistry,
     cwd: &Path,
     user_config: Option<&Path>,
-) -> io::Result<Option<String>> {
+) -> io::Result<()> {
     let initial_runs = registry.list();
     if initial_runs.is_empty() {
-        return Ok(None);
+        return Ok(());
     }
     let mut view = ViewState {
         level: if initial_runs.len() == 1 {
@@ -50,7 +50,7 @@ pub(crate) fn run_interactive_view(
     let mut stdout = io::stdout();
     execute!(stdout, EnterAlternateScreen, cursor::Hide)?;
 
-    let result = (|| -> io::Result<Option<String>> {
+    let result = (|| -> io::Result<()> {
         let mut last_draw = Instant::now() - Duration::from_secs(1);
         loop {
             if last_draw.elapsed() >= Duration::from_millis(120) {
@@ -76,7 +76,7 @@ pub(crate) fn run_interactive_view(
             }
             view.notice.clear();
             if view.handle_key(key.code, registry, cwd, user_config) {
-                return Ok(None);
+                return Ok(());
             }
             last_draw = Instant::now() - Duration::from_secs(1);
         }

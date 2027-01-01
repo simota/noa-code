@@ -6,8 +6,8 @@ use crossterm::queue;
 use crossterm::style::{Color, SetBackgroundColor};
 use unicode_width::UnicodeWidthStr;
 
-use super::{Panel, PanelRows};
-use crate::tui::{clip_with_ellipsis, label, safe_text, styled_label, theme};
+use super::{PICKER, Panel, PanelRows};
+use crate::tui::{clip_with_ellipsis, label, safe_line, safe_text, styled_label, theme};
 
 impl Panel {
     pub(in crate::tui) fn paint(
@@ -167,16 +167,16 @@ impl Panel {
             .map_or(crate::review::comparison::HEAD_TITLE, |files| {
                 files.title.as_str()
             });
-        let title = safe_text(title).replace(['\n', '\t'], " ");
+        let title = safe_line(title);
         let title = if self.paused {
             format!("{title} · paused")
         } else {
             title
         };
         let control = if self.picker.turns.is_empty() {
-            ""
+            String::new()
         } else {
-            "Turns ▾ "
+            format!("{PICKER} ")
         };
         let title = clip_with_ellipsis(
             &title,

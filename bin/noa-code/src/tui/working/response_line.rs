@@ -236,7 +236,7 @@ impl ResponseLine {
         }
         let layout = PreviewLayout {
             width,
-            color: render::color_enabled(),
+            color: crate::tui::colors_enabled(),
             markdown,
         };
         preview.last_rows(pending, layout, limit)
@@ -248,7 +248,7 @@ fn streaming_reply_previews_match_committed_markdown_without_advancing_it() {
     let line = ResponseLine::markdown();
     line.begin_reply();
     let mut log = Vec::new();
-    let (heading, item) = if render::color_enabled() {
+    let (heading, item) = if crate::tui::colors_enabled() {
         ("● 結果", "  • 成功")
     } else {
         ("● ## 結果", "  - **成功**")
@@ -279,7 +279,7 @@ fn write_rendered(
     }
     let width = render::columns();
     markdown.max_prose_width = max;
-    let color = render::color_enabled();
+    let color = crate::tui::colors_enabled();
     let lines: Vec<_> = text
         .strip_suffix('\n')
         .unwrap_or(text)

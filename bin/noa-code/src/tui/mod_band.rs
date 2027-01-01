@@ -248,7 +248,13 @@ impl Painter<'_> {
             Some((format!("f=32,s={width},v={height}"), rgba))
         } else {
             None
-        };
+        }
+        .filter(|(_, payload)| {
+            !payload.is_empty()
+                && payload
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || b"+/=".contains(&byte))
+        });
         let (Pictures::Placeholders { tmux }, Some(columns), Some(rows), Some((format, payload))) =
             (self.pictures, size("columns"), size("rows"), encoded)
         else {
@@ -260,19 +266,6 @@ impl Painter<'_> {
                 },
             );
         };
-        if payload.is_empty()
-            || !payload
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || b"+/=".contains(&byte))
-        {
-            return text_lines(
-                alt,
-                Style {
-                    dim: true,
-                    ..Style::default()
-                },
-            );
-        }
         let mut hasher = DefaultHasher::new();
         (&format, columns, rows, payload).hash(&mut hasher);
         let key = hasher.finish();
@@ -324,10 +317,7 @@ fn transmit(
         let chunk = std::str::from_utf8(chunk).expect("base64 is ASCII");
         let command = format!("\x1b_G{control};{chunk}\x1b\\");
         if tmux {
-            out.push_str(&format!(
-                "\x1bPtmux;{}\x1b\\",
-                command.replace('\x1b', "\x1b\x1b")
-            ));
+            out.push_str(&super::text::tmux_passthrough(&command));
         } else {
             out.push_str(&command);
         }

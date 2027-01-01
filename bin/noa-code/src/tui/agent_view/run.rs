@@ -77,7 +77,7 @@ pub(crate) fn run(
         directories,
         message: announcement,
         can_start_and_open: terminal_events::known_keyboard_protocol()
-            && std::env::var_os("TERM").as_deref() != Some(OsStr::new("dumb")),
+            && !crate::tui::text::dumb_terminal(),
         ..View::default()
     };
     view.draft.sync_vim(&vim);
@@ -238,10 +238,7 @@ pub(crate) fn run(
                 Instant::now(),
             ) {
                 Decision::Exit => break,
-                Decision::Pending => {
-                    view.exit_confirmation = None;
-                    continue;
-                }
+                Decision::Pending => continue,
                 Decision::Pass => {}
             }
         }
@@ -300,13 +297,8 @@ pub(crate) fn run(
                 KeyCode::Right | KeyCode::Home | KeyCode::End | KeyCode::Char('?')
             ) || key.code == KeyCode::Char(' ') && row.is_some());
         if view.draft.vim_mode().is_some() && !navigation {
-            let prefix = if view.peek {
-                "Reply › "
-            } else {
-                "New task › "
-            };
             let width = usize::from(size.0)
-                .saturating_sub(prefix.width() + 1)
+                .saturating_sub(view.draft_prefix().width() + 1)
                 .max(1);
             let layout = view.draft.layout(width);
             match view.draft.vim_key(key, &layout) {
@@ -361,18 +353,18 @@ pub(crate) fn run(
                 view.draft.delete()
             }
             KeyCode::Char('c') if control => {
-                let now = Instant::now();
-                if view
-                    .exit_confirmation
-                    .is_some_and(|deadline| now < deadline)
-                {
+                if matches!(
+                    view.draft
+                        .exit_confirmation
+                        .control_c(key, empty, Instant::now()),
+                    Decision::Exit
+                ) {
                     break;
                 }
                 if !empty {
                     let cleared = view.draft.take_queued();
                     view.draft.remember_cut(cleared);
                 }
-                view.exit_confirmation = Some(now + INPUT_CONFIRMATION_TIME);
             }
             KeyCode::Up | KeyCode::Down if plain && key.modifiers.contains(KeyModifiers::SHIFT) => {
                 let neighbor = selected

@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use super::prose::{CodeBlocks, CodeLine};
 use crossterm::style::Color;
 
 pub(super) struct Grammar {
@@ -472,42 +473,30 @@ pub(super) fn strike_text(line: &str) -> Option<String> {
 
 #[derive(Clone, Copy)]
 pub(super) struct Fences {
-    open: Option<(char, usize, Option<&'static Grammar>)>,
+    blocks: CodeBlocks,
+    grammar: Option<&'static Grammar>,
 }
 
 impl Fences {
     pub(super) fn new() -> Self {
-        Self { open: None }
+        Self {
+            blocks: CodeBlocks::default(),
+            grammar: None,
+        }
     }
 
     pub(super) fn open(&self) -> bool {
-        self.open.is_some()
+        self.blocks.is_open()
     }
 
     pub(super) fn code(&mut self, line: &str) -> Option<&'static Grammar> {
-        let content = line.trim_start_matches(' ');
-        let fence = (line.len() - content.len() <= 3)
-            .then(|| content.chars().next())
-            .flatten()
-            .filter(|marker| matches!(marker, '`' | '~'))
-            .map(|marker| {
-                let count = content.chars().take_while(|&ch| ch == marker).count();
-                (marker, count, content[count..].trim())
-            })
-            .filter(|(_, count, _)| *count >= 3);
-        match (self.open, fence) {
-            (Some((marker, count, _)), Some((close, length, rest)))
-                if close == marker && length >= count && rest.is_empty() =>
-            {
-                self.open = None;
+        match self.blocks.next(line) {
+            CodeLine::Open(info) => {
+                self.grammar = named(info);
                 None
             }
-            (Some((_, _, grammar)), _) => grammar,
-            (None, Some((marker, count, info))) => {
-                self.open = Some((marker, count, named(info)));
-                None
-            }
-            (None, None) => None,
+            CodeLine::Code => self.grammar,
+            CodeLine::Text | CodeLine::Close => None,
         }
     }
 }

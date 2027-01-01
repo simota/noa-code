@@ -1,9 +1,12 @@
 use super::notices::Tone;
+use super::prose_width;
 use super::rows::{Disclosure, TranscriptRow};
 use super::{Presentation, search};
 use crate::sessions;
 use crate::tui::text::fit_hint;
-use crate::tui::{clip_with_ellipsis, file_preview, issue_links, render, report_text, safe_text};
+use crate::tui::{
+    clip_with_ellipsis, file_preview, issue_links, render, report_text, safe_line, safe_text,
+};
 use crate::wall_clock::TimeFormat;
 use crossterm::style::Color;
 use std::borrow::Cow;
@@ -79,7 +82,7 @@ pub(super) struct Detail {
 impl Section {
     pub(super) fn new(kind: Kind, title: &str, body: &str) -> Self {
         Self {
-            title: safe_text(title).replace(['\n', '\t'], " "),
+            title: safe_line(title),
             body: safe_text(body),
             kind,
             issues: Vec::new(),
@@ -262,11 +265,7 @@ impl Section {
                 (&references, &links),
                 detail.full,
                 matches,
-                Some(
-                    presentation
-                        .max_prose_width
-                        .unwrap_or_else(|| width.saturating_sub(1).max(1)),
-                ),
+                Some(prose_width(presentation.max_prose_width, width)),
             );
         } else {
             TranscriptRow::wrap_with_links(
@@ -276,9 +275,7 @@ impl Section {
                 rows,
                 (&references, &links, false),
                 matches,
-                self.kind
-                    .wraps_at_words()
-                    .then(|| width.saturating_sub(1).max(1)),
+                self.kind.wraps_at_words().then(|| prose_width(None, width)),
             );
         }
         if self.kind.is_prompt() {

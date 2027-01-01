@@ -165,7 +165,14 @@ pub(super) const COMMANDS: &[&str] = &[
     "/export",
     "/exit",
     "/quit",
+    "/background",
+    "/plugins",
+    "/marketplace",
+    "/heapdump",
 ];
+
+pub(super) const UNLISTED_COMMANDS: &[&str] =
+    &["/background", "/plugins", "/marketplace", "/heapdump"];
 
 pub(crate) fn chat_command_available(
     command: &str,
@@ -253,7 +260,11 @@ pub(crate) fn sdk_builtin_commands() -> impl Iterator<Item = serde_json::Value> 
     enabled.map(|name| {
         let help = command_help(name, true);
         let description = help.lines().nth(1).unwrap_or_default();
-        let argument_hint = if name == "debug" { "[description]" } else { "" };
+        let argument_hint = help
+            .lines()
+            .next()
+            .and_then(|usage| usage.split_once(' '))
+            .map_or("", |(_, arguments)| arguments);
         serde_json::json!({"name":name,"description":description,"argumentHint":argument_hint,"builtin":true})
     })
 }
@@ -270,6 +281,10 @@ pub(crate) fn clear_invocation(prompt: &str) -> Option<(&'static str, &str)> {
         "/new" => Some(("new", argument)),
         _ => None,
     }
+}
+
+pub(crate) fn leaves_closed_conversation(command: &str) -> bool {
+    clear_command(command).is_some() || matches!(command, "/resume" | "/continue")
 }
 
 pub(crate) fn branch_command(prompt: &str) -> Option<&str> {

@@ -123,18 +123,18 @@ impl View {
                 } else {
                     "Enter reply · → open · ↑↓ switch · Esc close"
                 };
-                ("Reply › ", &self.draft, hint)
+                (self.draft_prefix(), &self.draft, hint)
             } else if self.draft.text().is_empty()
                 && selected.is_some_and(|index| matches!(lines[index], Line::Header(_)))
             {
                 (
-                    "New task › ",
+                    self.draft_prefix(),
                     &self.draft,
                     "Enter expand/collapse · ? shortcuts",
                 )
             } else {
                 (
-                    "New task › ",
+                    self.draft_prefix(),
                     &self.draft,
                     "↑↓ select · Enter open/start · Space peek · ? shortcuts · Esc exit",
                 )

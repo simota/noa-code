@@ -301,11 +301,11 @@ impl Line {
             .or_else(|| mention_query(&draft).map(|(prefix, _)| prefix));
         let mut full = format!("{}:", accept_hint.unwrap_or("Suggestions"));
         let mut spans = Vec::with_capacity(matches.len());
-        let emoji = super::emoji::query(&draft).map(|(prefix, _)| prefix);
+        let emoji = super::emoji::query(&draft);
         for (index, entry) in matches.iter().enumerate() {
-            let shortcode = emoji
-                .and_then(|prefix| entry.strip_prefix(prefix))
-                .and_then(super::emoji::label);
+            let shortcode = emoji.and_then(|(prefix, query)| {
+                super::emoji::label(entry.strip_prefix(prefix)?, query)
+            });
             let name = prefix
                 .and_then(|prefix| entry.strip_prefix(prefix))
                 .filter(|value| value.starts_with('@'))

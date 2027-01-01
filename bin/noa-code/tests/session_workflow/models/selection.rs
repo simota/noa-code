@@ -3,6 +3,7 @@ use crate::support::cli::noa_code_in_state;
 use crate::support::cli::text;
 use crate::support::terminal::drive_terminal;
 use crate::support::terminal::terminal_prompt;
+use crate::support::terminal::terminal_sequence_with_stdout;
 use crate::support::workspace::Workspace;
 use serde_json::{Value, json};
 
@@ -85,6 +86,20 @@ fn custom_model_option_accepts_a_literal_id_and_respects_the_allowlist() {
             );
         command
     };
+    let retried = terminal_sequence_with_stdout(
+        command(),
+        &["--plain"],
+        &[
+            ("noa-code> ", "/model\n"),
+            ("Choose a number to save", "99\n"),
+            ("Choose a number from 1 to ", ""),
+            ("Choose a number to save", "\n"),
+            ("noa-code> ", "/exit\n"),
+        ],
+        true,
+    );
+    assert!(retried.status.success(), "{}", text(&retried).1);
+
     let mut step = 0;
     let output = drive_terminal(command(), &["--plain"], true, move |text| {
         let reply = match step {

@@ -125,7 +125,7 @@ pub(super) fn read_plugin_list(
             writeln!(out, "  {}. {}", row + 1, safe_text(items[index].0))?;
         }
         out.flush()?;
-        eprint!("Choose a plugin menu number (Enter cancels): ");
+        eprint!("Choose a menu number (Enter cancels): ");
         io::stderr().flush()?;
         let mut reply = String::new();
         if read_terminal_line(&stdin, &mut reply)? == 0 || reply.trim().is_empty() {
@@ -169,6 +169,7 @@ pub(super) fn read_plugin_list(
             if let Some(&index) = number.checked_sub(1).and_then(|row| matches.get(row)) {
                 return Ok(Some(index));
             }
+            writeln!(out, "No plugin at that number.")?;
             continue;
         }
         if let Some(search) = &mut search {

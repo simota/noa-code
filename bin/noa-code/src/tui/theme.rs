@@ -8,7 +8,9 @@ use crossterm::style::Color;
 use noa_code_tools::{LocalPlugin, PermissionRules};
 use serde_json::{Map, Value};
 
-use super::{clip_with_ellipsis, label_in_color, safe_text, split_command, styled_label};
+use super::{
+    clip_with_ellipsis, label_in_color, safe_line, safe_text, split_command, styled_label,
+};
 use crate::settings;
 
 mod edit;
@@ -258,7 +260,7 @@ pub(super) fn custom_color(token: Token) -> Option<Color> {
 }
 
 fn terminal_depth(color: Color) -> Color {
-    let tmux = std::env::var_os("TMUX").is_some_and(|value| !value.is_empty());
+    let tmux = super::in_tmux();
     clamp_depth(
         color,
         tmux && !super::terminal_options::options().tmux_truecolor,
@@ -481,7 +483,12 @@ impl Choice {
             if remaining < label.len() {
                 break;
             }
-            styled_label(output, label, color, background)?;
+            styled_label(
+                output,
+                label,
+                terminal_depth(color),
+                background.map(terminal_depth),
+            )?;
             remaining -= label.len();
             if remaining < 2 {
                 break;
@@ -501,7 +508,7 @@ impl Choice {
         label_in_color(
             output,
             &clip_with_ellipsis(label, width),
-            self.palette.suggestion,
+            terminal_depth(self.palette.suggestion),
         )
     }
 }
@@ -759,7 +766,7 @@ fn read_themes(
             let resolved = resolve_theme_path(&path, root, rules)?;
             let contents = read_theme_document(&resolved, root)?;
             let name = contents.get("name").and_then(Value::as_str).unwrap_or(slug);
-            let name = safe_text(&super::strip_terminal_escapes(name)).replace(['\n', '\t'], " ");
+            let name = safe_line(&super::strip_terminal_escapes(name));
             let key = match plugin {
                 Some(plugin) => format!("custom:{plugin}:{slug}"),
                 None => format!("custom:{slug}"),

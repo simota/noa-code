@@ -496,9 +496,10 @@ pub async fn while_working_with_side<F: Future>(
                         if send_now && let Some(first) = queued.drafts.front() {
                             let background_allowed = can_steer
                                 && !input.directories.has_prompt_hooks()
-                                && first.diff.is_none()
-                                && !first.has_images()
-                                && PendingInputs::can_steer(&first.text, composer.slash_commands);
+                                && PendingInputs::joins_running_turn(
+                                    first,
+                                    composer.slash_commands,
+                                );
                             let moved_agents = background_allowed
                                 && composer.background.promote_foreground_agents();
                             let moved_shell = background_allowed

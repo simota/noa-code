@@ -9,7 +9,7 @@ use noa_code_tools::{Approval, ClaudePermissionMode, PermissionMode};
 
 use super::flags::LaunchFlags;
 use super::options::LaunchCli;
-use crate::approval_dialog::{approve_action, approve_action_tui};
+use crate::approval_dialog::approver;
 use crate::cli::{Arguments, PermissionPrompts, parse_setting_sources};
 use crate::paths::claude_config_dir;
 use crate::prompt_options::prompt_text;
@@ -316,13 +316,7 @@ pub(super) fn resolve_arguments(
         && !print
         && cli.background_input.is_none()
         && (io::stderr().is_terminal() || io::stdout().is_terminal());
-    let approve: Approval = if print {
-        |_| false
-    } else if rich {
-        approve_action_tui
-    } else {
-        approve_action
-    };
+    let approve: Approval = if print { |_| false } else { approver(rich) };
     let options = LaunchOptions {
         mode,
         print,

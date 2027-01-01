@@ -171,8 +171,13 @@ impl Editor {
         &self.earlier_history
     }
 
-    pub(in crate::tui) fn search_history(&mut self, cwd: &Path, fullscreen: bool) {
-        self.history_search = Some(history_search::Search::new(self, cwd, fullscreen));
+    pub(in crate::tui) fn search_history(
+        &mut self,
+        cwd: &Path,
+        fullscreen: bool,
+        chat: &ChatInput,
+    ) {
+        self.history_search = Some(history_search::Search::new(self, cwd, fullscreen, chat));
     }
 
     pub(in crate::tui) fn history_event(
@@ -194,12 +199,12 @@ impl Editor {
     }
 
     pub(in crate::tui) fn restore_history(&mut self, draft: &QueuedDraft) {
-        self.vim.forget_insertion();
         self.selected = None;
         self.replace_from_history(draft);
     }
 
     fn replace_from_history(&mut self, draft: &QueuedDraft) {
+        self.vim.forget_insertion();
         self.kill_sequence = KillSequence::None;
         let restored =
             draft

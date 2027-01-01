@@ -2,6 +2,7 @@ use std::time::Instant;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
+use super::stroke::parse_sequence;
 use super::*;
 
 #[test]
@@ -300,4 +301,46 @@ fn external_editor_fields_keep_typing_and_follow_modified_chat_bindings() {
         ));
         assert!(matches!(press('e', second), ChatKey::ExternalEditor));
     }
+}
+
+#[test]
+fn a_single_uppercase_letter_means_the_shifted_key() {
+    let shifted = parse_sequence("G").unwrap();
+    assert!(shifted == parse_sequence("shift+g").unwrap());
+    assert!(shifted != parse_sequence("g").unwrap());
+    assert!(parse_sequence("CTRL+X").unwrap() == parse_sequence("ctrl+x").unwrap());
+}
+
+#[test]
+fn a_redraw_chord_waits_for_its_second_key_outside_the_chat_context() {
+    let mut bindings = Keybindings::default();
+    bindings.apply(&json!({
+        "context":"Chat", "bindings":{"ctrl+x r":"chat:clearScreen"}
+    }));
+    let redraw = parse_sequence("ctrl+x r").unwrap();
+    for context in [KeyContext::Redraw, KeyContext::HistorySearch] {
+        assert!(bindings.match_context(&redraw[..1], context) == ChatKey::Waiting);
+        assert!(bindings.match_context(&redraw, context) == ChatKey::Redraw);
+    }
+}
+
+#[test]
+fn the_jump_to_bottom_key_follows_the_scroll_bindings() {
+    let root = noa_code_tools::tempdir().unwrap();
+    let hint = |bindings: &str| {
+        std::fs::write(
+            root.path().join("keybindings.json"),
+            format!(r#"{{"bindings":[{{"context":"Scroll","bindings":{bindings}}}]}}"#),
+        )
+        .unwrap();
+        let mut chat = ChatInput::with_config(Some(root.path().to_owned()));
+        assert_eq!(chat.refresh_notice(), None);
+        chat.scroll_bottom_hint()
+    };
+    assert_eq!(hint("{}").as_deref(), Some("Ctrl+End"));
+    assert_eq!(hint(r#"{"ctrl+end":null}"#), None);
+    assert_eq!(
+        hint(r#"{"ctrl+end":null,"ctrl+b":"scroll:bottom"}"#).as_deref(),
+        Some("Ctrl+B")
+    );
 }

@@ -203,7 +203,7 @@ impl Pane {
         name: &str,
         cwd: &Path,
     ) -> io::Result<Option<Self>> {
-        let inside_tmux = std::env::var_os("TMUX").is_some_and(|value| !value.is_empty());
+        let inside_tmux = crate::tui::in_tmux();
         let inside_iterm =
             std::env::var_os("TERM_PROGRAM").is_some_and(|value| value == "iTerm.app");
         match preference.resolve(inside_tmux, inside_iterm) {

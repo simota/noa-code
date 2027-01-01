@@ -230,3 +230,65 @@ fn recalled_entries_keep_paste_provenance_cursor_and_individual_history() {
     assert_eq!(editor.text().iter().collect::<String>(), "first-paste");
     assert_eq!(StashRecord::new(&editor.draft()).unwrap().text, "first");
 }
+
+fn vim_editor(text: &str, keys: &str) -> Editor {
+    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+
+    let root = noa_code_tools::tempdir().unwrap();
+    let settings = crate::settings::Settings::load_with_managed(
+        root.path(),
+        None,
+        noa_code_agent::InstructionSources::ALL,
+        Some(crate::settings::read_override(r#"{"editorMode":"vim"}"#.as_ref()).unwrap()),
+        &root.path().join("managed"),
+    )
+    .unwrap();
+    let mut editor = Editor::default();
+    editor.insert(text);
+    editor.sync_vim(&settings.vim_preferences());
+    for ch in keys.chars() {
+        let key = if ch == '\x1b' {
+            KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)
+        } else {
+            KeyEvent::new(KeyCode::Char(ch), KeyModifiers::NONE)
+        };
+        let layout = editor.layout(80);
+        if let crate::tui::VimKey::Pass(key) = editor.vim_key(key, &layout)
+            && let KeyCode::Char(ch) = key.code
+        {
+            editor.insert_char(ch);
+        }
+    }
+    editor
+}
+
+#[test]
+fn vim_counts_reach_over_lines_for_the_line_end_commands() {
+    let text = "one\ntwo\nthree\nfour";
+    for (keys, expected) in [
+        ("\x1bgg2D", "\nthree\nfour"),
+        ("\x1bgg2Cx", "x\nthree\nfour"),
+        ("\x1bgg2Sx", "x\nthree\nfour"),
+        ("\x1bggD", "\ntwo\nthree\nfour"),
+    ] {
+        let editor = vim_editor(text, keys);
+        assert_eq!(
+            editor.text().iter().collect::<String>(),
+            expected,
+            "{keys:?}"
+        );
+    }
+}
+
+#[test]
+fn recalling_history_while_inserting_forgets_the_unfinished_vim_insertion() {
+    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+
+    let mut editor = vim_editor("", "");
+    editor.remember("ls".into());
+    editor.insert("a much longer draft");
+    assert!(editor.recall(true));
+    let layout = editor.layout(80);
+    editor.vim_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE), &layout);
+    assert_eq!(editor.text().iter().collect::<String>(), "ls");
+}

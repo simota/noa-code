@@ -1,19 +1,70 @@
+use noa_code_core::instruction_markdown::CodeFence;
 use unicode_width::UnicodeWidthChar;
 
 #[derive(Clone, Copy)]
 pub(super) struct Layout {
     max: usize,
-    fence: Option<Fence>,
+    fence: Option<(CodeFence, usize)>,
     table: Option<usize>,
-    list_indent: usize,
+    list: ListIndent,
     paragraph: bool,
 }
 
-#[derive(Clone, Copy)]
-struct Fence {
-    marker: u8,
-    count: usize,
-    quotes: usize,
+#[derive(Clone, Copy, Default, PartialEq)]
+pub(super) struct ListIndent(usize);
+
+impl ListIndent {
+    pub(super) fn content<'a>(&mut self, line: &'a str) -> (usize, &'a str) {
+        let indent = indentation(line);
+        let content = line.trim();
+        let direct = if let Some(marker) = list_marker(content) {
+            self.0 = indent + marker;
+            content[marker..].trim_start()
+        } else {
+            if indent < self.0 && !content.is_empty() {
+                self.0 = 0;
+            }
+            content
+        };
+        (indent.saturating_sub(self.0), direct)
+    }
+}
+
+pub(super) enum CodeLine<'a> {
+    Text,
+    Open(&'a str),
+    Code,
+    Close,
+}
+
+#[derive(Clone, Copy, Default, PartialEq)]
+pub(super) struct CodeBlocks {
+    fence: Option<CodeFence>,
+    list: ListIndent,
+}
+
+impl CodeBlocks {
+    pub(super) fn is_open(&self) -> bool {
+        self.fence.is_some()
+    }
+
+    pub(super) fn next<'a>(&mut self, line: &'a str) -> CodeLine<'a> {
+        if let Some(fence) = self.fence {
+            if !fence.closed_by(line.trim()) {
+                return CodeLine::Code;
+            }
+            self.fence = None;
+            return CodeLine::Close;
+        }
+        let (indent, content) = self.list.content(line);
+        if indent <= 3
+            && let Some((fence, info)) = CodeFence::open(content)
+        {
+            self.fence = Some(fence);
+            return CodeLine::Open(info);
+        }
+        CodeLine::Text
+    }
 }
 
 impl Layout {
@@ -22,7 +73,7 @@ impl Layout {
             max,
             fence: None,
             table: None,
-            list_indent: 0,
+            list: ListIndent::default(),
             paragraph: false,
         }
     }
@@ -59,16 +110,13 @@ impl Layout {
     }
 
     pub(super) fn is_prose(&mut self, line: &str, next: Option<&str>) -> bool {
-        let (quotes, content) = quoted(line);
-        let indent = indentation(content);
-        let content = content.trim();
-        if let Some(fence) = self.fence.take()
-            && quotes >= fence.quotes
+        let (quotes, line) = quoted(line);
+        let content = line.trim();
+        if let Some((fence, fence_quotes)) = self.fence.take()
+            && quotes >= fence_quotes
         {
-            if !fence_start(content).is_some_and(|(marker, count, rest)| {
-                marker == fence.marker && count >= fence.count && rest.trim().is_empty()
-            }) {
-                self.fence = Some(fence);
+            if !fence.closed_by(content) {
+                self.fence = Some((fence, fence_quotes));
             }
             return false;
         }
@@ -79,25 +127,11 @@ impl Layout {
             self.table = Some(table);
             return false;
         }
-        let direct = if let Some(marker) = list_marker(content) {
-            self.list_indent = indent + marker;
-            content[marker..].trim_start()
-        } else {
-            if indent < self.list_indent && !content.is_empty() {
-                self.list_indent = 0;
-            }
-            content
-        };
-        let relative_indent = indent.saturating_sub(self.list_indent);
+        let (relative_indent, direct) = self.list.content(line);
         if relative_indent <= 3
-            && let Some((marker, count, rest)) = fence_start(direct)
-            && (marker != b'`' || !rest.as_bytes().contains(&marker))
+            && let Some((fence, _)) = CodeFence::open(direct)
         {
-            self.fence = Some(Fence {
-                marker,
-                count,
-                quotes,
-            });
+            self.fence = Some((fence, quotes));
             self.paragraph = false;
             return false;
         }
@@ -172,15 +206,6 @@ fn list_marker(line: &str) -> Option<usize> {
         .get(size)
         .filter(|byte| matches!(byte, b' ' | b'\t'))?;
     Some(size + 1)
-}
-
-fn fence_start(line: &str) -> Option<(u8, usize, &str)> {
-    let marker = *line.as_bytes().first()?;
-    if !matches!(marker, b'`' | b'~') {
-        return None;
-    }
-    let count = line.bytes().take_while(|&byte| byte == marker).count();
-    (count >= 3).then(|| (marker, count, &line[count..]))
 }
 
 pub(super) fn has_table_pipe(line: &str) -> bool {

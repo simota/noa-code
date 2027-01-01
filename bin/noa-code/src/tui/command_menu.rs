@@ -1,5 +1,5 @@
 use super::command_help::command_help;
-use super::commands::COMMANDS;
+use super::commands::{COMMANDS, UNLISTED_COMMANDS};
 use super::editor::Editor;
 use super::mentions::directory_completions;
 use super::prompt_keys::PromptMode;
@@ -129,12 +129,6 @@ pub(super) fn command_description(name: &str) -> Option<String> {
         "/plugin" => {
             return Some("Install, manage and validate plugins and marketplaces".to_owned());
         }
-        "/sandbox" => return Some("Show and change how Bash commands use the sandbox".to_owned()),
-        "/import" => {
-            return <crate::import_config::Arguments as clap::CommandFactory>::command()
-                .get_about()
-                .map(ToString::to_string);
-        }
         _ => {}
     }
     let help = command_help(name, true);
@@ -148,7 +142,9 @@ pub(super) fn command_names(extra: &[String], advisor_enabled: bool) -> impl Ite
     COMMANDS
         .iter()
         .copied()
-        .filter(|command| !crate::setup_wizards::NAMES.contains(command))
+        .filter(|command| {
+            !crate::setup_wizards::NAMES.contains(command) && !UNLISTED_COMMANDS.contains(command)
+        })
         .chain(extra.iter().map(String::as_str))
         .filter(|command| !matches!(*command, "/doctor" | "/checkup") || crate::doctor::enabled())
         .filter(move |command| advisor_enabled || *command != "/advisor")

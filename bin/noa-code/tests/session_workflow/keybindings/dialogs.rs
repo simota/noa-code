@@ -1,3 +1,4 @@
+use crate::support::cli::noa_code_command;
 use crate::support::cli::text;
 use crate::support::diff_fixtures::diff_panel_command;
 use crate::support::renderer_fixtures::selection_reply;
@@ -282,4 +283,50 @@ fn terminal_config_changes_the_vim_editor_in_the_same_session() {
     let config: Value =
         serde_json::from_slice(&std::fs::read(state.path("settings.json")).unwrap()).unwrap();
     assert_eq!(config["editorMode"], "normal");
+}
+
+#[test]
+fn a_menu_keeps_a_keybindings_error_on_the_screen_while_it_redraws() {
+    let state = Workspace::new();
+    let workspace = Workspace::new();
+    let bindings = state.path("keybindings.json");
+    std::fs::write(&bindings, "{}").unwrap();
+    let mut command = noa_code_command(None, None);
+    command
+        .env("CLAUDE_CONFIG_DIR", &state.0)
+        .env("XDG_STATE_HOME", &state.0)
+        .env("ANTHROPIC_API_KEY", "local-fixture")
+        .env("ANTHROPIC_BASE_URL", "not a URL")
+        .env("TERM", "xterm")
+        .current_dir(&workspace.0);
+    let mut step = 0;
+    let output = drive_terminal_with_input(
+        command,
+        &["--trust-project-instructions"],
+        true,
+        move |screen| {
+            let reply = match step {
+                0 => (terminal_prompt(screen, "Trust this workspace")?, "\x1b[B\r"),
+                1 => (terminal_prompt(screen, "Enter send")?, "/config\r"),
+                2 => {
+                    let end = terminal_prompt(screen, "Settings")?;
+                    std::fs::write(&bindings, "{ not json").unwrap();
+                    (end, "\x1b[B")
+                }
+                3 | 4 => (
+                    terminal_prompt(screen, "Cannot load keybindings.json")?,
+                    "\x1b[B",
+                ),
+                5 => (
+                    terminal_prompt(screen, "Cannot load keybindings.json")?,
+                    "\x1b",
+                ),
+                6 => (terminal_prompt(screen, "IDLE")?, "/exit\r"),
+                _ => return None,
+            };
+            step += 1;
+            Some((reply.0, reply.1.into()))
+        },
+    );
+    assert!(output.status.success(), "{}", text(&output).1);
 }

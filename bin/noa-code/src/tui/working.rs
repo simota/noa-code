@@ -53,7 +53,8 @@ mod session;
 #[cfg(test)]
 mod tests;
 
-pub(super) use activity::{activity, elapsed};
+pub(super) use activity::activity;
+pub(crate) use activity::elapsed;
 pub use activity::{begin_activity, end_activity, set_activity};
 use dialog::dialog_active;
 pub(super) use dialog::record_input;

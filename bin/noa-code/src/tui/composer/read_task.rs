@@ -1,9 +1,9 @@
 use super::commands::runs_as_task;
 use super::teammates::{TeammateInput, confirm_lead_command, teammate_input};
-use super::{CONTEXT_FULL_RESTART_HINT, Composer, Input};
+use super::{Composer, Input};
 use crate::tui::commands::{
-    COMMANDS, agents_notice, branch_command, chat_command_available, clear_command, rewind_command,
-    split_command,
+    COMMANDS, agents_notice, branch_command, chat_command_available, clear_command,
+    leaves_closed_conversation, rewind_command, split_command,
 };
 use crate::tui::directories::show_file_notices;
 use crate::tui::editor::QueuedDraft;
@@ -224,9 +224,13 @@ impl Composer {
                             self.editor.restore_history(&draft);
                             continue;
                         }
+                        if self.viewing_teammate() {
+                            println!("Switch to the lead to send images.");
+                            self.editor.restore_history(&draft);
+                            continue;
+                        }
                         if context_full {
-                            self.handoff_draft = Some(draft);
-                            println!("{CONTEXT_FULL_RESTART_HINT}");
+                            self.hold_for_handoff(draft);
                             continue;
                         }
                         let diff = queued_diff
@@ -308,10 +312,10 @@ impl Composer {
                 continue;
             }
             if closed
-                && !matches!(
-                    input.split_whitespace().next(),
-                    Some("/clear" | "/resume" | "/continue" | "/help" | "/exit" | "/quit")
-                )
+                && !input.split_whitespace().next().is_some_and(|command| {
+                    leaves_closed_conversation(command)
+                        || matches!(command, "/help" | "/exit" | "/quit")
+                })
             {
                 println!("{}", noa_code_agent::CONVERSATION_CLOSED);
                 continue;
@@ -357,8 +361,7 @@ impl Composer {
                 }
                 if context_full {
                     self.editor.remember(task.clone());
-                    self.handoff_draft = Some(QueuedDraft::plain(task));
-                    println!("{CONTEXT_FULL_RESTART_HINT}");
+                    self.hold_for_handoff(QueuedDraft::plain(task));
                     continue;
                 }
                 let mut task = Task::new(task);

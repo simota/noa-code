@@ -149,7 +149,7 @@ impl Terminal {
             if !self.response_open {
                 if !fullscreen {
                     let _ = write!(out, "\r\n");
-                    if tui::render::color_enabled() {
+                    if tui::colors_enabled() {
                         self.response_line.begin_reply();
                     } else {
                         let _ = write!(out, "● Assistant\r\n");

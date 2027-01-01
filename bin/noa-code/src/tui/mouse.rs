@@ -666,30 +666,7 @@ pub(super) fn plain_row(row: &str) -> Cow<'_, str> {
     if !row.contains('\x1b') {
         return Cow::Borrowed(row);
     }
-    let mut plain = String::new();
-    let mut chars = row.chars();
-    while let Some(ch) = chars.next() {
-        if ch != '\x1b' {
-            plain.push(ch);
-            continue;
-        }
-        match chars.next() {
-            Some('[') => {
-                chars.by_ref().find(|ch| ('@'..='~').contains(ch));
-            }
-            Some(']') => {
-                let mut escape = false;
-                for ch in chars.by_ref() {
-                    if ch == '\x07' || escape && ch == '\\' {
-                        break;
-                    }
-                    escape = ch == '\x1b';
-                }
-            }
-            _ => {}
-        }
-    }
-    Cow::Owned(plain)
+    Cow::Owned(super::text::strip_terminal_escapes(row))
 }
 
 fn boundaries(text: &str) -> impl Iterator<Item = (usize, usize)> {

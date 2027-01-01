@@ -4,7 +4,7 @@ use std::path::Path;
 use noa_code_core::StopReason;
 use noa_code_tools::ApprovalRequest;
 
-use crate::approval_dialog::{approve_action, approve_action_tui};
+use crate::approval_dialog::approver;
 use crate::plugin_reload::PluginReload;
 use crate::print_notices::write_print_report;
 use crate::{doctor, mcp, permission_controls, print_output};
@@ -109,11 +109,7 @@ impl PluginReload<'_> {
                 self.protected,
             )
         };
-        let approve = if rich {
-            approve_action_tui
-        } else {
-            approve_action
-        };
+        let approve = approver(rich);
         let settings = doctor::repairs(
             self.cwd,
             self.config,

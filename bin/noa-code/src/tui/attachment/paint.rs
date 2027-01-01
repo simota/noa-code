@@ -115,7 +115,10 @@ impl View {
                     line.background,
                 )?;
             }
-            if navigation && let Some(label) = frame.jump_label(output_width) {
+            if navigation
+                && let Some(label) =
+                    frame.jump_label(output_width, self.chat.scroll_bottom_hint().as_deref())
+            {
                 let row = question_top - 1;
                 self.jump_to_bottom = Some((row, label.width()));
                 write_row(&mut out, row, output_width, &label, Color::Cyan)?;
@@ -273,8 +276,8 @@ impl View {
             return (heading, frame);
         }
         let streaming = safe_text(&self.streaming);
-        let mut streaming_layout =
-            crate::tui::prose::Layout::new(self.max_prose_width.unwrap_or(width));
+        let prose_width = transcript::prose_width(self.max_prose_width, width);
+        let mut streaming_layout = crate::tui::prose::Layout::new(prose_width);
         let streaming: Vec<_> = streaming_layout.lines(&streaming, width).collect();
         let lines = &self.lines;
         let first = self.first_line;
@@ -296,7 +299,7 @@ impl View {
                         return rows;
                     }
                     let limit = if line.prose {
-                        width.min(self.max_prose_width.unwrap_or(width))
+                        width.min(prose_width)
                     } else {
                         width
                     };

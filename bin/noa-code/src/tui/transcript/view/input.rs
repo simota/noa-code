@@ -2,7 +2,7 @@ use super::{Action, View, link_notice};
 use crate::tui::keybindings::{ChatKey, KeyContext, ScrollKey, TranscriptKey, WAITING_FOR_KEY};
 use crate::tui::transcript::fullscreen::ScrollAction;
 use crate::tui::transcript::{Transcript, search, shortcut};
-use crate::tui::{mouse, safe_text};
+use crate::tui::{mouse, safe_line};
 use crate::{managed_sessions, sessions};
 use crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use std::io::{self, Write};
@@ -403,10 +403,7 @@ impl View {
                 match self.wheel.save(dialog.selected) {
                     Ok(()) => return Ok(false),
                     Err(error) => {
-                        self.notice = Some(
-                            safe_text(&format!("Cannot save scroll speed: {error}"))
-                                .replace(['\n', '\t'], " "),
-                        )
+                        self.notice = Some(safe_line(&format!("Cannot save scroll speed: {error}")))
                     }
                 }
             }
@@ -420,7 +417,7 @@ impl View {
         self.suspend();
         self.notice = open_in_editor(text)
             .err()
-            .map(|error| safe_text(&error.to_string()).replace(['\n', '\t'], " "));
+            .map(|error| safe_line(&error.to_string()));
     }
 }
 

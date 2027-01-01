@@ -181,17 +181,30 @@ pub(super) fn suggestions(draft: &str) -> Vec<String> {
     let contains = SHORTCODES
         .iter()
         .filter(|(name, _)| !name.starts_with(query) && name.contains(query));
-    starts
-        .chain(contains)
+    let mut found: Vec<&str> = Vec::new();
+    for (_, emoji) in starts.chain(contains) {
+        if !found.contains(emoji) {
+            found.push(emoji);
+        }
+    }
+    found
+        .into_iter()
         .take(LIMIT)
-        .map(|(_, emoji)| format!("{prefix}{emoji}"))
+        .map(|emoji| format!("{prefix}{emoji}"))
         .collect()
 }
 
-pub(super) fn label(entry: &str) -> Option<String> {
+pub(super) fn label(entry: &str, query: &str) -> Option<String> {
     SHORTCODES
         .iter()
-        .find(|(_, emoji)| *emoji == entry)
+        .filter(|(_, emoji)| *emoji == entry)
+        .max_by_key(|(name, _)| {
+            (
+                name.starts_with(query),
+                name.contains(query),
+                std::cmp::Reverse(*name),
+            )
+        })
         .map(|(name, emoji)| format!("{emoji} :{name}:"))
 }
 
@@ -227,7 +240,16 @@ mod tests {
         let found = suggestions("ok :hea");
         assert_eq!(found.first().map(String::as_str), Some("ok ❤️"));
         assert!(found.len() <= LIMIT);
-        assert_eq!(label("❤️").as_deref(), Some("❤️ :heart:"));
+        assert_eq!(label("❤️", "hea").as_deref(), Some("❤️ :heart:"));
+        assert_eq!(label("👍", "thumbs").as_deref(), Some("👍 :thumbsup:"));
+        let checks = suggestions(":check");
+        assert!(
+            checks
+                .iter()
+                .enumerate()
+                .all(|(index, entry)| !checks[..index].contains(entry)),
+            "{checks:?}"
+        );
         let contains = suggestions(":eart");
         assert!(contains.iter().any(|entry| entry == "❤️"));
         assert!(suggestions("plain").is_empty());

@@ -39,8 +39,8 @@ pub(crate) fn tool_rows(
     width: usize,
 ) -> Vec<String> {
     use tui::render::{Style, cells, styled};
-    let enabled = tui::render::color_enabled();
-    let clean = |s: &str| tui::safe_text(s).replace(['\n', '\t'], " ");
+    let enabled = tui::colors_enabled();
+    let clean = |s: &str| tui::safe_line(s);
     let name = clean(name);
     let target = clean(target);
     let outcome = clean(outcome);
@@ -297,7 +297,7 @@ impl Terminal {
         if let Some(command) = command {
             let _ = write!(out, "\r\n{command}\r\n");
         }
-        let color_enabled = tui::render::color_enabled();
+        let color_enabled = tui::colors_enabled();
         for row in tui::render::labelled(
             heading,
             color,
@@ -446,10 +446,8 @@ pub(super) fn format_elapsed(duration: Duration) -> String {
     let seconds = duration.as_secs();
     if seconds < 10 {
         format!("{:.1}s", duration.as_secs_f64())
-    } else if seconds < 60 {
-        format!("{seconds}s")
     } else {
-        format!("{}m {:02}s", seconds / 60, seconds % 60)
+        tui::elapsed(seconds)
     }
 }
 

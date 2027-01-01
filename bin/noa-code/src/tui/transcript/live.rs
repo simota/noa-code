@@ -6,7 +6,7 @@ use super::section::Kind;
 use super::view::{Action, View};
 use crate::sessions;
 use crate::side_questions::{Exchange, WorkingContext};
-use crate::tui::{InputMode, issue_links, safe_text, terminal_events as event};
+use crate::tui::{InputMode, issue_links, safe_line, safe_text, terminal_events as event};
 use crate::wall_clock::TimeFormat;
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 use noa_code_agent::{GoalEvaluation, RecordedUsage};
@@ -191,7 +191,7 @@ impl Live {
     ) -> io::Result<AgentViewExit> {
         let mut mode = Some(InputMode::enter()?);
         let mut view = View {
-            subagent_label: subagent.map(|label| safe_text(label).replace(['\n', '\t'], " ")),
+            subagent_label: subagent.map(safe_line),
             side_questions: can_ask,
             ..View::default()
         };

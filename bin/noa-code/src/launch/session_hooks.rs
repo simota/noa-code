@@ -241,7 +241,7 @@ pub(super) async fn start_session_hooks(
         .as_deref()
         .and_then(peer_messaging::Session::socket_error)
     {
-        let reason = tui::safe_text(&error.to_string()).replace(['\n', '\t'], " ");
+        let reason = tui::safe_line(&error.to_string());
         let notice = format!("Peer inbox socket unavailable ({reason})");
         eprintln!("noa-code: {notice}");
         if let Some(diagnostics) = &model_diagnostics {

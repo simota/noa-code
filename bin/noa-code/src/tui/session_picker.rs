@@ -2,7 +2,7 @@ use super::copy;
 use super::dialog::read_dialog_line;
 use super::menu::{MENU_DETAIL, MenuBindings, MenuSearch, select_menu_item_in};
 use crate::background_sessions::links::PullRequestFilter;
-use std::io::{self, IsTerminal};
+use std::io;
 
 pub(crate) enum SessionPickerAction {
     Select(usize),
@@ -109,11 +109,7 @@ pub(crate) fn read_session_picker_name() -> io::Result<Option<String>> {
 }
 
 pub(crate) fn copy_resume_command(command: &str) -> io::Result<()> {
-    let destination = if io::stdout().is_terminal() {
-        copy::send_to_clipboard(&mut io::stdout().lock(), command)?
-    } else {
-        copy::send_to_clipboard(&mut io::stderr().lock(), command)?
-    };
+    let destination = copy::to_clipboard(command)?;
     eprintln!("Resume command sent to {destination}.");
     Ok(())
 }

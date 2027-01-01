@@ -112,6 +112,10 @@ impl LinkLayout<'_> {
     }
 }
 
+pub(in crate::tui) fn prose_width(max: Option<usize>, width: usize) -> usize {
+    max.unwrap_or_else(|| width.saturating_sub(1).max(1))
+}
+
 pub(super) fn wrap_searchable(
     text: &str,
     width: usize,
@@ -256,9 +260,12 @@ fn wrap_lines_from<'a>(
         {
             if was_code != in_code {
                 let label = if in_code {
-                    let language = content.trim_start().trim_start_matches(['`', '~']).trim();
+                    let content = content.trim_start();
+                    let marker = content.find(['`', '~']).unwrap_or(0);
+                    let language = content[marker..].trim_start_matches(['`', '~']).trim();
                     format!(
-                        "╭─ {}",
+                        "{}╭─ {}",
+                        &content[..marker],
                         if language.is_empty() {
                             "code"
                         } else {

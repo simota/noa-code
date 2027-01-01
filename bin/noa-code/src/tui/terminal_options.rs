@@ -28,7 +28,6 @@ pub(crate) struct TerminalOptions {
     pub(crate) prepark: Duration,
     pub(crate) accessibility: bool,
     pub(crate) virtual_scroll_disabled: bool,
-    pub(crate) force_strikethrough: bool,
     pub(crate) strikethrough: bool,
     pub(crate) tmux_truecolor: bool,
     pub(crate) ctrl_h_deletes_word: bool,
@@ -59,7 +58,7 @@ impl TerminalOptions {
         let detected_strikethrough = lookup("TERM_PROGRAM").is_some_and(|program| {
             matches!(
                 program.as_str(),
-                "iTerm.app" | "WezTerm" | "ghostty" | "vscode" | "kitty" | "Hyper"
+                "iTerm.app" | "WezTerm" | "ghostty" | "Ghostty" | "vscode" | "kitty" | "Hyper"
             )
         }) || lookup("TERM").is_some_and(|term| {
             matches!(
@@ -72,7 +71,6 @@ impl TerminalOptions {
             strikethrough: on(FORCE_STRIKETHROUGH) || detected_strikethrough,
             accessibility: on(ACCESSIBILITY),
             virtual_scroll_disabled: on(DISABLE_VIRTUAL_SCROLL),
-            force_strikethrough: on(FORCE_STRIKETHROUGH),
             tmux_truecolor: lookup(TMUX_TRUECOLOR).is_some_and(|value| !value.is_empty()),
             ctrl_h_deletes_word,
             hide_cwd: on(HIDE_CWD),
@@ -139,7 +137,7 @@ mod tests {
         );
         assert_eq!(options.prepark, PREPARK_CAP);
         assert!(options.accessibility && options.tmux_truecolor && options.ctrl_h_deletes_word);
-        assert!(options.hide_cwd && options.virtual_scroll_disabled && options.force_strikethrough);
+        assert!(options.hide_cwd && options.virtual_scroll_disabled && options.strikethrough);
         assert!(!options.diff_highlighting);
         assert!(options.code_highlighting);
         assert_eq!(read(&[(PREPARK, "250")], false).prepark.as_millis(), 250);

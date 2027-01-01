@@ -1,7 +1,7 @@
 use super::dialog::read_terminal_line;
 use super::input_mode::InputMode;
 use super::menu::selected_text;
-use super::text::{clip_with_ellipsis, fit_hint, label, safe_text};
+use super::text::{clip_with_ellipsis, fit_hint, label, one_line, safe_text};
 use super::{
     agent_view, copy, keybindings, mouse, screen_reader, scrollbar, terminal_events as event,
 };
@@ -65,24 +65,32 @@ pub(crate) fn select_model_setting(
         for (name, reason) in &picker.unavailable {
             println!("  {}", unavailable_model_caption(name, reason));
         }
-        print!("Choose a number to save, s NUMBER for this session, or Enter to cancel: ");
-        io::stdout().flush()?;
-        let mut line = String::new();
-        read_terminal_line(&io::stdin(), &mut line)?;
-        let line = line.trim();
-        let (save, number) = line
-            .strip_prefix("s ")
-            .map_or((true, line), |n| (false, n.trim()));
-        return Ok(number
-            .parse::<usize>()
-            .ok()
-            .and_then(|n| n.checked_sub(1))
-            .and_then(|index| picker.options.get(index))
-            .map(|(value, _)| SettingChoice {
-                value: value.clone(),
-                save,
-                effort: None,
-            }));
+        loop {
+            print!("Choose a number to save, s NUMBER for this session, or Enter to cancel: ");
+            io::stdout().flush()?;
+            let mut line = String::new();
+            read_terminal_line(&io::stdin(), &mut line)?;
+            let line = line.trim();
+            if line.is_empty() {
+                return Ok(None);
+            }
+            let (save, number) = line
+                .strip_prefix("s ")
+                .map_or((true, line), |n| (false, n.trim()));
+            if let Some((value, _)) = number
+                .parse::<usize>()
+                .ok()
+                .and_then(|n| n.checked_sub(1))
+                .and_then(|index| picker.options.get(index))
+            {
+                return Ok(Some(SettingChoice {
+                    value: value.clone(),
+                    save,
+                    effort: None,
+                }));
+            }
+            println!("Choose a number from 1 to {}.", picker.options.len());
+        }
     }
     let _mode = InputMode::enter()?;
     let _screen = copy::Screen;
@@ -107,11 +115,7 @@ pub(crate) fn select_model_setting(
 
 fn unavailable_model_caption(name: &str, reason: &str) -> String {
     let text = format!("{name}  ·  {reason}");
-    safe_text(&text.split_whitespace().collect::<Vec<_>>().join(" "))
-}
-
-fn one_line(text: &str) -> String {
-    safe_text(&text.split_whitespace().collect::<Vec<_>>().join(" "))
+    one_line(&text)
 }
 
 fn model_name(model: &str, picker: &model_controls::ModelPicker) -> String {

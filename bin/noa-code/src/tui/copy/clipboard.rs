@@ -1,5 +1,5 @@
+use crate::tui::text::env_is_set;
 use std::env;
-use std::ffi::c_int;
 use std::io::{self, PipeWriter, Read, Write};
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::PermissionsExt;
@@ -7,29 +7,20 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use noa_code_core::{Image, encode_base64};
+use noa_code_core::Image;
+
+use crate::pty::{F_GETFL, F_SETFL, O_NONBLOCK, fcntl};
 
 const TIMEOUT: Duration = Duration::from_secs(1);
 const POLL_INTERVAL: Duration = Duration::from_millis(5);
-const F_GETFL: c_int = 3;
-const F_SETFL: c_int = 4;
-#[cfg(target_os = "macos")]
-const O_NONBLOCK: c_int = 4;
-#[cfg(not(target_os = "macos"))]
-const O_NONBLOCK: c_int = 0o4000;
-
-unsafe extern "C" {
-    fn fcntl(fd: c_int, command: c_int, ...) -> c_int;
-}
-
 pub(in crate::tui) fn send_to_clipboard(
     out: &mut impl Write,
     text: &str,
 ) -> io::Result<&'static str> {
     let remote = ["SSH_CONNECTION", "SSH_CLIENT", "SSH_TTY"]
         .into_iter()
-        .any(is_set);
-    let tmux = is_set("TMUX");
+        .any(env_is_set);
+    let tmux = crate::tui::in_tmux();
     if !remote && system_clipboard(text) {
         return Ok(if tmux && send("tmux", &["load-buffer", "-"], text) {
             "the system clipboard and tmux paste buffer"
@@ -49,10 +40,6 @@ pub(in crate::tui) fn send_to_clipboard(
     })
 }
 
-fn is_set(name: &str) -> bool {
-    env::var_os(name).is_some_and(|value| !value.is_empty())
-}
-
 #[cfg(target_os = "macos")]
 fn system_clipboard(text: &str) -> bool {
     send("pbcopy", &[], text)
@@ -61,7 +48,7 @@ fn system_clipboard(text: &str) -> bool {
 #[cfg(not(target_os = "macos"))]
 fn system_clipboard(text: &str) -> bool {
     const PLAINTEXT: &str = "text/plain;charset=utf-8";
-    if (is_set("WSL_INTEROP") || is_set("WSL_DISTRO_NAME"))
+    if (env_is_set("WSL_INTEROP") || env_is_set("WSL_DISTRO_NAME"))
         && send(
             "powershell.exe",
             &[
@@ -75,11 +62,11 @@ fn system_clipboard(text: &str) -> bool {
     {
         return true;
     }
-    if is_set("WAYLAND_DISPLAY") && send("wl-copy", &["--type", PLAINTEXT], text) {
+    if env_is_set("WAYLAND_DISPLAY") && send("wl-copy", &["--type", PLAINTEXT], text) {
         send("wl-copy", &["--primary", "--type", PLAINTEXT], text);
         return true;
     }
-    if !is_set("DISPLAY") {
+    if !env_is_set("DISPLAY") {
         return false;
     }
     if send("xclip", &["-in", "-selection", "clipboard"], text) {
@@ -107,18 +94,7 @@ fn executable(name: &str) -> Option<PathBuf> {
 
 pub(in crate::tui) fn read_image() -> Option<Image> {
     let bytes = system_image(Instant::now() + TIMEOUT)?;
-    let media_type = if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
-        "image/png"
-    } else if bytes.starts_with(b"\xff\xd8\xff") {
-        "image/jpeg"
-    } else if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
-        "image/gif"
-    } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
-        "image/webp"
-    } else {
-        return None;
-    };
-    Image::from_base64(media_type, &encode_base64(&bytes))
+    noa_code_tools::detect_inline_image(&bytes).ok().flatten()
 }
 
 const MAX_IMAGE_BYTES: usize = 5 * 1024 * 1024;
@@ -150,7 +126,7 @@ fn system_image(deadline: Instant) -> Option<Vec<u8>> {
 
 #[cfg(not(target_os = "macos"))]
 fn system_image(deadline: Instant) -> Option<Vec<u8>> {
-    if (is_set("WSL_INTEROP") || is_set("WSL_DISTRO_NAME"))
+    if (env_is_set("WSL_INTEROP") || env_is_set("WSL_DISTRO_NAME"))
         && let Some(bytes) = capture(
             "powershell.exe",
             &[
@@ -167,7 +143,7 @@ fn system_image(deadline: Instant) -> Option<Vec<u8>> {
         return Some(bytes);
     }
     for mime in ["image/png", "image/jpeg", "image/gif", "image/webp"] {
-        if is_set("WAYLAND_DISPLAY")
+        if env_is_set("WAYLAND_DISPLAY")
             && let Some(bytes) = capture(
                 "wl-paste",
                 &["--no-newline", "--type", mime],
@@ -177,7 +153,7 @@ fn system_image(deadline: Instant) -> Option<Vec<u8>> {
         {
             return Some(bytes);
         }
-        if is_set("DISPLAY")
+        if env_is_set("DISPLAY")
             && let Some(bytes) = capture(
                 "xclip",
                 &["-out", "-selection", "clipboard", "-target", mime],

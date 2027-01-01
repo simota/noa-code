@@ -194,7 +194,7 @@ pub(super) fn remove_group(
     let noun = if count == 1 { "session" } else { "sessions" };
     let title = format!(
         "Remove {count} {noun} from Agent View?\n{}\nSaved conversation histories will be kept.",
-        safe_text(&group.title()).replace(['\r', '\n', '\t'], " "),
+        safe_line(&group.title()),
     );
     let confirmed = read_menu_on(
         (|| io::stderr().lock(), None),

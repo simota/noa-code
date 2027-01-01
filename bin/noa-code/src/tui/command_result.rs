@@ -1,6 +1,6 @@
 use super::render::{self, Cell, Style};
-use super::text::{clip_with_ellipsis, safe_text, strip_terminal_escapes};
-use super::{report_text, theme};
+use super::report_text;
+use super::text::{clip_with_ellipsis, safe_line, strip_terminal_escapes};
 use crossterm::style::Color;
 use unicode_width::UnicodeWidthStr;
 
@@ -39,17 +39,17 @@ fn without_error_codes(line: &str) -> String {
 }
 
 fn failure_rows(line: &str, width: usize) -> Vec<Vec<Cell>> {
-    let mark = render::cells(FAILURE_MARK, Style::color(theme::color(Color::Red)));
+    let mark = render::cells(FAILURE_MARK, Style::color(Color::Red));
     let hang = render::cells("  ", Style::PLAIN);
     let text = render::cells(&without_error_codes(line), Style::PLAIN);
     render::wrap(&text, width, &mark, &hang)
 }
 
 fn command_row(command: &str, width: usize) -> Vec<Cell> {
-    let command = safe_text(command).replace(['\n', '\t'], " ");
+    let command = safe_line(command);
     render::cells(
         &clip_with_ellipsis(&format!("{COMMAND_MARK}{command}"), width),
-        Style::color(theme::color(Color::Cyan)),
+        Style::color(Color::Cyan),
     )
 }
 

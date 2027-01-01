@@ -50,7 +50,7 @@ pub(super) fn run_command(
     } = submission;
     let status = state.label();
     match command {
-        ("/exit", "") => return Ok(Some(true)),
+        ("/exit" | "/quit", "") => return Ok(Some(true)),
         ("/detach", "") => return Ok(Some(false)),
         ("/resume" | "/continue", argument) if view.approval.is_none() => {
             match resume_report(attached, terminal, argument)? {

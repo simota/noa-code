@@ -22,12 +22,16 @@ use super::{
 use super::{editor, history_search};
 use crate::sessions::ConversationState;
 
-fn echo_plain_reply(ch: char) {
+fn shown(ch: &char) -> &[char] {
     match ch {
-        '\t' => eprint!("    "),
-        '\n' => eprint!("\\n"),
-        _ => eprint!("{ch}"),
+        '\t' => &[' '; 4],
+        '\n' => &['\\', 'n'],
+        _ => std::slice::from_ref(ch),
     }
+}
+
+fn echo_plain_reply(ch: char) {
+    eprint!("{}", shown(&ch).iter().collect::<String>());
 }
 
 #[derive(Default)]
@@ -119,12 +123,8 @@ impl Input {
         let prefix = &prefix[..prefix.len().min(width.saturating_sub(3))];
         let mut visible = Vec::new();
         let mut cursor = 0;
-        for (index, &ch) in self.editor.text().iter().enumerate() {
-            let chars = match ch {
-                '\t' => &[' '; 4][..],
-                '\n' => &['\\', 'n'][..],
-                _ => std::slice::from_ref(&ch),
-            };
+        for (index, ch) in self.editor.text().iter().enumerate() {
+            let chars = shown(ch);
             visible.extend_from_slice(chars);
             if index < self.editor.cursor() {
                 cursor += chars.len();
@@ -189,11 +189,8 @@ impl Input {
             }
             let width: usize = removed
                 .iter()
-                .map(|ch| match ch {
-                    '\t' => 4,
-                    '\n' => 2,
-                    _ => ch.width().unwrap_or(0),
-                })
+                .flat_map(shown)
+                .map(|ch| ch.width().unwrap_or(0))
                 .sum();
             eprint!("{}", "\x08 \x08".repeat(width));
             for &ch in text {
@@ -282,8 +279,7 @@ impl Composer {
     pub(crate) fn available() -> bool {
         io::stdin().is_terminal()
             && io::stderr().is_terminal()
-            && std::env::var_os("TERM")
-                .is_none_or(|term| term != "dumb" || screen_reader::enabled())
+            && (!crate::tui::text::dumb_terminal() || screen_reader::enabled())
     }
 
     pub(crate) fn is_empty(&self) -> bool {
@@ -609,7 +605,7 @@ impl Composer {
             }
             VimKey::Search => {
                 if let Some(cwd) = &self.history_cwd {
-                    self.input.editor.search_history(cwd, false);
+                    self.input.editor.search_history(cwd, false, &self.chat);
                     self.echo_search();
                 }
             }
@@ -656,7 +652,7 @@ impl Composer {
         match binding {
             ChatKey::HistorySearch => {
                 if let Some(cwd) = &self.history_cwd {
-                    self.input.editor.search_history(cwd, false);
+                    self.input.editor.search_history(cwd, false, &self.chat);
                     self.echo_search();
                 }
             }

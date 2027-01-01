@@ -21,7 +21,7 @@ impl Environment {
             colors: crate::tui::colors_enabled(),
             hyperlinks: crate::tui::issue_links::request_links_enabled(),
             palette: crate::tui::theme::palette_revision(),
-            tmux: std::env::var_os("TMUX").is_some_and(|value| !value.is_empty()),
+            tmux: crate::tui::in_tmux(),
             zone: crate::wall_clock::zone::active().map(|zone| Arc::as_ptr(&zone) as usize),
         }
     }

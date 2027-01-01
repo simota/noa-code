@@ -22,13 +22,14 @@ pub(in crate::tui) fn read_menu_on<W: Write>(
     options: &[(&str, bool)],
     numbered: bool,
     mut selected: usize,
-    can_stop_teammate: bool,
+    can_stop: bool,
     shortcuts: MenuBindings,
 ) -> io::Result<Option<MenuAction>> {
     use keybindings::{ChatInput, ChatKey, SelectKey};
 
     let mut focus = String::new();
     let mut chat = ChatInput::default();
+    let mut notice = None;
     let mut scroll = scrollbar::Scroll::default();
     let mut detail_offset = 0usize;
     let settings_menu = matches!(shortcuts, MenuBindings::Settings);
@@ -81,16 +82,21 @@ pub(in crate::tui) fn read_menu_on<W: Write>(
         let original = |index| matches.as_ref().map_or(index, |indices| indices[index]);
         let instance = |index| options[original(index)];
         selected = selected.min(count.saturating_sub(1));
-        let settings_title = settings_menu.then(|| settings_title(&mut chat, title));
+        notice = chat.refresh_notice().or(notice);
+        let mut title = if settings_menu {
+            settings_title(&chat, title)
+        } else {
+            title.to_owned()
+        };
+        if let Some(notice) = &notice {
+            title.push('\n');
+            title.push_str(&safe_text(notice));
+        }
         let (columns, height) = agent_view::dimensions();
         let width = usize::from(columns.saturating_sub(2));
         let can_edit = count != 0 && instance(selected).1;
         let height = usize::from(height);
-        let title_lines = menu_title_lines(
-            settings_title.as_deref().unwrap_or(title),
-            width,
-            height.saturating_sub(count.min(2) + 1),
-        );
+        let title_lines = menu_title_lines(&title, width, height.saturating_sub(count.min(2) + 1));
         let theme_preview = themes.and_then(|themes| themes.get(selected));
         let show_preview = theme_preview.is_some() && height > title_lines.len() + 2;
         let mut detail_lines = Vec::new();
@@ -369,10 +375,8 @@ pub(in crate::tui) fn read_menu_on<W: Write>(
             }
         }
         let context = menu_key_context(settings_menu, confirmation, can_edit, filtering);
-        let (binding, notice) = chat.accept_in(key, context);
-        if let Some(notice) = notice {
-            writeln!(output(), "\r\n{}", safe_text(&notice))?;
-        }
+        let (binding, changed) = chat.accept_in(key, context);
+        notice = changed.or(notice);
         let Some(binding) = confirmation_as_selection(binding) else {
             continue;
         };
@@ -413,9 +417,7 @@ pub(in crate::tui) fn read_menu_on<W: Write>(
             can_edit.then_some(&mut focus)
         };
         match key.code {
-            KeyCode::Char('x')
-                if can_stop_teammate && selected != 0 && key.modifiers.is_empty() =>
-            {
+            KeyCode::Char('x') if can_stop && selected != 0 && key.modifiers.is_empty() => {
                 return Ok(Some(MenuAction::Stop(selected)));
             }
             KeyCode::Backspace => {
@@ -464,10 +466,9 @@ pub(in crate::tui) fn read_menu_on<W: Write>(
     }
 }
 
-fn settings_title(chat: &mut keybindings::ChatInput, title: &str) -> String {
+fn settings_title(chat: &keybindings::ChatInput, title: &str) -> String {
     use keybindings::SelectKey;
 
-    let _ = chat.refresh_notice();
     let mut header = title.to_owned();
     if let Some(key) = chat.settings_hint(SelectKey::Accept, KeyCode::Enter) {
         header.push_str(&format!(" · {key} selects"));

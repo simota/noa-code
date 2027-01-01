@@ -239,7 +239,7 @@ impl ServerEntry {
     pub(super) fn append_detail(&self, label: &mut String) {
         if let Some(detail) = self.presented_detail() {
             label.push_str(" · ");
-            label.push_str(&crate::tui::safe_text(&detail.replace(['\n', '\t'], " ")));
+            label.push_str(&crate::tui::safe_line(&detail));
         }
     }
 

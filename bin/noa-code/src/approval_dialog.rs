@@ -3,7 +3,7 @@ use std::path::Path;
 
 use crossterm::style::Color;
 use noa_code_noa::{AgentState, Reporter};
-use noa_code_tools::{ApprovalCountdown, ApprovalRequest};
+use noa_code_tools::{Approval, ApprovalCountdown, ApprovalRequest};
 use serde_json::Value;
 
 use crate::plugin_reload::plugin_menu;
@@ -11,6 +11,14 @@ use crate::{mcp, tui};
 
 #[cfg(test)]
 mod tests;
+
+pub(crate) fn approver(rich: bool) -> Approval {
+    if rich {
+        approve_action_tui
+    } else {
+        approve_action
+    }
+}
 
 pub(crate) fn approve_action(request: ApprovalRequest<'_>) -> bool {
     let _pause = tui::plain::pause();

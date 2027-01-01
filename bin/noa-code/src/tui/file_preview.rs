@@ -16,7 +16,7 @@ use reqwest::Url;
 use tokio::process::Command;
 use unicode_width::UnicodeWidthStr;
 
-use super::{clip_with_ellipsis, issue_links, safe_text};
+use super::{clip_with_ellipsis, issue_links, safe_line, safe_text};
 
 pub(crate) mod attached;
 
@@ -153,11 +153,7 @@ impl Target {
 }
 
 pub(super) fn open_browser(url: &Url) -> io::Result<()> {
-    let mut command = Command::new(if cfg!(target_os = "macos") {
-        "open"
-    } else {
-        "xdg-open"
-    });
+    let mut command = Command::new(super::OPEN_PROGRAM);
     command.arg(url.as_str());
     launch(command)
 }
@@ -489,13 +485,12 @@ impl Preview {
             .line
             .saturating_sub(1)
             .min(lines.len().saturating_sub(1));
-        let name = safe_text(
+        let name = safe_line(
             &requested
                 .strip_prefix(root)
                 .unwrap_or(&requested)
                 .to_string_lossy(),
-        )
-        .replace(['\n', '\t'], " ");
+        );
         Ok(Self {
             name,
             lines,

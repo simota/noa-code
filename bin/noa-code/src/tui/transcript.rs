@@ -43,7 +43,7 @@ use section::Section;
 use view::Action;
 pub(crate) use view::SCROLL_SPEED_REQUIRES_FULLSCREEN;
 pub(super) use view::{Panel, View};
-pub(super) use wrap::{wrap, wrap_display_lines, wrap_linked, wrap_words};
+pub(super) use wrap::{prose_width, wrap, wrap_display_lines, wrap_linked, wrap_words};
 
 pub(super) fn shortcut(key: KeyEvent) -> bool {
     key.kind == KeyEventKind::Press

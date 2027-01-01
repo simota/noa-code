@@ -95,6 +95,16 @@ impl Completions {
         }
     }
 
+    pub(super) fn accepts_mention(&self) -> bool {
+        self.local_count > 0
+            || self.selected.is_some_and(|index| {
+                self.matches[index]
+                    .rsplit(char::is_whitespace)
+                    .find(|word| !word.is_empty())
+                    .is_some_and(|word| word.starts_with('@'))
+            })
+    }
+
     pub(super) fn refresh(&mut self, editor: &Editor, sources: &MatchSources<'_, '_>) {
         (self.matches, self.local_count, self.mid_commands) =
             sources.find(editor, &mut self.dismissed);
@@ -157,5 +167,28 @@ impl Completions {
                 Unbound | Dismiss => {}
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn enter_accepts_a_chosen_resource_mention_without_any_local_match() {
+        let mut completions = Completions {
+            matches: vec!["Read @docs:guide".into(), "/status".into()],
+            local_count: 0,
+            mid_commands: None,
+            selected: None,
+            dismissed: completion::Dismissed::default(),
+        };
+        assert!(!completions.accepts_mention());
+        completions.selected = Some(0);
+        assert!(completions.accepts_mention());
+        completions.selected = Some(1);
+        assert!(!completions.accepts_mention());
+        completions.local_count = 1;
+        assert!(completions.accepts_mention());
     }
 }

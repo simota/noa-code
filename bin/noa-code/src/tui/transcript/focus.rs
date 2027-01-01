@@ -1,4 +1,5 @@
 use super::Transcript;
+use super::prose_width;
 use super::rows::TranscriptRow;
 use super::section::Kind;
 use crate::tui::{clip_with_ellipsis, file_preview, render, safe_text};
@@ -41,7 +42,15 @@ impl FocusContent {
         if !self.prompt.is_empty() {
             rows.push(TranscriptRow::new(String::from("You"), Some(Color::Blue)));
             let first = rows.len();
-            TranscriptRow::wrap(&self.prompt, width, None, &mut rows, &[], None, None);
+            TranscriptRow::wrap(
+                &self.prompt,
+                width,
+                None,
+                &mut rows,
+                &[],
+                None,
+                (!self.shell_prompt).then(|| prose_width(None, width)),
+            );
             TranscriptRow::style_prompt(&mut rows[first..], self.shell_prompt);
         }
         if self.tools != 0 {
@@ -73,7 +82,7 @@ impl FocusContent {
                 (&[], &targets),
                 false,
                 None,
-                max_prose_width,
+                Some(prose_width(max_prose_width, width)),
             );
         }
         if let Some(outcome) = &self.outcome {

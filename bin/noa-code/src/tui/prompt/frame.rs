@@ -456,7 +456,12 @@ impl Prompt {
         let mut boxed = false;
         if top_rule {
             let heading = self.input_heading(mode, editor);
-            let (badge, ink) = agent_badge(mode, status.and_then(|s| s.state.history.1.as_ref()));
+            let (badge, ink) = agent_badge(
+                mode,
+                status
+                    .filter(|status| status.teammate.is_none())
+                    .and_then(|status| status.state.history.1.as_ref()),
+            );
             if let Some(space) = line_width.checked_sub(badge.width() + 5) {
                 boxed = true;
                 let heading = clip_with_ellipsis(&heading, space);

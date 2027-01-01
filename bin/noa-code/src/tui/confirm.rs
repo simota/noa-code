@@ -16,9 +16,7 @@ pub(crate) fn confirm_background(stops: &BTreeMap<String, String>, rich: bool) -
     let visible = terminal::size().map_or(8, |(_, rows)| usize::from(rows).saturating_sub(5));
     for label in stops.values().take(visible) {
         title.push_str("\n  ");
-        title.push_str(&safe_text(
-            &label.split_whitespace().collect::<Vec<_>>().join(" "),
-        ));
+        title.push_str(&super::one_line(label));
     }
     if stops.len() > visible {
         title.push_str(&format!("\n  {} more (see /tasks)", stops.len() - visible));

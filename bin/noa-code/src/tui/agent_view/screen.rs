@@ -79,6 +79,6 @@ pub(in crate::tui) fn write_row(
     color: Color,
 ) -> io::Result<()> {
     queue!(output, MoveTo(0, row))?;
-    let text = safe_text(text).replace(['\r', '\n', '\t'], " ");
+    let text = safe_line(text);
     label(output, &clip_with_ellipsis(&text, width), color)
 }

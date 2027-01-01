@@ -193,7 +193,7 @@ pub(super) async fn read_plain(
             let (command, args) = task.split_once(' ').unwrap_or((&task, ""));
             match command {
                 "/exit" | "/quit" if args.is_empty() => return Ok(None),
-                "/clear" | "/resume" | "/continue" => {}
+                _ if tui::leaves_closed_conversation(command) => {}
                 _ => {
                     println!("{CONVERSATION_CLOSED}");
                     continue;

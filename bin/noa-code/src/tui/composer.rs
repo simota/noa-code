@@ -1,4 +1,5 @@
 use super::editor::{Editor, QueuedDraft};
+use super::input_mode::prompt_size;
 use super::pending_inputs::{BackgroundRequest, PendingInputState, PendingInputs};
 use super::session_color::session_color;
 use super::status_command::{
@@ -15,7 +16,6 @@ use crate::{background_tasks, permission_controls, recap, sessions};
 use crossterm::cursor::MoveTo;
 use crossterm::queue;
 use crossterm::style::Color;
-use crossterm::terminal;
 use noa_code_anthropic::FastModeCooldown;
 use noa_code_core::TokenUsage;
 use noa_code_tools::ContextFiles;
@@ -94,7 +94,6 @@ pub(super) struct SessionSummary {
     pub(super) name: Option<String>,
     pub(super) has_history: bool,
     pub(super) last_turn: String,
-    pub(super) is_saved: bool,
     pub(super) path: Option<std::path::PathBuf>,
     pub(super) last_exchange: Option<(String, Option<String>)>,
 }
@@ -119,7 +118,6 @@ impl SessionSummary {
             name: state.journal.name(),
             has_history: !state.history.0.is_empty(),
             last_turn,
-            is_saved: state.journal.is_saved(),
             path: state.journal.path().map(std::path::Path::to_path_buf),
             last_exchange: last_exchange(&state.history.0, state.journal.task_inputs()),
         }
@@ -449,7 +447,7 @@ impl Composer {
         if self.slash_commands
             && io::stdout().is_terminal()
             && io::stderr().is_terminal()
-            && std::env::var_os("TERM").as_deref() != Some(std::ffi::OsStr::new("dumb"))
+            && !crate::tui::text::dumb_terminal()
         {
             self.recap = Some(Box::new(recap::Automatic::new(
                 SessionFocus::start()?,
@@ -512,7 +510,7 @@ impl Composer {
             let report = self.status_contents(&summary, cloud)?;
             return transcript::Transcript::open_report("Session status", &report);
         }
-        let (columns, rows) = terminal::size().unwrap_or((80, 24));
+        let (columns, rows) = prompt_size();
         let mut out = io::stdout().lock();
         if !details {
             queue!(out, MoveTo(0, rows.saturating_sub(1)))?;

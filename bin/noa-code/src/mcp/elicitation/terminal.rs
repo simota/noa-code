@@ -256,7 +256,7 @@ impl Dialog {
     async fn edit(&self, field: &Field<'_>) -> io::Result<DialogReply<Option<Value>>> {
         self.line(&field.label());
         if let Some(description) = field.schema["description"].as_str() {
-            self.line(&format!("  {}", single_line(description)));
+            self.line(&format!("  {}", crate::tui::one_line(description)));
         }
         let mut constraints = field.schema.clone();
         if let Some(constraints) = constraints.as_object_mut() {
@@ -315,28 +315,16 @@ struct Field<'a> {
 
 impl Field<'_> {
     fn label(&self) -> String {
-        let name = single_line(self.name);
+        let name = crate::tui::one_line(self.name);
         self.schema["title"].as_str().map_or_else(
             || name.clone(),
-            |title| format!("{} ({name})", single_line(title)),
+            |title| format!("{} ({name})", crate::tui::one_line(title)),
         )
     }
 }
 
-fn single_line(text: &str) -> String {
-    safe_text(text)
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
 pub(in crate::mcp) fn open_url(url: &str) {
-    let program = if cfg!(target_os = "macos") {
-        "open"
-    } else {
-        "xdg-open"
-    };
-    match tokio::process::Command::new(program)
+    match tokio::process::Command::new(crate::tui::OPEN_PROGRAM)
         .arg(url)
         .env_remove("MCP_CLIENT_SECRET")
         .stdin(Stdio::null())
@@ -348,7 +336,10 @@ pub(in crate::mcp) fn open_url(url: &str) {
             tokio::spawn(async move {
                 match child.wait().await {
                     Ok(status) if status.success() => {}
-                    Ok(status) => eprintln!("Cannot open MCP URL: {program} exited with {status}"),
+                    Ok(status) => eprintln!(
+                        "Cannot open MCP URL: {} exited with {status}",
+                        crate::tui::OPEN_PROGRAM
+                    ),
                     Err(error) => eprintln!("Cannot open MCP URL: {error}"),
                 }
             });

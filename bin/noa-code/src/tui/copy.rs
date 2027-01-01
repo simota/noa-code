@@ -2,9 +2,10 @@ use std::borrow::Cow;
 use std::io::{self, IsTerminal, Write};
 use std::path::Path;
 
+use super::prose::{CodeBlocks, CodeLine};
 use crossterm::cursor::{Hide, MoveTo, Show};
 use crossterm::event::{Event, KeyCode, KeyEventKind, KeyModifiers};
-use crossterm::terminal::{self, Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen};
+use crossterm::terminal::{Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen};
 use crossterm::{execute, queue};
 use noa_code_core::{Block, Message, Role};
 
@@ -75,6 +76,18 @@ pub fn run(
     }
 }
 
+pub(super) fn to_clipboard(text: &str) -> io::Result<&'static str> {
+    let stdout = io::stdout();
+    let mut out: Box<dyn Write> = if stdout.is_terminal() {
+        Box::new(stdout.lock())
+    } else {
+        Box::new(io::stderr().lock())
+    };
+    let destination = send_to_clipboard(&mut out, text)?;
+    out.flush()?;
+    Ok(destination)
+}
+
 fn picks_full_response(options: usize, full_response: bool) -> bool {
     full_response || options == 1
 }
@@ -121,19 +134,17 @@ struct Selection<'a> {
 
 fn extract_blocks(mut markdown: &str) -> Vec<Selection<'_>> {
     let mut selections = Vec::new();
+    let mut blocks = CodeBlocks::default();
     while !markdown.is_empty() {
         let (line, rest) = next_line(markdown);
-        if let Some((indent, marker, count, info)) = fence(line)
-            && (marker == '~' || !info.contains('`'))
-        {
+        if let CodeLine::Open(info) = blocks.next(line) {
+            let indent = line.find(['`', '~']).unwrap_or(0);
             markdown = rest;
             let mut text = String::new();
             while !markdown.is_empty() {
                 let (line, rest) = next_line(markdown);
                 markdown = rest;
-                if fence(line).is_some_and(|(_, close, length, tail)| {
-                    close == marker && length >= count && tail.is_empty()
-                }) {
+                if matches!(blocks.next(line), CodeLine::Close) {
                     break;
                 }
                 let spaces = line
@@ -182,24 +193,11 @@ fn next_line(text: &str) -> (&str, &str) {
         .map_or((text, ""), |end| text.split_at(end + 1))
 }
 
-fn after_indent(line: &str) -> Option<(usize, &str)> {
-    let content = line.trim_start_matches(' ');
-    let indent = line.len() - content.len();
-    (indent <= 3).then_some((indent, content))
-}
-
-fn fence(line: &str) -> Option<(usize, char, usize, &str)> {
-    let (indent, content) = after_indent(line)?;
-    let marker = content
-        .chars()
-        .next()
-        .filter(|ch| matches!(ch, '`' | '~'))?;
-    let count = content.bytes().take_while(|&ch| ch == marker as u8).count();
-    (count >= 3).then(|| (indent, marker, count, content[count..].trim()))
-}
-
 fn quote(line: &str) -> Option<&str> {
-    let body = after_indent(line)?.1.strip_prefix('>')?;
+    let content = line.trim_start_matches(' ');
+    let body = (line.len() - content.len() <= 3)
+        .then_some(content)?
+        .strip_prefix('>')?;
     Some(body.strip_prefix([' ', '\t']).unwrap_or(body))
 }
 
@@ -252,7 +250,7 @@ fn choose(options: &[Selection<'_>]) -> io::Result<Option<CopyAction>> {
     let stdout = io::stdout();
     let mut selected = 0usize;
     loop {
-        let (columns, rows) = terminal::size().unwrap_or((80, 24));
+        let (columns, rows) = super::input_mode::prompt_size();
         let visible = usize::from(rows.saturating_sub(2).max(1));
         let width = usize::from(columns.saturating_sub(4));
         let start = selected.saturating_sub(visible - 1);
@@ -444,5 +442,19 @@ mod tests {
         let mut out = Vec::new();
         send_osc52(&mut out, "\x1b\x07").unwrap();
         assert_eq!(out, b"\x1b]52;c;Gwc=\x07");
+    }
+
+    #[test]
+    fn code_fences_close_only_on_a_matching_marker_and_start_inside_lists() {
+        let blocks = |text: &str| {
+            extract_blocks(text)
+                .iter()
+                .map(|item| item.text.clone().into_owned())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(blocks("```\na\n``` rust\nb\n```\n"), ["a\n``` rust\nb\n"]);
+        assert_eq!(blocks("```\na\n~~~\nb\n```\n"), ["a\n~~~\nb\n"]);
+        assert_eq!(blocks("- ```sh\n  ls\n  ```\ntext\n"), ["ls\n"]);
+        assert!(blocks("    ```\n    indented code\n").is_empty());
     }
 }

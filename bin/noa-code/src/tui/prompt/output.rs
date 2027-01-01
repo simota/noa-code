@@ -149,7 +149,7 @@ impl Prompt {
                         )
                     });
                 let jump = if show_navigation {
-                    frame.jump_label(width)
+                    frame.jump_label(width, self.bottom_hint.as_deref())
                 } else {
                     None
                 };

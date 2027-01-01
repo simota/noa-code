@@ -28,7 +28,9 @@ use super::transcript::{
     Disclosure, FullscreenRows, FullscreenScroll, PromptLine, RowPosition, ScrollAction,
     TranscriptRow,
 };
-use super::{Action, Editor, QueuedDraft, VimKey, edit_key, safe_text, split_command, transcript};
+use super::{
+    Action, Editor, QueuedDraft, VimKey, edit_key, safe_line, safe_text, split_command, transcript,
+};
 use super::{approval_choices, questionnaire};
 use crate::background_sessions::{
     Attachment, AttachmentState, local_command_notice, loop_wakeup_notice, resolved_file_link,

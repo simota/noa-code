@@ -95,7 +95,7 @@ async fn open_tmux(checkout: &Path, command: &OsStr) -> io::Result<()> {
     let name = session_name(checkout);
     let target = format!("={name}");
     let cwd = tmux_directory(checkout);
-    let inside = std::env::var_os("TMUX").is_some_and(|value| !value.is_empty());
+    let inside = crate::tui::in_tmux();
     let mut create = Command::new("tmux");
     create
         .current_dir(checkout)

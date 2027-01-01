@@ -9,7 +9,6 @@ pub(super) struct View {
     pub(super) draft: Editor,
     pub(super) peek_choice: Option<PeekDraft>,
     pub(super) clear_deadline: Option<Instant>,
-    pub(super) exit_confirmation: Option<Instant>,
     pub(super) message: String,
     pub(super) show_shortcuts: bool,
     pub(super) can_start_and_open: bool,
@@ -168,9 +167,15 @@ impl View {
         {
             return self.draft.exit_confirmation.hint();
         }
-        self.exit_confirmation
-            .filter(|&deadline| now < deadline)
-            .map(|_| "Press Ctrl+C again to exit")
+        None
+    }
+
+    pub(super) fn draft_prefix(&self) -> &'static str {
+        if self.peek {
+            "Reply › "
+        } else {
+            "New task › "
+        }
     }
 
     pub(super) fn preview_height(&self, height: u16, row: Option<&Row>) -> u16 {

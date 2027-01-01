@@ -163,14 +163,13 @@ impl Task {
                 }
                 SkillContent::Fork(_) => unreachable!("forked skill is stored separately"),
             };
-            match content {
-                SkillContent::Fork(skill) => self.forked_skill = Some(Box::new(skill)),
-                _ => self.skills.push(InvokedSkill {
-                    name,
-                    arguments,
-                    content,
-                }),
-            }
+            Self::attach_skill(
+                &mut self.skills,
+                &mut self.forked_skill,
+                &name,
+                &arguments,
+                content,
+            );
         }
         Ok(())
     }

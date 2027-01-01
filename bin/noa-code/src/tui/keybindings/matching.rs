@@ -169,11 +169,16 @@ impl Keybindings {
         if self.global_redraw.contains(strokes) {
             return ChatKey::Redraw;
         }
-        let redraw = if self.chat.get(strokes) == Some(&ChatKey::Redraw) {
-            ChatKey::Redraw
-        } else {
-            ChatKey::Pass
-        };
+        let redraw =
+            if self.chat.iter().any(|(sequence, binding)| {
+                *binding == ChatKey::Redraw && extends(sequence, strokes)
+            }) {
+                ChatKey::Waiting
+            } else if self.chat.get(strokes) == Some(&ChatKey::Redraw) {
+                ChatKey::Redraw
+            } else {
+                ChatKey::Pass
+            };
         if matches!(context, KeyContext::Redraw) {
             return redraw;
         }

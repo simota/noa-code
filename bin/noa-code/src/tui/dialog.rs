@@ -346,7 +346,10 @@ fn read_terminal_line_with_prompt(
                 eprint!("\r\n");
                 return Ok(reply.len());
             }
-            Action::Exit => return Ok(0),
+            Action::Exit => {
+                eprint!("\r\n");
+                return Ok(0);
+            }
         }
     }
 }

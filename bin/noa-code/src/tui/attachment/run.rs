@@ -1,5 +1,13 @@
 use super::*;
 
+fn unnamed_title(saved: &noa_code_agent::SavedSession) -> Option<&str> {
+    saved
+        .context
+        .generated_title
+        .as_deref()
+        .or_else(|| crate::sessions::first_user_task(&saved.messages, &saved.task_inputs))
+}
+
 pub(crate) fn run(
     name: Option<&str>,
     short_id: &str,
@@ -68,14 +76,9 @@ pub(crate) fn run(
     if let Some(cwd) = &cwd {
         view.draft.bind_history_directory(cwd);
     }
-    let tab_title = name.filter(|_| use_name).or_else(|| {
-        let saved = saved.as_ref()?;
-        saved
-            .context
-            .generated_title
-            .as_deref()
-            .or_else(|| crate::sessions::first_user_task(&saved.messages, &saved.task_inputs))
-    });
+    let tab_title = name
+        .filter(|_| use_name)
+        .or_else(|| unnamed_title(saved.as_ref()?));
     TerminalTab::set_title(tab_title);
     let mut has_tab_title = tab_title.is_some();
     let mut exit_key = None;
@@ -107,9 +110,7 @@ pub(crate) fn run(
             last_result = Some(new.id);
             result = Some(new.failed);
             if !has_tab_title && let Some(saved) = attached.saved()? {
-                let generated = saved.context.generated_title.as_deref().or_else(|| {
-                    crate::sessions::first_user_task(&saved.messages, &saved.task_inputs)
-                });
+                let generated = unnamed_title(&saved);
                 TerminalTab::set_title(generated);
                 has_tab_title = generated.is_some();
             }
@@ -365,7 +366,7 @@ pub(crate) fn run(
                 VimKey::Pass(mapped) => key = mapped,
                 VimKey::Search => {
                     if let Some(cwd) = &cwd {
-                        view.draft.search_history(cwd, true);
+                        view.draft.search_history(cwd, true, &view.chat);
                     }
                     continue;
                 }
@@ -385,7 +386,7 @@ pub(crate) fn run(
             match binding {
                 ChatKey::HistorySearch => {
                     if let Some(cwd) = &cwd {
-                        view.draft.search_history(cwd, true);
+                        view.draft.search_history(cwd, true, &view.chat);
                     }
                     continue;
                 }
@@ -464,12 +465,10 @@ pub(crate) fn run(
                 };
             }
             KeyCode::PageUp => {
-                view.scroll.action =
-                    ScrollAction::Move(-(view.output_height.div_ceil(2).max(1) as isize));
+                view.scroll_half_page(-1);
             }
             KeyCode::PageDown => {
-                view.scroll.action =
-                    ScrollAction::Move(view.output_height.div_ceil(2).max(1) as isize);
+                view.scroll_half_page(1);
             }
             KeyCode::Home if control => view.scroll.action = ScrollAction::Start,
             KeyCode::End if control => view.scroll.action = ScrollAction::End,

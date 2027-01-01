@@ -1,6 +1,6 @@
 use noa_code_core::TokenUsage;
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct Total {
     pub(super) tokens: [u64; 4],
     pub(super) web_search_requests: u64,

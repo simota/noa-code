@@ -283,7 +283,7 @@ pub(super) fn print_report(title: Option<&str>, body: &str) -> io::Result<bool> 
         output.layout.write_row(&row, &mut shown);
     }
     output.display(&shown);
-    if let Some(title) = title.filter(|title| body.lines().next() != Some(*title)) {
+    if let Some(title) = report_text::new_title(title, body) {
         output.recorded.extend_from_slice(title.as_bytes());
         output.recorded.push(b'\n');
     }
