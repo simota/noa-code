@@ -33,12 +33,8 @@ pub use explore::{Explore, ExploreTask};
 pub use handoff::{HANDOFF_END, HANDOFF_START, handoff_brief, handoff_brief_from};
 pub use instructions::{
     INSTRUCTION_FILES, InstructionDocument, InstructionPrompt, InstructionSources,
-    additional_directory_instruction_imports, additional_directory_instructions,
-    system_prompt_with, system_prompt_with_base, system_prompt_with_base_filter,
-    system_prompt_with_base_imports, system_prompt_with_user, system_prompt_with_user_filter,
-    system_prompt_with_workspace, system_prompt_with_workspace_filter,
-    system_prompt_with_workspace_imports, system_prompt_with_workspace_sources, user_instructions,
-    validate_saved_instructions,
+    additional_directory_instruction_imports, system_prompt_with_base_imports,
+    system_prompt_with_workspace_imports, user_instructions, validate_saved_instructions,
 };
 use interceptor::DEFERRED_TOOL_SKIPPED;
 pub use interceptor::{

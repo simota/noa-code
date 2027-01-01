@@ -8,8 +8,6 @@ use noa_code_core::instruction_markdown::{
     PROJECT_INSTRUCTION_SUFFIX, USER_INSTRUCTION_PREFIX, USER_INSTRUCTION_SUFFIX,
 };
 
-use crate::HARNESS_PROMPT;
-
 mod startup;
 use startup::StartupInstructions;
 
@@ -105,18 +103,6 @@ pub fn validate_saved_instructions(system: &str) -> io::Result<()> {
     Ok(())
 }
 
-pub fn system_prompt_with_user(config_dir: &Path, prompt: String) -> io::Result<String> {
-    system_prompt_with_user_filter(config_dir, prompt, &|_| true)
-}
-
-pub fn system_prompt_with_user_filter(
-    config_dir: &Path,
-    prompt: String,
-    permits: &dyn Fn(&Path) -> bool,
-) -> io::Result<String> {
-    user_instructions(config_dir, prompt, permits).map(|loaded| loaded.text)
-}
-
 #[derive(Default)]
 pub struct InstructionPrompt {
     pub text: String,
@@ -151,31 +137,6 @@ pub fn user_instructions(
     Ok(instructions.finish())
 }
 
-pub fn system_prompt_with<'a>(
-    cwd: &Path,
-    files: impl IntoIterator<Item = &'a str>,
-) -> io::Result<String> {
-    system_prompt_with_base(cwd, HARNESS_PROMPT.to_owned(), files)
-}
-
-pub fn system_prompt_with_base<'a>(
-    cwd: &Path,
-    prompt: String,
-    files: impl IntoIterator<Item = &'a str>,
-) -> io::Result<String> {
-    system_prompt_with_base_filter(cwd, prompt, files, &|_| true)
-}
-
-pub fn system_prompt_with_base_filter<'a>(
-    cwd: &Path,
-    prompt: String,
-    files: impl IntoIterator<Item = &'a str>,
-    permits: &dyn Fn(&Path) -> bool,
-) -> io::Result<String> {
-    system_prompt_with_base_imports(cwd, prompt, files, permits, ExternalInstructions::Blocked)
-        .map(|loaded| loaded.text)
-}
-
 pub fn system_prompt_with_base_imports<'a>(
     cwd: &Path,
     prompt: String,
@@ -196,34 +157,6 @@ pub fn system_prompt_with_base_imports<'a>(
         instructions.guide(Path::new(name))?;
     }
     Ok(instructions.finish())
-}
-
-pub fn system_prompt_with_workspace(cwd: &Path, prompt: String) -> io::Result<String> {
-    system_prompt_with_workspace_sources(cwd, prompt, InstructionSources::ALL)
-}
-
-pub fn system_prompt_with_workspace_sources(
-    cwd: &Path,
-    prompt: String,
-    sources: InstructionSources,
-) -> io::Result<String> {
-    system_prompt_with_workspace_filter(cwd, prompt, sources, &|_| true)
-}
-
-pub fn system_prompt_with_workspace_filter(
-    cwd: &Path,
-    prompt: String,
-    sources: InstructionSources,
-    permits: &dyn Fn(&Path) -> bool,
-) -> io::Result<String> {
-    system_prompt_with_workspace_imports(
-        cwd,
-        prompt,
-        sources,
-        permits,
-        ExternalInstructions::Blocked,
-    )
-    .map(|loaded| loaded.text)
 }
 
 pub fn system_prompt_with_workspace_imports(
@@ -282,20 +215,6 @@ pub fn system_prompt_with_workspace_imports(
         }
     }
     Ok(instructions.finish())
-}
-
-pub fn additional_directory_instructions(
-    directories: &[PathBuf],
-    sources: InstructionSources,
-    permits: &dyn Fn(&Path) -> bool,
-) -> io::Result<String> {
-    additional_directory_instruction_imports(
-        directories,
-        sources,
-        permits,
-        ExternalInstructions::Blocked,
-    )
-    .map(|loaded| loaded.text)
 }
 
 pub fn additional_directory_instruction_imports(

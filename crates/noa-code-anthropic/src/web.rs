@@ -114,21 +114,6 @@ impl AnthropicClient {
         }
     }
 
-    pub async fn web_fetch(&self, url: &Url, prompt: &str) -> Result<Value, ModelError> {
-        self.web_fetch_with_redirect_policy(url, prompt, |_| true)
-            .await
-    }
-
-    pub async fn web_fetch_with_redirect_policy(
-        &self,
-        url: &Url,
-        prompt: &str,
-        allow_redirect: impl Fn(&Url) -> bool + Send,
-    ) -> Result<Value, ModelError> {
-        self.web_fetch_with_usage(url, prompt, None, allow_redirect, |_, _, _| Ok(()))
-            .await
-    }
-
     pub async fn web_fetch_with_usage(
         &self,
         url: &Url,
@@ -162,17 +147,6 @@ impl AnthropicClient {
             })
             .await?;
         fetch_result(&blocks, url).map_err(|error| headers.redact(error, &snapshot.api_key))
-    }
-
-    pub async fn web_fetch_page(
-        &self,
-        url: &Url,
-        prompt: &str,
-        offset: usize,
-        allow_redirect: impl Fn(&Url) -> bool + Send,
-    ) -> Result<Value, ModelError> {
-        self.web_fetch_with_usage(url, prompt, Some(offset), allow_redirect, |_, _, _| Ok(()))
-            .await
     }
 
     async fn fetch_page(
@@ -568,7 +542,7 @@ mod tests {
 
         let private = Url::parse("http://127.0.0.1/page").unwrap();
         assert!(matches!(
-            client.web_fetch(&private, "Read this page").await,
+            client.web_fetch_with_usage(&private, "Read this page", None, |_| true, |_, _, _| Ok(())).await,
             Err(ModelError::Protocol(message)) if message.contains("public domain name")
         ));
     }

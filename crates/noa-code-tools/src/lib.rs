@@ -124,16 +124,16 @@ pub use verify::{VerificationPlan, Verify};
 pub use worktree_include::WorktreeIncludes;
 
 pub(crate) use bash::{
-    BASH_DEFAULT_TIMEOUT_SECS, BASH_MAX_OUTPUT_CHARS, read_stream_tail,
-    reports_permission_denial, stream_tail,
+    BASH_DEFAULT_TIMEOUT_SECS, BASH_MAX_OUTPUT_CHARS, read_stream_tail, reports_permission_denial,
+    stream_tail,
 };
 pub use bash::{Bash, BashProcess, BashProcessResult, ChildGroup, PreparedBash};
 pub use read::Read;
 pub(crate) use read::{READ_MAX_LINE_CHARS, READ_WHOLE_FILE_BYTES, Reader, default_read_tokens};
 pub use tool_sets::{
     default_tools, default_tools_with_file_feedback, default_tools_with_permissions,
-    default_tools_with_plan, default_tools_with_plan_and_shell, read_tools,
-    read_tools_with_permissions, session_read_tools, session_tools_with_file_feedback,
+    default_tools_with_plan, default_tools_with_plan_and_shell, read_tools_with_permissions,
+    session_read_tools, session_tools_with_file_feedback,
 };
 mod approval;
 pub use approval::{

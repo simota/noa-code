@@ -6,7 +6,7 @@ use noa_code_core::ModelError;
 use crate::auth::ApiKeySource;
 use crate::client::AnthropicClient;
 use crate::model_availability::ModelAvailability;
-use crate::{AwsCredentialProvider, CloudGateway, GatewayUsage, GatewayUsageStatus, rate_limits};
+use crate::{AwsCredentialProvider, CloudGateway, GatewayUsageStatus, rate_limits};
 
 pub struct GatewayConnection {
     pub base_url: String,
@@ -22,13 +22,6 @@ pub struct GatewayConnection {
 pub type GatewayReader = Arc<dyn Fn() -> Result<GatewayConnection, ModelError> + Send + Sync>;
 
 impl AnthropicClient {
-    pub async fn gateway_usage(&self) -> Option<GatewayUsage> {
-        match self.gateway_usage_status().await {
-            GatewayUsageStatus::Current(usage) => Some(usage),
-            _ => None,
-        }
-    }
-
     pub async fn gateway_usage_status(&self) -> GatewayUsageStatus {
         let Ok(client) = self.gateway_snapshot(None) else {
             return GatewayUsageStatus::Unsupported;
