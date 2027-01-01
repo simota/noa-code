@@ -4,7 +4,7 @@ Scope: ambiguity (one thing that can be read or computed in more than one way) a
 States: suspected, confirmed, being fixed, fixed/awaiting verification, resolution confirmed, kept with a reason, on hold.
 Kinds of change: **P** keeps behaviour and only makes it clearer, **D** fixes a confirmed defect, **S** changes the specification by the maintainer's decision.
 
-Verdict: **not complete, stopped**. Every confirmed item that could be settled from the code, tests and documents is resolved. No decision is open, but the areas under "Not surveyed" have not been read.
+Verdict: **not complete, stopped**. Every confirmed item that could be settled from the code, tests and documents is resolved. The items under "On hold" wait for the maintainer, and the areas under "Not surveyed" have not been read.
 
 ## Resolution confirmed
 
@@ -35,9 +35,34 @@ Verdict: **not complete, stopped**. Every confirmed item that could be settled f
 | C23 (was H4) | `noa-code-tools` `tool_options.rs`, `settings/permissions.rs`, `launch/workspace_settings.rs` | `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` did not accept `on`; `CLAUDE_CODE_STARTUP_FAILURE_RESULTS=1` in the process could not be switched off in settings | Differed from the other switches | Both follow the common switch, and settings win over the process. S, decided by the maintainer | `bash_returns_to_the_project_directory_when_the_option_is_on`, `startup_failure_results_can_be_switched_off_in_settings`; the order of the two sources by hand, with a managed minimum version |
 | C24 (was H5) | `plugins/manage/automatic.rs` | `first-party-plugins` and `claude-tag-plugins` have trusted skills but do not update unless `autoUpdate` is set, without a test saying so | Could be read as an omission | The maintainer decided to keep it. P | `settings_preference_overrides_registry_and_defaults_only_for_official_sources` covers both names |
 
+C25 to C33 come from reading `tui/`, `conversation/`, `background_sessions/` and `plugins/eval/` in full (about 70,000 lines without tests). The reading gave 119 candidates; each was checked in the source before a change. "Without a test" names changes that only the existing tests exercise.
+
+| ID | Location | What diverged or was repeated | Fix and kind | Verification |
+|---|---|---|---|---|
+| C25 | `tui/prose.rs`, `tui/copy.rs`, `tui/composer/summary.rs`, `noa-code-core` `instruction_markdown.rs` and the transcript renderer | Six places decided where a fenced code block opens and closes, by different rules | `CodeFence` in `noa-code-core` and `CodeBlocks` in `tui/prose.rs`. D | `copy.rs` and prose tests |
+| C26 | `tui/editor/`, `tui/composer/`, `tui/keybindings/`, `tui/emoji.rs`, `tui/questionnaire.rs` | Recalling history in Vim insert mode and pressing Esc panicked. An image draft went to the lead while a teammate was selected. `/new` and `/reset` were refused where `/clear` worked. `2D`, `2C` and `2S` ignored the count. An uppercase key name in `keybindings.json` lost its Shift, and a chord for redraw did not work in every context. Hints named fixed keys after a rebinding. A long "Other" answer was cut off outside Vim mode | Each follows its sibling. D | Tests in `editor/tests/drafts.rs`, `keybindings/tests.rs`, `history_search.rs`, `questionnaire.rs`. Without a test: the teammate image message, the held-draft wording for images, the `/tui` answer and the badge in a teammate view |
+| C27 | `tui/transcript/`, `tui/attachment/`, `tui/side_question_panel.rs`, `tui/working/` | Search missed a phrase that wrapping had split at a space. Focus view, `/btw` and attached sessions broke words in the middle when `maxProseWidth` was unset. Enter on an `@` resource completed it only while a turn ran | One `prose_width`, one search rule and one `accepts_mention`. D | `transcript/search.rs`, `transcript/tests/fullscreen.rs`, `read_editor/completions.rs`. Without a test: the tool name repeated after an asynchronous dialog |
+| C28 | `tui/agent_view/`, `tui/attachment/` | A request stayed pending after its session stopped; `/stop` in a peeked session counted as a delivered reply; Ctrl+C had its own confirmation; the resume list ignored generated titles; `/quit` was unknown where `/exit` worked | Each follows its sibling. D | `attachment/tests.rs`, `background/terminals.rs`. Without a test: the title in the resume list |
+| C29 | `tui/theme.rs`, `tui/render.rs`, `tui/menu/`, `tui/plain.rs`, `tui/failure.rs`, `tui/commands.rs`, `tui/command_help.rs` | `/theme` did not reach some rows; the theme picker showed colours tmux cannot; a `keybindings.json` error was erased by a menu; the advice after 401 and 403 ignored `XDG_CONFIG_HOME`; numbered menus treated a wrong number in three ways; four commands had no help and four were not listed as built in | One rule each. D | `tui/tests/commands.rs`, `failure.rs`, `keybindings/dialogs.rs`, `models/selection.rs`. Without a test: the line break after Ctrl+D in a plain prompt |
+| C30 | `tui/status.rs`, `tui/status_command.rs`, `tui/working/` | 999,950 tokens were shown as `1000.0k`; the cost of a running turn left out subagents, unlike `/usage`; blank status lines used up the row limit; a tiny partly known cost was shown as `~$0.0000+`; the branch followed an inherited `GIT_DIR` | The rule of the sibling display. D | `status.rs`, `status_command.rs`. Without a test: the branch under `GIT_DIR` |
+| C31 | `background_sessions/`, `conversation/` | `respawn` skipped checks that attaching makes, and checked trust for another directory than the one it started in. `/handoff` stopped automatic saving without always saying so, and kept the old context usage. The shell preview left stray escape characters. `attach` hid a settings error | `respawn` makes the same checks, the message is always shown, one escape stripper. D | `background/terminals.rs`, `session/save_after_turns.rs`. Without a test: the idle check error in the supervisor log |
+| C32 | `plugins/eval/` | Scoped `--disallow-tools` rules were dropped without a message; the Fable model pin did not reach the child; the advice to grant Bash made every run fail; granted tools were reported as not granted; `./` in `file_exists` never matched; a cost stop was not explained; a second run into one `--output-dir` could not save recordings; `init <name>` dropped the name on a terminal; a byte order mark hid an unclosed header | The rule of the sibling option or file. D | `plugin_eval/agent_mocks.rs`, `grants.rs`, `reporting.rs` and the evaluation unit tests |
+| C33 | The same directories | About 40 repeated rules: text on one line, `TMUX` and other set variables, the tmux wrapper, links, the program that opens a URL, clipboard output, half-page steps, run directory names, job storage, the choice of approval and model screens, case file names, path resolution | One function or constant each; unused fields and results removed. P, except that a control character between two spaces no longer leaves a double space | The full suite; `one_line_text_has_no_gap_where_a_control_character_was` |
+
 ## On hold: a decision is needed
 
-None.
+| ID | Question | Now |
+|---|---|---|
+| H6 | Does `--max-cost-usd` also cover the paid judge calls that answer agent mocks in `plugin eval`? | Only grader votes stop at the limit |
+| H7 | Which spellings approve a typed question: `y`, `Y`, `yes`? | The peer message prompt says "Type yes" and accepts `y`; others accept `y` only with a screen reader; the timed one only `yes` |
+| H8 | Should the programs that open a link or a folder, and git, tmux and ps, start without provider credentials? C16 covers child and helper commands and did not name them | They receive the environment |
+| H9 | Should `/handoff` go on saving the new conversation automatically? | It stops, and now says so |
+| H10 | Which ID does a conversation get at its first save? Team, hook session and `--session-id` are ranked differently by the first save, `/cd`, `/resume` and `/clear` | `/cd` now follows the first save; `/clear` and `/resume` are unchanged |
+| H11 | Should `daemon stop --keep-workers` say when a setting overrides it? | It prints only "Supervisor stopped." |
+| H12 | Emoji shortcodes: suggest them while a turn runs, and leave them out of `!` shell drafts? | Not offered while a turn runs; replaced in `!` drafts |
+| H13 | In a teammate view, should Ctrl+L repaint the teammate's conversation? | It repaints the lead's |
+| H14 | Should `ctrl+K` in `keybindings.json` mean Ctrl+Shift+K? | It means Ctrl+K |
+| H15 | Should the 9 MiB image total also apply when queued drafts are merged? | It applies to paste and Vim put only |
 
 ## Kept, with the reason
 
@@ -61,10 +86,14 @@ None.
 | Task states in hook input and in `/tasks` | Hook input reports a task that waits for approval as `running`; `/tasks` says `awaiting approval`. The hook values are an outside contract, and no test or document shows the difference to be a mistake |
 | Error exits that record the background session state, in `launch/turns/sdk_input*` | The record is already one function; only the exit type differs |
 | Running `headersHelper` in four places | Credentials are now handled alike, but trust checks, process groups, variables and error text differ |
+| Elapsed time in `/goal` (`0m 00s`) and in activity lines (`1m 6s`) | Existing tests fix both forms. The running-turn timer now shows hours like the others |
+| `Composer.hide_workspace` beside the terminal option | A test sets the field; reading the option there needs another way to set it |
+| `permission_controls.as_ref().map(Controls::rules)`, written nine times | A helper is no shorter than the expression |
 | The managed policy helper still receives the environment unchanged | The administrator installs it, and the decision on C16 did not name it |
 
 ## Surveyed
 
+- `tui/`, `conversation/`, `background_sessions/` and `plugins/eval/`, read line by line without their tests (C25 to C33).
 - Every production function of the workspace, by comparing bodies for exact duplicates and seven-line windows for near duplicates. All 122 pairs found were read and judged (C18 and "Kept").
 - Public functions of the library crates with no caller outside tests.
 - Environment variables read in more than one production file, comparing how each site interprets the value.
@@ -73,11 +102,11 @@ None.
 
 ## Not surveyed
 
-- Most function bodies, line by line, in particular `tui/`, `conversation/`, `background_sessions/` and `plugins/eval/`.
+- The function bodies of the other directories, about 220,000 production lines: `launch/`, `settings/`, `mcp/`, the rest of `plugins/`, and the library crates. Tools compared them; nobody read them line by line.
 - Error messages and `--help` text, saved session formats, and README statements outside the sample.
 - Redundancy between test cases, and repetition shorter than seven lines or with renamed variables.
 
-Next: judge the shorter pairs above, then read the directories in the order listed.
+Next: settle H6 to H15, then read `launch/`, `settings/`, `mcp/` and the rest of `plugins/`.
 
 ## Method rules learned
 
