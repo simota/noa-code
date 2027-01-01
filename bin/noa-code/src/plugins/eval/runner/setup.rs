@@ -8,7 +8,7 @@ use super::super::cases::Case;
 use super::super::{Ablation, Arguments, PLUGIN, read_manifest};
 use super::staging::{EvalInputs, Plugin, stage_plugin};
 use super::tools::{
-    DEFAULT_TOOLS, EXPLICIT_TOOLS, grant_tool, mcp_tool_rule, tool_granted,
+    DEFAULT_TOOLS, EXPLICIT_TOOLS, case_tool_available, grant_tool, mcp_tool_rule,
     warn_ungranted_file_graders,
 };
 
@@ -156,11 +156,7 @@ pub(super) fn warn_case_setup(options: &Arguments, run_cases: &[Case], named: bo
     if options.json.is_none() {
         for case in run_cases {
             for tool in &case.allow_tools {
-                if !DEFAULT_TOOLS
-                    .iter()
-                    .any(|name| name.eq_ignore_ascii_case(tool))
-                    && !tool_granted(options, tool)
-                {
+                if !case_tool_available(options, case, tool) {
                     eprintln!(
                         "{}: {} not granted",
                         crate::tui::safe_text(&case.name),

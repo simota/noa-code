@@ -141,6 +141,18 @@ impl Servers {
         self.0.contains_key(name)
     }
 
+    pub fn answers(&self, name: &str) -> bool {
+        self.0.iter().any(|(server, entry)| {
+            name.strip_prefix("mcp__").is_some_and(|name| {
+                entry.tools.keys().any(|tool| {
+                    let mocked = format!("{server}__{tool}");
+                    name == mocked
+                        || name.starts_with("plugin_") && name.ends_with(&format!("_{mocked}"))
+                })
+            })
+        })
+    }
+
     pub fn all_plugin_servers(&self, declared: &BTreeMap<String, BTreeSet<&str>>) -> bool {
         !self.is_empty() && self.0.keys().all(|name| declared.contains_key(name))
     }

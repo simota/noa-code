@@ -69,18 +69,28 @@ fn plugin_eval_agent_mock_shares_history_and_replays_recorded_answers() {
             .output()
             .unwrap()
     };
-    let server = FakeAnthropic::serving(vec![
-        reserve(),
-        reply(r#"{"output":"reserved-one","error":false}"#, "end_turn"),
-        status(),
-        reply(
-            r#"{"output":"one still reserved","error":false}"#,
-            "end_turn",
-        ),
-        reply("done", "end_turn"),
-    ]);
+    let replies = || {
+        vec![
+            reserve(),
+            reply(r#"{"output":"reserved-one","error":false}"#, "end_turn"),
+            status(),
+            reply(
+                r#"{"output":"one still reserved","error":false}"#,
+                "end_turn",
+            ),
+            reply("done", "end_turn"),
+        ]
+    };
+    let earlier = FakeAnthropic::serving(replies());
+    assert!(run(&earlier, "first").status.success());
+    let server = FakeAnthropic::serving(replies());
     let output = run(&server, "first");
     assert!(output.status.success(), "{:?}", text(&output));
+    assert!(
+        !text(&output).1.contains("could not write results"),
+        "{:?}",
+        text(&output)
+    );
     let requests = server.requests();
     assert_eq!(requests.len(), 5);
     assert_ne!(requests[0]["model"], requests[1]["model"]);

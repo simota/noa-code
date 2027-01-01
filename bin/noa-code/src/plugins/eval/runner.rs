@@ -10,6 +10,7 @@ use noa_code_agent::Interrupt;
 use serde_json::json;
 
 use crate::model_diagnostics::ModelDiagnostics;
+use crate::plugins::validate::resolve;
 
 use super::cases::{self, Case, EnclosingPlugin};
 use super::{Ablation, Arguments, MockMode, checked_subdirectory, eval_directory, git, mocks};
@@ -18,7 +19,7 @@ mod accounting;
 mod child;
 mod grading;
 mod outcome;
-mod report;
+pub(super) mod report;
 mod setup;
 mod staging;
 mod target;
@@ -30,8 +31,8 @@ mod workspace;
 use accounting::{Budget, RunLabel};
 use outcome::{Arms, PartialReason, Run, RunError};
 use report::{
-    describe_suite, emit_document, output_path, report, report_api_errors, results_directory,
-    write_html_report, write_report,
+    describe_suite, emit_document, report, report_api_errors, results_directory, write_html_report,
+    write_report,
 };
 use setup::{
     check_options, confirm_trust, eval_diagnostics, report_load_errors, stage_case_plugins,
@@ -107,9 +108,9 @@ pub(super) async fn run(
         files: Vec::new(),
     };
     if direct_directory == Some(&root) {
-        inputs.files.extend(
-            ["prompt.md", "case.yaml", "graders", "mocks", "results"].map(|name| root.join(name)),
-        );
+        inputs
+            .files
+            .extend(cases::case_entries().map(|name| root.join(name)));
         if let Some(context) = cases.first().and_then(|case| case.context.as_ref().ok()) {
             inputs.files.extend(context.input_paths());
         }
@@ -271,7 +272,7 @@ pub(super) async fn run(
         suite_ablation,
     );
     let encoded = serde_json::to_string_pretty(&document).map_err(|error| error.to_string())?;
-    let mut html_path = options.report.as_ref().map(|path| output_path(cwd, path));
+    let mut html_path = options.report.as_ref().map(|path| resolve(cwd, path));
     if !run_cases.is_empty() {
         let results_root = if named { cwd } else { &root };
         let results_relative = if named && options.eval_dir.is_none() {
@@ -285,7 +286,7 @@ pub(super) async fn run(
             .map_or_else(|| results_directory(results_root, results_relative), Ok)
             .and_then(|directory| {
                 html_path.get_or_insert_with(|| directory.join("report.html"));
-                let directory = output_path(cwd, &directory);
+                let directory = resolve(cwd, &directory);
                 write_report(&directory.join("aggregate-result.json"), &encoded)?;
                 mocks::Recording::save(
                     &directory,

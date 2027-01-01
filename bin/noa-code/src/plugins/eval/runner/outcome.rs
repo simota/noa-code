@@ -71,7 +71,7 @@ impl Run {
             };
             line.push_str(&format!(
                 "\n  {verdict} {} · weight {}{scored}",
-                crate::tui::safe_text(name).replace(['\n', '\t'], " "),
+                crate::tui::safe_line(name),
                 grader["weight"],
             ));
         }

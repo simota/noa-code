@@ -9,6 +9,7 @@ use noa_code_core::Image;
 use serde_json::{Value, json};
 use tokio::io::{AsyncWriteExt, BufReader};
 
+use super::super::context::escape_rule_path;
 use super::super::{MODEL_AUTH_ENV, git, mocks};
 use super::Runner;
 use super::accounting::{CallRole, ModelOutput, RunAccounting, estimated_cost};
@@ -254,11 +255,8 @@ impl Runner<'_> {
         for plugin in invocation.real_plugins {
             command.arg("--eval-mcp-plugin").arg(plugin);
         }
-        if !invocation.denied_mcp_tools.is_empty() {
-            command.arg(format!(
-                "--disallowedTools={}",
-                invocation.denied_mcp_tools.join(",")
-            ));
+        for rule in invocation.denied_rules {
+            command.arg(format!("--disallowedTools={rule}"));
         }
         let input = match invocation.prompt {
             Prompt::Text(text) => Cow::Borrowed(text.as_bytes()),
@@ -317,6 +315,7 @@ impl Runner<'_> {
             "ANTHROPIC_DEFAULT_HAIKU_MODEL",
             "ANTHROPIC_DEFAULT_SONNET_MODEL",
             "ANTHROPIC_DEFAULT_OPUS_MODEL",
+            "ANTHROPIC_DEFAULT_FABLE_MODEL",
             "ANTHROPIC_SMALL_FAST_MODEL",
             "OPENAI_BASE_URL",
             "OPENAI_MODEL",
@@ -452,15 +451,7 @@ fn snapshot_read_pattern(plugin: &Path) -> Result<String, RunError> {
         .to_str()
         .filter(|path| !path.contains(['\r', '\n']))
         .ok_or("Eval plugin snapshot path must be a single UTF-8 line")?;
-    let mut pattern = String::from("/");
-    for character in root.chars() {
-        if matches!(character, '\\' | '*' | '?' | '[' | ']') {
-            pattern.push('\\');
-        }
-        pattern.push(character);
-    }
-    pattern.push_str("/**");
-    Ok(pattern)
+    Ok(format!("/{}/**", escape_rule_path(root)))
 }
 
 pub(super) struct Invocation<'a> {
@@ -479,7 +470,7 @@ pub(super) struct Invocation<'a> {
     pub(super) env: &'a [(String, String)],
     pub(super) mocks: Option<&'a mocks::Invocation>,
     pub(super) real_plugins: &'a [PathBuf],
-    pub(super) denied_mcp_tools: &'a [&'a str],
+    pub(super) denied_rules: &'a [&'a str],
     pub(super) history: Option<&'a Path>,
     pub(super) deny_fixture_writes: &'a [String],
     pub(super) trace_path: Option<&'a Path>,

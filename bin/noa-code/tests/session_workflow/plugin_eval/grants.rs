@@ -399,3 +399,76 @@ fn plugin_eval_web_tools_require_cli_grants_and_respect_exclusions_and_disable_f
         "{tools}"
     );
 }
+
+#[test]
+fn plugin_eval_passes_scoped_exclusions_and_the_fable_model_to_the_candidate() {
+    let workspace = eval_context_workspace(&[
+        (
+            "evals/check/prompt.md",
+            "---\nruns: 1\nallowed_tools: [\"Write(./report.txt)\", WebFetch]\n---\nFetch the page.",
+        ),
+        (
+            "evals/check/graders/check.md",
+            "---\ntype: regex\npattern: '^done$'\n---\n",
+        ),
+    ]);
+    let server = FakeAnthropic::serving(vec![
+        tool_batch([(
+            "blocked",
+            "WebFetch",
+            json!({"url":"https://blocked.example/page","prompt":"Read it"}),
+        )]),
+        reply("done", "end_turn"),
+    ]);
+    let output = noa_code_command(Some(&server), None)
+        .current_dir(&workspace.0)
+        .env("ANTHROPIC_DEFAULT_FABLE_MODEL", "tenant-fable")
+        .args([
+            "plugin",
+            "eval",
+            ".",
+            "--trust-plugin",
+            "--ablation",
+            "none",
+            "--model",
+            "fable",
+            "--allow-tools",
+            "WebFetch",
+            "Write(./report.txt)",
+            "--disallow-tools",
+            "WebFetch(domain:blocked.example)",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", text(&output));
+    assert!(
+        !text(&output).1.contains("not granted"),
+        "{:?}",
+        text(&output)
+    );
+    let requests = server.requests();
+    assert_eq!(requests.len(), 2);
+    assert_eq!(requests[0]["model"], "tenant-fable");
+    let result = requests[1]["messages"].as_array().unwrap().last().unwrap()["content"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|part| part["tool_use_id"] == "blocked")
+        .unwrap();
+    assert_eq!(result["is_error"], true, "{result}");
+    assert!(
+        result
+            .to_string()
+            .contains("denied by Claude Code settings"),
+        "{result}"
+    );
+    assert!(
+        requests[0]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|tool| tool["name"] == "WebFetch"),
+        "{}",
+        requests[0]["tools"]
+    );
+}

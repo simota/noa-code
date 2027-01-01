@@ -15,7 +15,7 @@ pub(super) const DEFAULT_TOOLS: &[&str] = &[
     "TodoWrite",
 ];
 pub(super) const EXPLICIT_TOOLS: &[&str] = &["Write", "Edit", "Bash", "WebFetch", "WebSearch"];
-const FILE_CREATING_TOOLS: &[&str] = &["Write", "Edit", "Bash"];
+const FILE_CREATING_TOOLS: &[&str] = &["Write", "Edit"];
 
 pub(super) fn grant_tool(grant: &str) -> &str {
     grant.split_once('(').map_or(grant, |(tool, _)| tool)
@@ -26,6 +26,20 @@ pub(super) fn tool_granted(options: &Arguments, tool: &str) -> bool {
         .allow_tools
         .iter()
         .any(|grant| grant_tool(grant).eq_ignore_ascii_case(tool))
+}
+
+pub(super) fn case_tool_available(options: &Arguments, case: &Case, tool: &str) -> bool {
+    let name = grant_tool(tool);
+    DEFAULT_TOOLS
+        .iter()
+        .any(|known| known.eq_ignore_ascii_case(name))
+        || tool_granted(options, name)
+        || options.allow_tools.iter().any(|grant| {
+            grant
+                .strip_suffix('*')
+                .is_some_and(|server| server.ends_with("__") && name.starts_with(server))
+        })
+        || case.mocks.as_ref().is_ok_and(|mocks| mocks.answers(name))
 }
 
 pub(super) fn tool_disallowed(options: &Arguments, case: &Case, tool: &str) -> bool {
@@ -45,9 +59,7 @@ pub(super) fn warn_ungranted_file_graders(options: &Arguments, case: &Case) {
         }
     }
     let guidance = match denied_tools.as_slice() {
-        [] => {
-            "To let the model create a file, grant Write, Edit, or Bash with --allow-tools.".into()
-        }
+        [] => "To let the model create a file, grant Write or Edit with --allow-tools.".into(),
         [tool] => format!(
             "{tool} is disallowed. Grant a file-creating tool that the case permits, or update the tool exclusions."
         ),

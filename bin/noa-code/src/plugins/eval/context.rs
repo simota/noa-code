@@ -1,5 +1,5 @@
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::time::Duration;
 
@@ -7,7 +7,7 @@ use noa_code_core::Message;
 use noa_code_tools::PermissionRules;
 use serde_json::Value;
 
-use super::{subdirectory, transcript};
+use super::{relative_eval_directory, subdirectory, transcript};
 
 #[derive(Default)]
 pub(super) struct Context {
@@ -119,14 +119,8 @@ impl Context {
             let parent = subdirectory(root, path.parent().expect("fixture path parent"), true)?;
             let destination = parent.join(path.file_name().expect("fixture directory name"));
             copy_directory(&rules, &source, &source, &destination)?;
-            let mut pattern = String::from("./");
-            for ch in path.to_str().expect("configured UTF-8 path").chars() {
-                if matches!(ch, '\\' | '*' | '?' | '[' | ']' | '{' | '}' | ' ') {
-                    pattern.push('\\');
-                }
-                pattern.push(ch);
-            }
-            denied.push(format!("Edit({pattern}/**)"));
+            let pattern = escape_rule_path(path.to_str().expect("configured UTF-8 path"));
+            denied.push(format!("Edit(./{pattern}/**)"));
             granted.push(path);
         }
         Ok(denied)
@@ -140,24 +134,23 @@ impl Context {
     }
 }
 
+pub(super) fn escape_rule_path(path: &str) -> String {
+    let mut pattern = String::with_capacity(path.len());
+    for ch in path.chars() {
+        if matches!(ch, '\\' | '*' | '?' | '[' | ']' | '{' | '}' | ' ') {
+            pattern.push('\\');
+        }
+        pattern.push(ch);
+    }
+    pattern
+}
+
 pub(super) fn relative_path(value: &str) -> Result<PathBuf, String> {
     let invalid = || format!("Expected a path inside the eval case directory: {value:?}");
     if value.chars().any(char::is_control) {
         return Err(invalid());
     }
-    let mut relative = PathBuf::new();
-    for part in Path::new(value).components() {
-        match part {
-            Component::CurDir => {}
-            Component::Normal(name) => relative.push(name),
-            _ => return Err(invalid()),
-        }
-    }
-    if relative.as_os_str().is_empty() {
-        Err(invalid())
-    } else {
-        Ok(relative)
-    }
+    relative_eval_directory(Path::new(value)).map_err(|_| invalid())
 }
 
 fn copy_directory(
@@ -192,4 +185,14 @@ fn copy_directory(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::escape_rule_path;
+
+    #[test]
+    fn rule_paths_escape_every_pattern_character() {
+        assert_eq!(escape_rule_path("/a {b}[c]*?"), "/a\\ \\{b\\}\\[c\\]\\*\\?");
+    }
 }

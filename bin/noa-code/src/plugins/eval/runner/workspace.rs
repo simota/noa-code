@@ -237,11 +237,11 @@ impl Runner<'_> {
                     .map(String::as_str),
             );
         }
-        let denied_mcp_tools: Vec<_> = case
+        let denied_rules: Vec<_> = case
             .deny_tools
             .iter()
             .chain(&self.options.disallow_tools)
-            .filter(|rule| mcp_tool_rule(rule))
+            .filter(|rule| mcp_tool_rule(rule) || grant_tool(rule) != rule.as_str())
             .map(String::as_str)
             .collect();
         tools.retain(|tool| !disallowed(tool));
@@ -264,7 +264,7 @@ impl Runner<'_> {
                     env: &case.env,
                     mocks: mocks.as_ref(),
                     real_plugins: &real_plugins,
-                    denied_mcp_tools: &denied_mcp_tools,
+                    denied_rules: &denied_rules,
                     history: history.as_deref(),
                     deny_fixture_writes: &deny_fixture_writes,
                     trace_path: Some(&trace_path),
