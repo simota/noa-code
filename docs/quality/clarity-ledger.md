@@ -4,7 +4,7 @@ Scope: ambiguity (one thing that can be read or computed in more than one way) a
 States: suspected, confirmed, being fixed, fixed/awaiting verification, resolution confirmed, kept with a reason, on hold.
 Kinds of change: **P** keeps behaviour and only makes it clearer, **D** fixes a confirmed defect, **S** changes the specification by the maintainer's decision.
 
-Verdict: **not complete, stopped**. Every confirmed item that could be settled from the code, tests and documents is resolved. Four items need a decision (H1, H3, H4 and H5), and the areas under "Not surveyed" have not been read.
+Verdict: **not complete, stopped**. Every confirmed item that could be settled from the code, tests and documents is resolved. No decision is open, but the areas under "Not surveyed" have not been read.
 
 ## Resolution confirmed
 
@@ -30,15 +30,14 @@ Verdict: **not complete, stopped**. Every confirmed item that could be settled f
 | C18 | `launch_model.rs`, `launch/`, `first_routing.rs`, `mcp/prompts.rs`, `background_tasks/`, `plugins/manage*`, `plugins/installation.rs`, `settings/local.rs`, `telemetry/tool_events.rs`, `print_output/results.rs`, `tui/questionnaire.rs`, `js_sandbox/worker/globals.rs`, `conversation*`; `noa-code-agent` `model_fallback`, `TaskInput`, `SessionTiming`; `noa-code-tools` `bash/prepare.rs` | Among 122 near-duplicate pairs, 38 repeated a rule: the backend a saved session implies (six times), model choice for local commands, the current fallback model, the state of a background task, opening an existing plugin registry, whether managed settings let an installation apply, and similar | As C4 | One function for each rule. P | The full suite |
 | C19 | `plugin_monitors_follow_the_interactive_session_and_skill_triggers` | The test looked once for the killed monitor as soon as the session exited, before the system had reaped it | Failed in 9 of 60 runs under load before C17 and C18, and in 14 of 60 after | The test waits up to five seconds for the process to go; a monitor that stays still fails it. P | 120 runs under the same load |
 | C20 | `terminal_help_tabs_browse_builtins_and_available_custom_commands` | The test opened `/help` without waiting for the MCP server whose prompt it expects there | Failed once in CI; with a server that starts a second late it failed before C18 too | The session starts with `MCP_CONNECTION_NONBLOCKING=0`; the expectations are unchanged. P | Passes with the same slow server |
+| C21 (was H1) | `noa-code-noa` `control_command()` | `noa +ctl` withheld four credential names, not the shared twelve | Eight credentials reached Noa | The shared list, through a new dependency on `noa-code-core`, which adds one line to `Cargo.lock`. S, decided by the maintainer | `noa_control_starts_without_any_provider_credential` |
+| C22 (was H3) | `settings/environment.rs`, `settings/plugins.rs`, `plugins/catalog.rs`, `plugins/manage*`, `tui/status.rs`, `launch/turns/turn_work.rs` | Any non-empty `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, `0` included, stopped pull request lookups and generated titles; only `1` stopped plugin updates and refreshes | `true` left plugin traffic on | Any non-empty value stops all of them, and settings win over the process everywhere. S, decided by the maintainer | `any_nonempty_nonessential_traffic_value_also_stops_plugin_updates` |
+| C23 (was H4) | `noa-code-tools` `tool_options.rs`, `settings/permissions.rs`, `launch/workspace_settings.rs` | `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` did not accept `on`; `CLAUDE_CODE_STARTUP_FAILURE_RESULTS=1` in the process could not be switched off in settings | Differed from the other switches | Both follow the common switch, and settings win over the process. S, decided by the maintainer | `bash_returns_to_the_project_directory_when_the_option_is_on`, `startup_failure_results_can_be_switched_off_in_settings`; the order of the two sources by hand, with a managed minimum version |
+| C24 (was H5) | `plugins/manage/automatic.rs` | `first-party-plugins` and `claude-tag-plugins` have trusted skills but do not update unless `autoUpdate` is set, without a test saying so | Could be read as an omission | The maintainer decided to keep it. P | `settings_preference_overrides_registry_and_defaults_only_for_official_sources` covers both names |
 
 ## On hold: a decision is needed
 
-| ID | What is undecided | Evidence | Needed |
-|---|---|---|---|
-| H1 | `noa-code-noa` `control_command()` withholds four credential names, not the shared twelve | Sharing the list needs a dependency on `noa-code-core` | The maintainer's agreement to the `Cargo.lock` change |
-| H3 | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`: any non-empty value, `0` included, stops pull request lookups and generated titles; only `1` stops plugin refreshes | `standard_footer_disables_lookup_for_any_nonempty_nonessential_flag` fixes the first rule; nothing fixes the second | Which values turn it on |
-| H4 | `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` accepts `1`, `true`, `yes` but not `on`; `CLAUDE_CODE_STARTUP_FAILURE_RESULTS=1` in the process wins over a settings value, unlike other settings | Each has one reading, so no defect is shown; only the convention differs | Whether these should follow the common convention |
-| H5 | Official marketplaces that update without being asked are a separate, shorter list than the official marketplaces whose skills are trusted | `plugins/manage/automatic/tests.rs` fixes the absence of `knowledge-work-plugins`; `first-party-plugins` and `claude-tag-plugins` are absent without a test or document | Whether those two should update by default |
+None.
 
 ## Kept, with the reason
 
@@ -87,4 +86,4 @@ Next: judge the shorter pairs above, then read the directories in the order list
 - Compare lists that serve one purpose member by member. Identical-body search cannot find lists that have already drifted.
 - Before calling a failing test flaky, run it alone several times and read the assertion. C14 was first assumed to be flaky and was a real defect.
 - Check that a setting is read from the source a test uses. `MCP_TIMEOUT` is read only from the process environment, so a settings-based test could not exercise it.
-- Do not widen a setting's accepted values because another setting accepts them. Only two readings of the same setting are a defect.
+- Do not widen a setting's accepted values because another setting accepts them. Only two readings of the same setting are a defect. Widening needs the maintainer's decision, as in C23.
