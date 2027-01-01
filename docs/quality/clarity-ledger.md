@@ -4,7 +4,7 @@ Scope: ambiguity (one thing that can be read or computed in more than one way) a
 States: suspected, confirmed, being fixed, fixed/awaiting verification, resolution confirmed, kept with a reason, on hold.
 Kinds of change: **P** keeps behaviour and only makes it clearer, **D** fixes a confirmed defect, **S** changes the specification by the maintainer's decision.
 
-Verdict: **not complete, stopped**. Every confirmed item that could be settled from the code, tests and documents is resolved. The items under "On hold" wait for the maintainer, and the areas under "Not surveyed" have not been read.
+Verdict: **not complete, stopped**. Every confirmed item that could be settled from the code, tests and documents is resolved. Nothing waits for the maintainer. The areas under "Not surveyed" have not been read.
 
 ## Resolution confirmed
 
@@ -49,20 +49,24 @@ C25 to C33 come from reading `tui/`, `conversation/`, `background_sessions/` and
 | C32 | `plugins/eval/` | Scoped `--disallow-tools` rules were dropped without a message; the Fable model pin did not reach the child; the advice to grant Bash made every run fail; granted tools were reported as not granted; `./` in `file_exists` never matched; a cost stop was not explained; a second run into one `--output-dir` could not save recordings; `init <name>` dropped the name on a terminal; a byte order mark hid an unclosed header | The rule of the sibling option or file. D | `plugin_eval/agent_mocks.rs`, `grants.rs`, `reporting.rs` and the evaluation unit tests |
 | C33 | The same directories | About 40 repeated rules: text on one line, `TMUX` and other set variables, the tmux wrapper, links, the program that opens a URL, clipboard output, half-page steps, run directory names, job storage, the choice of approval and model screens, case file names, path resolution | One function or constant each; unused fields and results removed. P, except that a control character between two spaces no longer leaves a double space | The full suite; `one_line_text_has_no_gap_where_a_control_character_was` |
 
+C34 to C43 are the questions H6 to H15. The maintainer chose the recommended answer to each.
+
+| ID | Location | Decision and kind | Verification |
+|---|---|---|---|
+| C34 (was H6) | `plugins/eval/runner/child.rs` | `--max-cost-usd` also stops the judge calls that answer agent mocks. The run ends as a cost stop, exit code 2. Recorded answers are still replayed, because they cost nothing. S | `plugin_eval_cost_ceiling_stops_agent_mock_answers` |
+| C35 (was H7) | `tui/text.rs` `typed_yes`, `typed_no`, used by every typed question | `y` and `yes` approve in any case, on every screen. Before, eighteen places used five rules. S | `only_y_and_yes_in_any_case_approve`, which also lists replies that do not approve |
+| C36 (was H8) | `noa-code-core` `credential_free_command`; all launches of git, tmux and ps, the programs that open links and folders, and the clipboard programs, which share their launcher with tmux | They start without the twelve provider credentials. S | `git_starts_without_provider_credentials`, `a_credential_free_command_removes_every_listed_variable`. Without a test of their own: tmux, ps, links, clipboard |
+| C37 (was H9) | `conversation/code_review.rs` | `/handoff` without a path goes on saving automatically, as a new session. S | `handoff_keeps_saving_an_automatically_saved_session_as_a_new_one` replaces the test that C31 added for the old rule |
+| C38 (was H10) | `conversation.rs` `first_save_id`, `sessions/conversation_state.rs` | The first save takes the ID of the team, then of the hook session, then `--session-id`, in `/clear`, `/branch` and `/resume` too. S | `clear_and_branch_save_the_first_conversation_under_the_hook_session_id`. Without a test: `/resume` |
+| C39 (was H11) | `background_sessions/daemon/` | The supervisor answers in `stop.json` that it overrides `--keep-workers`; the client waits for the workers to stop and says why. An older supervisor does not answer, and the output stays as it was. S | `daemon_stop_says_when_the_supervisor_setting_overrides_keep_workers` |
+| C40 (was H12) | `tui/mentions.rs`, `tui/working/input.rs`, `Editor::is_shell_draft` | Emoji shortcodes are suggested while a turn runs, and neither suggested nor replaced in a `!` draft. File and resource mentions use the same test for a `!` draft, so a space before `!` counts there too. S | `a_shell_draft_neither_replaces_nor_suggests_emoji` |
+| C41 (was H13) | `tui/prompt/frame.rs` `inline_history` | Ctrl+L in a teammate view repaints the teammate's conversation. S | `redrawn_history_shows_the_selected_teammate_instead_of_the_lead`. Without a test: the same while a turn runs |
+| C42 (was H14) | `tui/keybindings/` | `ctrl+K` stays Ctrl+K. P | `a_single_uppercase_letter_means_the_shifted_key` |
+| C43 (was H15) | `tui/editor/queued_draft.rs` `RecallLimit`, `tui/pending_inputs.rs`, `tui/plain.rs`, `print_input/queue.rs` | Recalling queued drafts stops before the image total passes 9 MiB. The rest stays queued, in order, and a notice says so. An attached client sends the size it already holds; a worker of an older version ignores it. S | `recalling_queued_images_stops_at_the_total_for_one_prompt_and_keeps_the_rest_queued`, `a_recall_leaves_images_over_the_prompt_total_queued` |
+
 ## On hold: a decision is needed
 
-| ID | Question | Now |
-|---|---|---|
-| H6 | Does `--max-cost-usd` also cover the paid judge calls that answer agent mocks in `plugin eval`? | Only grader votes stop at the limit |
-| H7 | Which spellings approve a typed question: `y`, `Y`, `yes`? | The peer message prompt says "Type yes" and accepts `y`; others accept `y` only with a screen reader; the timed one only `yes` |
-| H8 | Should the programs that open a link or a folder, and git, tmux and ps, start without provider credentials? C16 covers child and helper commands and did not name them | They receive the environment |
-| H9 | Should `/handoff` go on saving the new conversation automatically? | It stops, and now says so |
-| H10 | Which ID does a conversation get at its first save? Team, hook session and `--session-id` are ranked differently by the first save, `/cd`, `/resume` and `/clear` | `/cd` now follows the first save; `/clear` and `/resume` are unchanged |
-| H11 | Should `daemon stop --keep-workers` say when a setting overrides it? | It prints only "Supervisor stopped." |
-| H12 | Emoji shortcodes: suggest them while a turn runs, and leave them out of `!` shell drafts? | Not offered while a turn runs; replaced in `!` drafts |
-| H13 | In a teammate view, should Ctrl+L repaint the teammate's conversation? | It repaints the lead's |
-| H14 | Should `ctrl+K` in `keybindings.json` mean Ctrl+Shift+K? | It means Ctrl+K |
-| H15 | Should the 9 MiB image total also apply when queued drafts are merged? | It applies to paste and Vim put only |
+None.
 
 ## Kept, with the reason
 
@@ -89,6 +93,8 @@ C25 to C33 come from reading `tui/`, `conversation/`, `background_sessions/` and
 | Elapsed time in `/goal` (`0m 00s`) and in activity lines (`1m 6s`) | Existing tests fix both forms. The running-turn timer now shows hours like the others |
 | `Composer.hide_workspace` beside the terminal option | A test sets the field; reading the option there needs another way to set it |
 | `permission_controls.as_ref().map(Controls::rules)`, written nine times | A helper is no shorter than the expression |
+| `tmux new-session` for a worktree keeps the provider credentials | It starts noa-code in the pane, and a new tmux server hands this environment on; without the key that noa-code could not sign in |
+| The spelling checker, `gh`, `osascript`, `rg`, `pdftoppm` and similar programs receive the environment unchanged | The decisions on C16 and C36 did not name them |
 | The managed policy helper still receives the environment unchanged | The administrator installs it, and the decision on C16 did not name it |
 
 ## Surveyed
@@ -106,7 +112,7 @@ C25 to C33 come from reading `tui/`, `conversation/`, `background_sessions/` and
 - Error messages and `--help` text, saved session formats, and README statements outside the sample.
 - Redundancy between test cases, and repetition shorter than seven lines or with renamed variables.
 
-Next: settle H6 to H15, then read `launch/`, `settings/`, `mcp/` and the rest of `plugins/`.
+Next: read `launch/`, `settings/`, `mcp/` and the rest of `plugins/`.
 
 ## Method rules learned
 
