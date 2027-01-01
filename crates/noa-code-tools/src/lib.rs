@@ -124,7 +124,7 @@ pub use verify::{VerificationPlan, Verify};
 pub use worktree_include::WorktreeIncludes;
 
 pub(crate) use bash::{
-    BASH_DEFAULT_TIMEOUT_SECS, BASH_MAX_OUTPUT_CHARS, keep_tail, read_stream_tail,
+    BASH_DEFAULT_TIMEOUT_SECS, BASH_MAX_OUTPUT_CHARS, read_stream_tail,
     reports_permission_denial, stream_tail,
 };
 pub use bash::{Bash, BashProcess, BashProcessResult, ChildGroup, PreparedBash};

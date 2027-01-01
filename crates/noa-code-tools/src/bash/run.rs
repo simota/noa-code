@@ -245,7 +245,7 @@ fn apply_launch_environment(command: &mut tokio::process::Command, launch: &Bash
     }
 }
 
-fn timed_out_output(
+pub(crate) fn timed_out_output(
     timeout: Duration,
     stdout: &str,
     stderr: &str,
@@ -265,7 +265,7 @@ fn timed_out_output(
     ToolOutput::error(format!("{reason}{separator}{streams}"))
 }
 
-fn finished_output(
+pub(crate) fn finished_output(
     status: std::process::ExitStatus,
     stdout: &str,
     stderr: &str,

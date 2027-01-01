@@ -75,11 +75,7 @@ impl OtelHeadersHelper {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true);
-        for (key, _) in std::env::vars_os() {
-            if key.to_str().is_some_and(|name| name.starts_with("OTEL_")) {
-                command.env_remove(key);
-            }
-        }
+        noa_code_tools::hooks::strip_otel_env(&mut command);
         noa_code_core::withhold_provider_credentials(command.as_std_mut());
         let mut child = command
             .spawn()

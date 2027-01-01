@@ -11,10 +11,11 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use tokio::process::Command;
 
+use crate::bash::{finished_output, timed_out_output};
 use crate::permissions::{self, PermissionRules, canonical_or_requested, normalize};
 use crate::{
-    Approval, ApprovalRequest, BASH_DEFAULT_TIMEOUT_SECS, ChildGroup, cgroup, hooks, keep_tail,
-    parse, read_stream_tail, subprocess,
+    Approval, ApprovalRequest, BASH_DEFAULT_TIMEOUT_SECS, ChildGroup, cgroup, hooks, parse,
+    read_stream_tail, subprocess,
 };
 
 pub fn find_pwsh() -> Option<PathBuf> {
@@ -165,6 +166,7 @@ impl Tool for PowerShell {
         let max_output_chars = self.rules.bash_output_max_chars();
         let mut command = Command::new(&pwsh);
         noa_code_core::withhold_provider_credentials(command.as_std_mut());
+        hooks::strip_otel_env(&mut command);
         command
             .args(["-NoProfile", "-NonInteractive", "-Command", &args.command])
             .current_dir(&cx.cwd)
@@ -213,43 +215,22 @@ impl Tool for PowerShell {
                 ),
             )
         };
-        let status = match tokio::time::timeout(timeout, work).await {
-            Ok(Ok((status, (), ()))) => {
-                group.0 = None;
-                status
-            }
-            Ok(Err(error)) => return ToolOutput::error(format!("wait failed: {error}")),
-            Err(_) => {
-                return ToolOutput::error(format!(
-                    "timed out after {}s and was killed",
-                    timeout.as_secs()
-                ));
-            }
-        };
+        let finished = tokio::time::timeout(timeout, work).await;
         let stdout = String::from_utf8_lossy(stdout_tail.make_contiguous());
         let stderr = String::from_utf8_lossy(stderr_tail.make_contiguous());
-        let code = status
-            .code()
-            .map_or_else(|| "killed by signal".to_string(), |c| c.to_string());
-        let streams = keep_tail(&format!("{stdout}{stderr}"), max_output_chars);
-        let text = format!("exit: {code}\n{streams}");
-        if separate_streams {
-            let output = if status.success() {
-                ToolOutput::ok(text)
-            } else {
-                ToolOutput::error(text)
-            };
-            output.with_response(json!({
-                "stdout": keep_tail(&stdout, max_output_chars),
-                "stderr": keep_tail(&stderr, max_output_chars),
-                "exitCode": status.code(),
-            }))
-        } else if status.success() {
-            ToolOutput::ok(text).with_response(json!({
-                "stdout": streams, "stderr": "", "interrupted": false, "isImage": false
-            }))
-        } else {
-            ToolOutput::error(text)
+        match finished {
+            Ok(Ok((status, (), ()))) => {
+                group.0 = None;
+                finished_output(status, &stdout, &stderr, separate_streams, max_output_chars)
+            }
+            Ok(Err(error)) => ToolOutput::error(format!("wait failed: {error}")),
+            Err(_) => timed_out_output(
+                timeout,
+                &stdout,
+                &stderr,
+                separate_streams,
+                max_output_chars,
+            ),
         }
     }
 }
@@ -583,5 +564,33 @@ mod tests {
             )
             .await;
         assert!(denied.is_error, "{denied:?}");
+    }
+
+    #[tokio::test]
+    async fn powershell_timeout_keeps_the_output_printed_before_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let cwd = dir.path().canonicalize().unwrap();
+        let fake_pwsh = cwd.join("pwsh");
+        crate::subprocess::write_executable(
+            &fake_pwsh,
+            "#!/bin/sh\necho compiling\necho warning >&2\nexec sleep 30\n",
+        )
+        .unwrap();
+
+        let out = PowerShell::new(|_| true, Arc::default())
+            .with_binary(fake_pwsh)
+            .run(
+                json!({"command":"Build-Project", "timeout": 1000}),
+                &ToolContext { cwd },
+            )
+            .await;
+        assert!(out.is_error, "{out:?}");
+        assert!(
+            out.content
+                .starts_with("timed out after 1s and was killed\n"),
+            "{out:?}"
+        );
+        assert!(out.content.contains("compiling"), "{out:?}");
+        assert!(out.content.contains("warning"), "{out:?}");
     }
 }
