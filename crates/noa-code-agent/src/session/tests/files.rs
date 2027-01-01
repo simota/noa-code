@@ -349,6 +349,29 @@ fn opening_a_session_held_by_another_process_explains_how_to_free_it() {
 }
 
 #[test]
+fn a_session_is_held_elsewhere_only_while_a_process_has_it_open() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("held.jsonl");
+    let live = Session::create(&path, config(dir.path())).unwrap();
+    for wait_out_inherited in [true, false] {
+        assert!(Session::held_elsewhere(&path, wait_out_inherited).unwrap());
+    }
+
+    let closing = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        drop(live);
+    });
+    assert!(!Session::held_elsewhere(&path, true).unwrap());
+    closing.join().unwrap();
+
+    let reader = SessionSource::open(&path).unwrap();
+    assert!(!Session::held_elsewhere(&path, false).unwrap());
+    drop(reader);
+    assert!(Session::open(&path).is_ok());
+    assert!(Session::held_elsewhere(&dir.path().join("missing.jsonl"), false).is_err());
+}
+
+#[test]
 fn a_fork_source_holds_a_shared_lock_and_accepts_read_only_files() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("history.jsonl");

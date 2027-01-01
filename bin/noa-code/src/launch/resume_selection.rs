@@ -22,6 +22,17 @@ pub(super) struct ResumeSelectionContext<'a> {
     pub(super) use_catalog: bool,
 }
 
+fn skipped_in_use_notice(skipped: usize) -> Option<String> {
+    let skipped = match skipped {
+        0 => return None,
+        1 => "Your most recent conversation is open in another noa-code process.".to_owned(),
+        count => {
+            format!("Your {count} most recent conversations are open in other noa-code processes.")
+        }
+    };
+    Some(format!("{skipped}\nContinuing the next most recent one."))
+}
+
 pub(super) fn select_resume(
     context: ResumeSelectionContext<'_>,
 ) -> Result<Option<PathBuf>, ExitCode> {
@@ -107,8 +118,19 @@ pub(super) fn select_resume(
                     Err(error) => return Err(fail(&error.to_string())),
                 }
             }
-            None => match store.latest(&dir, print, cli.background_input.is_none()) {
-                Ok(Some(managed_sessions::LatestSession::Saved(path))) => Some(path),
+            None => match store.latest(
+                &dir,
+                print,
+                cli.background_input.is_none(),
+                !cli.fork_session,
+            ) {
+                Ok(Some(managed_sessions::LatestSession::Saved { path, skipped })) => {
+                    cli.continue_notice = skipped_in_use_notice(skipped);
+                    if !rich && let Some(notice) = cli.continue_notice.take() {
+                        eprintln!("{notice}");
+                    }
+                    Some(path)
+                }
                 Ok(Some(managed_sessions::LatestSession::RunningHandoff(id))) => {
                     return Err(fail(&format!(
                         "Your most recent conversation is running in the background ({id}). Run `noa-code attach {id}` to open it or `noa-code --resume` to choose another session."

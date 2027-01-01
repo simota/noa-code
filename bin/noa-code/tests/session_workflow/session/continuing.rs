@@ -223,6 +223,7 @@ fn continue_reports_the_most_recent_conversation_moved_to_the_background() {
         "This session is ready to move.",
         "The newer session is saved.",
         "Continued the newer session.",
+        "Continued past the newer and moved sessions.",
         "Continued the stopped session.",
     ]);
     let command = || {
@@ -298,6 +299,31 @@ fn continue_reports_the_most_recent_conversation_moved_to_the_background() {
         "--continue",
         "Follow up on the newest conversation.",
     ]));
+    order(&[older, moved, newer]);
+    let open = noa_code_agent::SessionResume::open(
+        &storage.path(&format!("noa-code/sessions/{newer}/interactive.jsonl")),
+    )
+    .unwrap();
+    let linked_state = storage.path("linked-state");
+    std::os::unix::fs::symlink(&storage.0, &linked_state).unwrap();
+    let skipped = command()
+        .env("XDG_STATE_HOME", &linked_state)
+        .args([
+            "--plain",
+            "--continue",
+            "Follow up on the free conversation.",
+        ])
+        .output()
+        .unwrap();
+    drop(open);
+    assert!(
+        text(&skipped)
+            .1
+            .contains("Your 2 most recent conversations are open"),
+        "{:?}",
+        text(&skipped)
+    );
+    check(skipped);
     check(run(&["stop", moved]));
     order(&[newer, older, moved]);
     check(run(&[
@@ -306,15 +332,180 @@ fn continue_reports_the_most_recent_conversation_moved_to_the_background() {
         "Follow up on the stopped conversation.",
     ]));
     let requests = server.requests();
-    assert_eq!(requests.len(), 5);
+    assert_eq!(requests.len(), 6);
+    assert!(
+        user_texts(&requests[4])
+            .join("\n")
+            .contains("Save the older conversation.")
+    );
     assert!(
         user_texts(&requests[3])
             .join("\n")
             .contains("Save the newer conversation.")
     );
     assert!(
-        user_texts(&requests[4])
+        user_texts(&requests[5])
             .join("\n")
             .contains("Save the conversation to move.")
     );
+}
+
+const OLDEST: &str = "550e8400-e29b-41d4-a716-446655440020";
+const MIDDLE: &str = "550e8400-e29b-41d4-a716-446655440021";
+const NEWEST: &str = "550e8400-e29b-41d4-a716-446655440022";
+
+struct SavedConversations {
+    storage: Workspace,
+    workspace: Workspace,
+    server: FakeAnthropic,
+}
+
+impl SavedConversations {
+    fn new() -> Self {
+        let saved = Self {
+            storage: Workspace::new(),
+            workspace: Workspace::new(),
+            server: FakeAnthropic::answering(&[
+                "Oldest saved.",
+                "Middle saved.",
+                "Newest saved.",
+                "Continued once.",
+                "Continued twice.",
+            ]),
+        };
+        for (id, task) in [
+            (OLDEST, "oldest task"),
+            (MIDDLE, "middle task"),
+            (NEWEST, "newest task"),
+        ] {
+            let output = saved.run(&["--plain", "--session-id", id, task]);
+            assert!(output.status.success(), "{:?}", text(&output));
+        }
+        order_transcripts_oldest_first([OLDEST, MIDDLE, NEWEST].map(|id| saved.transcript(id)));
+        saved
+    }
+
+    fn command(&self) -> std::process::Command {
+        let mut command = noa_code_command(Some(&self.server), None);
+        command
+            .current_dir(&self.workspace.0)
+            .env("XDG_STATE_HOME", &self.storage.0);
+        command
+    }
+
+    fn run(&self, args: &[&str]) -> Output {
+        self.command().args(args).output().unwrap()
+    }
+
+    fn transcript(&self, id: &str) -> std::path::PathBuf {
+        self.storage
+            .path(&format!("noa-code/sessions/{id}/interactive.jsonl"))
+    }
+
+    fn open(&self, id: &str) -> noa_code_agent::SessionResume {
+        noa_code_agent::SessionResume::open(&self.transcript(id)).unwrap()
+    }
+}
+
+#[test]
+fn continue_skips_conversations_open_elsewhere_and_says_so() {
+    let saved = SavedConversations::new();
+    let newest = saved.open(NEWEST);
+    let untouched = std::fs::read(saved.transcript(NEWEST)).unwrap();
+
+    let skipped_one = saved.run(&["--plain", "--continue", "follow-up one"]);
+    let (_, stderr) = text(&skipped_one);
+    assert!(skipped_one.status.success(), "{stderr}");
+    assert!(
+        stderr.contains(
+            "Your most recent conversation is open in another noa-code process.\nContinuing the next most recent one."
+        ),
+        "{stderr}"
+    );
+
+    order_transcripts_oldest_first([OLDEST, MIDDLE, NEWEST].map(|id| saved.transcript(id)));
+    let middle = saved.open(MIDDLE);
+    let skipped_two = saved.run(&["-p", "-c", "follow-up two"]);
+    let (stdout, stderr) = text(&skipped_two);
+    assert!(skipped_two.status.success(), "{stderr}");
+    assert_eq!(stdout.trim(), "Continued twice.");
+    assert!(
+        stderr.contains("Your 2 most recent conversations are open in other noa-code processes."),
+        "{stderr}"
+    );
+
+    let requests = saved.server.requests();
+    for (request, first, follow_up) in [
+        (&requests[3], "middle task", "follow-up one"),
+        (&requests[4], "oldest task", "follow-up two"),
+    ] {
+        let sent = user_texts(request);
+        assert!(sent[0].ends_with(first), "{sent:?}");
+        assert!(sent.last().unwrap().ends_with(follow_up), "{sent:?}");
+    }
+    assert_eq!(std::fs::read(saved.transcript(NEWEST)).unwrap(), untouched);
+    drop((newest, middle));
+}
+
+#[test]
+fn continue_fails_without_a_new_conversation_when_every_one_is_open_elsewhere() {
+    let saved = SavedConversations::new();
+    let open = [OLDEST, MIDDLE, NEWEST].map(|id| saved.open(id));
+    let rejected = saved.run(&["-p", "-c", "This should never run."]);
+    let (stdout, stderr) = text(&rejected);
+    assert_eq!(rejected.status.code(), Some(1), "{stdout}\n{stderr}");
+    assert!(stdout.is_empty(), "{stdout}");
+    assert!(
+        stderr.contains(NEWEST) && stderr.contains("it is open in another noa-code process"),
+        "{stderr}"
+    );
+    assert!(!stderr.contains("Continuing"), "{stderr}");
+    assert_eq!(saved.server.requests().len(), 3);
+
+    drop(open);
+    let continued = saved.run(&["-p", "-c", "Continue after closing."]);
+    let (_, stderr) = text(&continued);
+    assert!(continued.status.success(), "{stderr}");
+    assert!(!stderr.contains("open in another"), "{stderr}");
+    let requests = saved.server.requests();
+    assert!(user_texts(&requests[3])[0].ends_with("newest task"));
+}
+
+#[test]
+fn continue_with_a_fork_copies_the_most_recent_conversation_even_while_it_is_open() {
+    let saved = SavedConversations::new();
+    let _newest = saved.open(NEWEST);
+    let forked = saved.run(&["-p", "-c", "--fork-session", "fork task"]);
+    let (_, stderr) = text(&forked);
+    assert!(forked.status.success(), "{stderr}");
+    assert!(!stderr.contains("open in another"), "{stderr}");
+    let requests = saved.server.requests();
+    assert!(user_texts(&requests[3])[0].ends_with("newest task"));
+}
+
+#[test]
+fn the_terminal_shows_which_conversations_continue_skipped() {
+    for fullscreen in ["0", "1"] {
+        let saved = SavedConversations::new();
+        let _newest = saved.open(NEWEST);
+        let mut command = saved.command();
+        command
+            .env("TERM", "xterm-256color")
+            .env("CLAUDE_CODE_NO_FLICKER", fullscreen);
+        let output = terminal_sequence_with_stdout(
+            command,
+            &["--trust-project-instructions", "--continue"],
+            &[
+                ("most recent conversation is open in another", ""),
+                ("Enter send", "typed follow-up\r"),
+                ("Continued once.", ""),
+                ("Enter send", "/exit\r"),
+            ],
+            true,
+        );
+        let screen = text(&output).1;
+        assert!(output.status.success(), "{fullscreen}: {screen}");
+        let sent = user_texts(&saved.server.requests()[3]);
+        assert!(sent[0].ends_with("middle task"), "{fullscreen}: {sent:?}");
+    }
 }
